@@ -464,3 +464,9 @@ class TestLoopbackAndStaticAssetAudit:
         assert storage_calls
         for args in storage_calls:
             assert "THEME_STORAGE_KEY" in args
+
+        styles_css = (STATIC_DIR / "styles.css").read_text(encoding="utf-8")
+        assert re.search(
+            r"\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*;\s*\}",
+            styles_css,
+        ) is not None
