@@ -109,8 +109,9 @@ def test_empty_passphrase_rejected_with_config_error() -> None:
 
 
 def test_invalid_encode_carrier_rejected_with_config_error(fast_kdf: None) -> None:
-    with pytest.raises(ConfigError):
-        encrypt_envelope("hello", "ledger-pass", carrier_id=0x01)
+    for disallowed in (0x06, 0x99, 0xFF):
+        with pytest.raises(ConfigError):
+            encrypt_envelope("hello", "ledger-pass", carrier_id=disallowed)
 
 
 @pytest.mark.parametrize(
@@ -123,8 +124,9 @@ def test_invalid_encode_carrier_rejected_with_config_error(fast_kdf: None) -> No
         bytes((PROTOCOL_VERSION, pack_header_flags(0, 0, 0, 1), 0x00)) + b"\x00" * SALT_BYTES,  # reserved=01
         bytes((PROTOCOL_VERSION, pack_header_flags(0, 0, 0, 2), 0x00)) + b"\x00" * SALT_BYTES,  # reserved=10
         bytes((PROTOCOL_VERSION, pack_header_flags(0, 0, 0, 3), 0x00)) + b"\x00" * SALT_BYTES,  # reserved=11
-        bytes((PROTOCOL_VERSION, 0x00, 0x01)) + b"\x00" * SALT_BYTES,  # disallowed carrier_id
-        bytes((PROTOCOL_VERSION, 0x00, 0xFE)) + b"\x00" * SALT_BYTES,  # custom carrier_id not enabled in S1
+        bytes((PROTOCOL_VERSION, 0x00, 0x06)) + b"\x00" * SALT_BYTES,  # disallowed carrier_id
+        bytes((PROTOCOL_VERSION, 0x00, 0x99)) + b"\x00" * SALT_BYTES,  # disallowed carrier_id
+        bytes((PROTOCOL_VERSION, 0x00, 0xFF)) + b"\x00" * SALT_BYTES,  # disallowed carrier_id
         b"\x20\x00",  # truncated preamble
     ],
 )

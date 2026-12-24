@@ -1,4 +1,4 @@
-"""Sebald 2.0 CLI — ``encode``, ``decode``, and ``capacity`` (V.F.D.).
+"""Sebald 2.0 CLI — ``encode``, ``decode``, ``capacity``, and ``formats`` (V.F.D.).
 
 Passphrases are never accepted as CLI arguments. Use interactive ``getpass``
 (default), ``--passphrase-stdin`` (paired with ``--input FILE``), or
@@ -14,8 +14,9 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from sebald_carriers import encode_with_carrier, get_carrier, list_carriers, resolve_carrier
 from sebald_core.errors import BudgetError, ConfigError, SebaldVerificationError
-from sebald_core.stego import capacity_table, decode_dispatch, encode_dispatch
+from sebald_core.stego import capacity_table, decode_dispatch
 
 
 def _read_passphrase(args: argparse.Namespace) -> str:
@@ -74,22 +75,51 @@ def _cmd_capacity(_args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_formats(_args: argparse.Namespace) -> int:
+    header = f"{'ID':<6} {'Slug':<16} {'Name':<32} {'Description':<52} {'Tags'}"
+    print(header)
+    print("-" * len(header))
+    for carrier in list_carriers():
+        info = carrier.info
+        tags = ", ".join(info.aesthetic_tags)
+        print(
+            f"0x{info.carrier_id:02x}   {info.slug:<16} {info.name:<32} "
+            f"{info.description:<52} {tags}"
+        )
+    print("V.F.D. // FORMATS FILED", file=sys.stderr)
+    return 0
+
+
 def _cmd_encode(args: argparse.Namespace) -> int:
+    carrier = resolve_carrier(args.format)
+    if carrier.info.requires_cover_text and args.cover_file is None:
+        raise ConfigError(
+            f"Format '{carrier.info.slug}' (0x{carrier.info.carrier_id:02x}) requires --cover-file."
+        )
+    if not carrier.info.requires_cover_text and args.cover_file is not None:
+        raise ConfigError(
+            f"Format '{carrier.info.slug}' (0x{carrier.info.carrier_id:02x}) does not accept --cover-file."
+        )
+
+    cover_text = _read_text_input(args.cover_file) if args.cover_file is not None else None
     passphrase = _read_passphrase(args)
     plaintext = _read_text_input(args.input)
-    result = encode_dispatch(
+    result = encode_with_carrier(
         plaintext,
         passphrase,
+        format_selector=args.format,
+        cover_text=cover_text,
         bucket_override=args.bucket,
     )
     _write_text_output(args.output, result.dispatch_text, trailing_newline=True)
 
+    slug = get_carrier(result.carrier_id).info.slug
     stamp = f"V.F.D. // DISPATCH SEALED (bucket={result.bucket_size}B, words={result.total_tokens})"
     if args.telemetry:
         stamp += (
             f" [preamble={len(result.preamble_positions)}, "
             f"payload={len(result.payload_positions)}, "
-            f"carrier=0x{result.carrier_id:02x}]"
+            f"carrier=0x{result.carrier_id:02x}/{slug}]"
         )
     print(stamp, file=sys.stderr)
     return 0
@@ -101,9 +131,11 @@ def _cmd_decode(args: argparse.Namespace) -> int:
     decoded = decode_dispatch(dispatch_text, passphrase)
     _write_text_output(args.output, decoded.plaintext, trailing_newline=False)
 
+    cid = decoded.preamble.carrier_id
+    slug = get_carrier(cid).info.slug
     stamp = f"V.F.D. // FILED (bucket={decoded.bucket_size}B)"
     if args.telemetry:
-        stamp += f" [carrier=0x{decoded.preamble.carrier_id:02x}]"
+        stamp += f" [carrier=0x{cid:02x}/{slug}]"
     print(stamp, file=sys.stderr)
     return 0
 
@@ -134,6 +166,18 @@ def build_parser() -> argparse.ArgumentParser:
     enc.add_argument("--input", metavar="FILE", help="Read plaintext from FILE (default: stdin).")
     enc.add_argument("--output", metavar="FILE", help="Write dispatch prose to FILE (default: stdout).")
     enc.add_argument(
+        "--format",
+        default="neutral",
+        metavar="FORMAT",
+        help="Carrier slug or hex ID (e.g. correspondence, field-log, 0x02, 0xFE; default: neutral).",
+    )
+    enc.add_argument(
+        "--cover-file",
+        default=None,
+        metavar="FILE",
+        help="UTF-8 cover prose FILE required for custom cover mode (--format custom / 0xFE).",
+    )
+    enc.add_argument(
         "--bucket",
         type=int,
         choices=(32, 64, 128, 256),
@@ -153,6 +197,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     cap = sub.add_parser("capacity", help="Display bucket tiers, slot counts, and cover word budgets.")
     cap.set_defaults(func=_cmd_capacity)
+
+    fmts = sub.add_parser("formats", help="List registered media-format carriers, IDs, slugs, and descriptions.")
+    fmts.set_defaults(func=_cmd_formats)
 
     return parser
 

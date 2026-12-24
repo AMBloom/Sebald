@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import random
 import struct
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from sebald_core.crypto import (
@@ -35,7 +35,7 @@ from sebald_core.crypto import (
     validate_passphrase,
     wire_frame_size,
 )
-from sebald_core.errors import SebaldVerificationError
+from sebald_core.errors import ConfigError, SebaldVerificationError
 from sebald_core.filler import render_neutral_prose
 from sebald_core.lexicon import (
     LEXICON_SIZE,
@@ -43,7 +43,7 @@ from sebald_core.lexicon import (
     load_lexicon,
     permute_lexicon,
 )
-from sebald_core.tokenize import tokenize
+from sebald_core.tokenize import extract_dispatch_body, tokenize
 
 BITS_PER_SLOT: int = 11
 SLOT_MASK: int = (1 << BITS_PER_SLOT) - 1  # 0x7FF (2047)
@@ -193,9 +193,13 @@ def encode_dispatch(
     *,
     carrier_id: int = CARRIER_NEUTRAL_PROSE,
     bucket_override: int | None = None,
+    renderer: Callable[[Mapping[int, str]], str] | None = None,
     rng: random.Random | None = None,
 ) -> EncodeResult:
-    """Encrypt and weave ``plaintext`` into neutral archival dispatch prose."""
+    """Encrypt and weave ``plaintext`` into archival dispatch prose."""
+    if renderer is None and carrier_id != CARRIER_NEUTRAL_PROSE:
+        raise ConfigError(f"Carrier 0x{carrier_id:02x} requires an explicit renderer.")
+
     envelope = encrypt_envelope(
         plaintext,
         passphrase,
@@ -218,10 +222,13 @@ def encode_dispatch(
     for pos, slot_idx in zip(pay_pos, pay_slots, strict=True):
         slot_map[pos] = permuted_words[slot_idx]
 
-    dispatch_text = render_neutral_prose(slot_map, rng=rng)
+    if renderer is None:
+        dispatch_text = render_neutral_prose(slot_map, rng=rng)
+    else:
+        dispatch_text = renderer(slot_map)
 
-    # Self-verify slot alignment using the exact canonical decoder tokenizer.
-    tokens = tokenize(dispatch_text)
+    # Self-verify slot alignment using the exact canonical decoder boundary + tokenizer.
+    tokens = tokenize(extract_dispatch_body(dispatch_text))
     for pos, expected_word in slot_map.items():
         if pos >= len(tokens) or tokens[pos] != expected_word:
             raise RuntimeError("Internal encoder slot alignment check failed.")
@@ -245,7 +252,7 @@ def decode_dispatch(text: str, passphrase: str) -> DecodedPayload:
     """
     validate_passphrase(passphrase)
 
-    tokens = tokenize(text)
+    tokens = tokenize(extract_dispatch_body(text))
     pre_pos = preamble_positions()
     if len(tokens) <= pre_pos[-1]:
         raise SebaldVerificationError()

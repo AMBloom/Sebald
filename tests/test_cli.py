@@ -124,3 +124,141 @@ def test_cli_decode_wrong_passphrase_and_over_budget(tmp_path: Path) -> None:
     )
     assert over.returncode == 2
     assert "BUDGET EXCEEDED" in over.stderr
+
+
+def test_cli_formats_lists_all_registered_carriers() -> None:
+    proc = _run_sebald("formats")
+    assert proc.returncode == 0
+    for expected in ("0x00", "0x01", "0x02", "0x03", "0x04", "0x05", "0xfe"):
+        assert expected in proc.stdout
+    for slug in ("neutral", "correspondence", "field-log", "playbill", "culinary", "manifest", "custom"):
+        assert slug in proc.stdout
+    assert "V.F.D. // FORMATS FILED" in proc.stderr
+
+
+def test_cli_encode_decode_by_slug_and_hex_id(tmp_path: Path) -> None:
+    plain_file = tmp_path / "plain.txt"
+    dispatch_file = tmp_path / "dispatch.txt"
+    plain_file.write_text("Observatory note filed.", encoding="utf-8")
+
+    enc = _run_sebald(
+        "encode",
+        "--format", "field-log",
+        "--input", str(plain_file),
+        "--output", str(dispatch_file),
+        "--telemetry",
+        pass_fd_text="ridge-key-1",
+    )
+    assert enc.returncode == 0
+    assert "carrier=0x02/field-log" in enc.stderr
+    assert "BEGIN DISPATCH BODY" in dispatch_file.read_text(encoding="utf-8")
+
+    dec = _run_sebald(
+        "decode",
+        "--input", str(dispatch_file),
+        "--telemetry",
+        pass_fd_text="ridge-key-1",
+    )
+    assert dec.returncode == 0
+    assert dec.stdout == "Observatory note filed."
+    assert "carrier=0x02/field-log" in dec.stderr
+
+    # Hex ID selector (case-insensitive)
+    dispatch_hex = tmp_path / "dispatch_hex.txt"
+    enc_hex = _run_sebald(
+        "encode",
+        "--format", "0X03",
+        "--input", str(plain_file),
+        "--output", str(dispatch_hex),
+        "--telemetry",
+        pass_fd_text="ridge-key-2",
+    )
+    assert enc_hex.returncode == 0
+    assert "carrier=0x03/playbill" in enc_hex.stderr
+
+    dec_hex = _run_sebald(
+        "decode",
+        "--input", str(dispatch_hex),
+        pass_fd_text="ridge-key-2",
+    )
+    assert dec_hex.returncode == 0
+    assert dec_hex.stdout == "Observatory note filed."
+
+
+def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
+    plain_file = tmp_path / "plain.txt"
+    cover_file = tmp_path / "cover.txt"
+    short_file = tmp_path / "short.txt"
+    out_file = tmp_path / "custom.txt"
+    plain_file.write_text("Brief custom cover check.", encoding="utf-8")
+
+    cover_words = "The quiet harbour kept neat records every morning throughout autumn. " * 70
+    cover_file.write_text(cover_words, encoding="utf-8")
+    short_file.write_text("Only a handful of words.", encoding="utf-8")
+
+    enc = _run_sebald(
+        "encode",
+        "--format", "custom",
+        "--cover-file", str(cover_file),
+        "--input", str(plain_file),
+        "--output", str(out_file),
+        "--telemetry",
+        pass_fd_text="custom-key-pass",
+    )
+    assert enc.returncode == 0
+    assert "carrier=0xfe/custom" in enc.stderr
+    assert "BEGIN DISPATCH BODY" not in out_file.read_text(encoding="utf-8")
+
+    dec = _run_sebald(
+        "decode",
+        "--input", str(out_file),
+        "--telemetry",
+        pass_fd_text="custom-key-pass",
+    )
+    assert dec.returncode == 0
+    assert dec.stdout == "Brief custom cover check."
+    assert "carrier=0xfe/custom" in dec.stderr
+
+    # Missing --cover-file for custom format
+    missing = _run_sebald(
+        "encode",
+        "--format", "custom",
+        "--input", str(plain_file),
+        pass_fd_text="custom-key-pass",
+    )
+    assert missing.returncode == 2
+    assert "CONFIGURATION ERROR" in missing.stderr
+
+    # --cover-file supplied for non-custom format
+    extra = _run_sebald(
+        "encode",
+        "--format", "neutral",
+        "--cover-file", str(cover_file),
+        "--input", str(plain_file),
+        pass_fd_text="custom-key-pass",
+    )
+    assert extra.returncode == 2
+    assert "CONFIGURATION ERROR" in extra.stderr
+
+    # Shortfall cover text
+    short = _run_sebald(
+        "encode",
+        "--format", "0XFE",
+        "--cover-file", str(short_file),
+        "--input", str(plain_file),
+        pass_fd_text="custom-key-pass",
+    )
+    assert short.returncode == 2
+    assert "BUDGET EXCEEDED" in short.stderr
+    assert "available_words=5" in short.stderr
+    assert "required_words=" in short.stderr
+
+    # Unknown format selector
+    bogus = _run_sebald(
+        "encode",
+        "--format", "bogus",
+        "--input", str(plain_file),
+        pass_fd_text="custom-key-pass",
+    )
+    assert bogus.returncode == 2
+    assert "CONFIGURATION ERROR" in bogus.stderr

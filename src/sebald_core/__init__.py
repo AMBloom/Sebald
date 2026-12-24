@@ -4,7 +4,13 @@ from sebald_core.crypto import (
     ALLOWED_DECODE_CARRIER_IDS,
     ALLOWED_ENCODE_CARRIER_IDS,
     BUCKET_SIZES,
+    CARRIER_CORRESPONDENCE,
+    CARRIER_CULINARY,
+    CARRIER_CUSTOM_COVER,
+    CARRIER_FIELD_LOG,
+    CARRIER_MANIFEST,
     CARRIER_NEUTRAL_PROSE,
+    CARRIER_PLAYBILL,
     MAX_PLAINTEXT_BYTES,
     PREAMBLE_BYTES,
     PROTOCOL_VERSION,
@@ -27,15 +33,32 @@ from sebald_core.stego import (
     decode_dispatch,
     encode_dispatch,
 )
-from sebald_core.tokenize import normalize_text, tokenize
+from sebald_core.tokenize import (
+    BODY_END_MARKER,
+    BODY_START_MARKER,
+    TokenSpan,
+    extract_dispatch_body,
+    normalize_cover_text,
+    normalize_text,
+    tokenize,
+    tokenize_with_spans,
+)
 
 __version__ = "0.1.0"
 
 __all__ = [
     "ALLOWED_DECODE_CARRIER_IDS",
     "ALLOWED_ENCODE_CARRIER_IDS",
+    "BODY_END_MARKER",
+    "BODY_START_MARKER",
     "BUCKET_SIZES",
+    "CARRIER_CORRESPONDENCE",
+    "CARRIER_CULINARY",
+    "CARRIER_CUSTOM_COVER",
+    "CARRIER_FIELD_LOG",
+    "CARRIER_MANIFEST",
     "CARRIER_NEUTRAL_PROSE",
+    "CARRIER_PLAYBILL",
     "MAX_PLAINTEXT_BYTES",
     "PREAMBLE_BYTES",
     "PREAMBLE_SLOTS",
@@ -51,11 +74,15 @@ __all__ = [
     "Preamble",
     "SebaldError",
     "SebaldVerificationError",
+    "TokenSpan",
     "__version__",
     "capacity_table",
     "decode_dispatch",
     "encode_dispatch",
+    "extract_dispatch_body",
     "load_lexicon",
+    "normalize_cover_text",
     "normalize_text",
     "tokenize",
+    "tokenize_with_spans",
 ]

@@ -1,0 +1,139 @@
+"""Sebald 2.0 media-format carrier registry and dispatch helpers (V.F.D.)."""
+
+from __future__ import annotations
+
+import random
+from collections.abc import Mapping
+
+from sebald_carriers.base import Carrier, CarrierInfo
+from sebald_carriers.correspondence import CorrespondenceCarrier
+from sebald_carriers.culinary import CulinaryCarrier
+from sebald_carriers.custom import CustomCoverCarrier
+from sebald_carriers.field_log import FieldLogCarrier
+from sebald_carriers.manifest import ManifestCarrier
+from sebald_carriers.playbill import PlaybillCarrier
+from sebald_core.crypto import CARRIER_NEUTRAL_PROSE
+from sebald_core.errors import ConfigError
+from sebald_core.filler import render_neutral_prose
+from sebald_core.stego import EncodeResult, encode_dispatch
+
+
+class NeutralProseCarrier:
+    """Sprint 1 default unframed neutral archival prose carrier (``0x00``)."""
+
+    info = CarrierInfo(
+        carrier_id=CARRIER_NEUTRAL_PROSE,
+        slug="neutral",
+        name="Neutral Archival Prose",
+        description="Unframed Sprint 1 baseline archival paragraphs (no boundary markers).",
+        aesthetic_tags=("neutral", "baseline", "unframed"),
+    )
+
+    def render(
+        self,
+        slot_map: Mapping[int, str],
+        *,
+        cover_text: str | None = None,
+        rng: random.Random | None = None,
+    ) -> str:
+        del cover_text
+        return render_neutral_prose(slot_map, rng=rng)
+
+
+_REGISTERED_CARRIERS: tuple[Carrier, ...] = (
+    NeutralProseCarrier(),
+    CorrespondenceCarrier(),
+    FieldLogCarrier(),
+    PlaybillCarrier(),
+    CulinaryCarrier(),
+    ManifestCarrier(),
+    CustomCoverCarrier(),
+)
+
+CARRIERS_BY_ID: dict[int, Carrier] = {
+    carrier.info.carrier_id: carrier for carrier in _REGISTERED_CARRIERS
+}
+CARRIERS_BY_SLUG: dict[str, Carrier] = {
+    carrier.info.slug: carrier for carrier in _REGISTERED_CARRIERS
+}
+
+
+def list_carriers() -> tuple[Carrier, ...]:
+    """Return all registered carriers in canonical display order."""
+    return _REGISTERED_CARRIERS
+
+
+def get_carrier(carrier_id: int) -> Carrier:
+    """Return the registered carrier matching ``carrier_id`` or raise ``ConfigError``."""
+    carrier = CARRIERS_BY_ID.get(carrier_id)
+    if carrier is None:
+        raise ConfigError(f"Unknown carrier_id: 0x{carrier_id:02x}.")
+    return carrier
+
+
+def resolve_carrier(selector: str) -> Carrier:
+    """Resolve a carrier by CLI slug (case-insensitive) or hex ID (e.g., ``0x01``, ``0XFE``)."""
+    raw = selector.strip().lower()
+    if raw in CARRIERS_BY_SLUG:
+        return CARRIERS_BY_SLUG[raw]
+
+    if raw.startswith("0x"):
+        try:
+            cid = int(raw, 16)
+        except ValueError as exc:
+            raise ConfigError(f"Invalid carrier format selector: {selector!r}.") from exc
+        if cid in CARRIERS_BY_ID:
+            return CARRIERS_BY_ID[cid]
+
+    raise ConfigError(f"Unknown carrier format selector: {selector!r}.")
+
+
+def encode_with_carrier(
+    plaintext: str,
+    passphrase: str,
+    *,
+    format_selector: str = "neutral",
+    cover_text: str | None = None,
+    bucket_override: int | None = None,
+    rng: random.Random | None = None,
+) -> EncodeResult:
+    """Resolve carrier, validate cover-text rules, and encode a Sebald 2.0 dispatch."""
+    carrier = resolve_carrier(format_selector)
+    if carrier.info.requires_cover_text and cover_text is None:
+        raise ConfigError(
+            f"Format '{carrier.info.slug}' (0x{carrier.info.carrier_id:02x}) "
+            "requires cover text (--cover-file)."
+        )
+    if not carrier.info.requires_cover_text and cover_text is not None:
+        raise ConfigError(
+            f"Format '{carrier.info.slug}' (0x{carrier.info.carrier_id:02x}) "
+            "does not accept --cover-file."
+        )
+
+    return encode_dispatch(
+        plaintext,
+        passphrase,
+        carrier_id=carrier.info.carrier_id,
+        bucket_override=bucket_override,
+        renderer=lambda slot_map: carrier.render(slot_map, cover_text=cover_text, rng=rng),
+        rng=rng,
+    )
+
+
+__all__ = [
+    "CARRIERS_BY_ID",
+    "CARRIERS_BY_SLUG",
+    "Carrier",
+    "CarrierInfo",
+    "CorrespondenceCarrier",
+    "CulinaryCarrier",
+    "CustomCoverCarrier",
+    "FieldLogCarrier",
+    "ManifestCarrier",
+    "NeutralProseCarrier",
+    "PlaybillCarrier",
+    "encode_with_carrier",
+    "get_carrier",
+    "list_carriers",
+    "resolve_carrier",
+]
