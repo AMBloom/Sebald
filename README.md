@@ -1,0 +1,201 @@
+# Sebald 2.0
+
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![pyca/cryptography 51.0.1](https://img.shields.io/badge/pyca%2Fcryptography-51.0.1-6b5b45?style=flat-square)](https://cryptography.io/)
+[![KDF: Argon2id](https://img.shields.io/badge/KDF-Argon2id%20(RFC%209106)-4a5568?style=flat-square)](https://datatracker.ietf.org/doc/html/rfc9106)
+[![Cipher: AES-256-GCM](https://img.shields.io/badge/Cipher-AES--256--GCM-8b6f47?style=flat-square)](#cryptographic-architecture)
+[![Tests: pytest 9.2.0](https://img.shields.io/badge/Tests-pytest%209.2.0-0A9EDC?style=flat-square&logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![Runtime: Local-First | Offline](https://img.shields.io/badge/Runtime-Local--First%20%7C%20Offline-2f363d?style=flat-square)](#threat-model)
+[![World: Quiet Here](https://img.shields.io/badge/World-Quiet%20Here-2f363d?style=flat-square)](#)
+
+**Sebald 2.0** is a local-first Python 3.12+ authenticated encryption and linguistic steganography utility. It preserves the dry, mid-century charm of concealing dispatches inside curiously formal archival documents while separating cryptographic confidentiality from steganographic obscurity.
+
+Classic fixed-stride null ciphers fail the moment an observer tests regular word intervals after an obvious cue: plaintext spills out immediately. Sebald 2.0 encrypts every dispatch first with vetted symmetric authenticated encryption (`Argon2id` + `HKDF-SHA256` + `AES-256-GCM`), then embeds the resulting authenticated wire frame across a per-message permuted 2,048-word lexicon using keyed variable strides inside selectable archival document formats—or inside your own prose via Custom Cover Mode.
+
+---
+
+## Cryptographic Architecture
+
+All primitives are sourced directly from pinned `pyca/cryptography` (`51.0.1`). Zero custom cryptographic primitives are implemented.
+
+### 1. Binary Preamble (19 Bytes = 152 Bits)
+
+Every dispatch opens with a 19-byte public preamble packed into 14 canonical 11-bit lexicon slots (`14 × 11 = 154 bits`, leaving 2 trailing zero pad bits strictly verified on decode). The entire 19-byte preamble is passed verbatim as **AES-256-GCM Associated Data (AAD)**.
+
+```text
++---------------+---------------+---------------+------------------------------------+
+| Byte 0 (8 b)  | Byte 1 (8 b)  | Byte 2 (8 b)  | Bytes 3..18 (128 b / 16 bytes)     |
+| version=0x20  | header_flags  | carrier_id    | salt = os.urandom(16)              |
++---------------+---------------+---------------+------------------------------------+
+
+Byte 1 — header_flags (MSB bit 7 -> LSB bit 0):
+  bit:     7         6   5   4         3   2         1   0
+       +--------+-----------------+-----------+-----------+
+       |  mode  |   kdf_profile   | reserved  | bucket_id |
+       |  (1b)  |      (3b)       |   (2b)    |   (2b)    |
+       +--------+-----------------+-----------+-----------+
+         0=sym    000=Argon2id P0   MUST=00     00 =  32 B (Micro)
+         1=PQC*   001..111=reject   else reject 01 =  64 B (Standard)
+                                                10 = 128 B (Extended)
+                                                11 = 256 B (Maximum)
+         (*mode=1 reserved for optional Sprint 4 hybrid ML-KEM-768)
+```
+
+### 2. Pre-KDF Allowlist Gate
+
+Before `Argon2id` is ever invoked, `parse_and_validate_preamble()` validates `version == 0x20`, `mode == 0`, `kdf_profile == 0`, `reserved == 0`, `bucket_id ∈ {0, 1, 2, 3}`, and `carrier_id ∈ {0x00..0x05, 0xFE}`. Crafted or corrupted headers are rejected immediately without spending memory or CPU on key derivation.
+
+### 3. Key Derivation & Domain Separation
+
+* **Root Key (Profile 0 — RFC 9106 Memory-Constrained Baseline):**
+  `Argon2id(salt=16B, iterations=3, memory_cost=65536 KiB, lanes=4, length=32)`
+* **HKDF-SHA256 Subkey Expansion (3 × 32-byte domain-separated keys):**
+  * `enc_key` (`info = b"sebald-2.0/enc-key"`) — AES-256-GCM encryption and authentication
+  * `stride_key` (`info = b"sebald-2.0/stride-key"`) — keyed variable hop distances in `[3, 9]`
+  * `lex_perm_key` (`info = b"sebald-2.0/lex-perm-key"`) — deterministic per-message Fisher-Yates permutation of the 2,048-word lexicon
+
+### 4. Bucket-Padded Wire Frame
+
+Plaintexts up to **256 UTF-8 bytes** are length-prefixed and zero-padded to the smallest fitting bucket tier `B ∈ {32, 64, 128, 256}` (unless explicitly overridden to a larger tier):
+
+```text
+Inner Plaintext (2 + B bytes):
+  uint16_be(byte_len) || utf8_plaintext || 0x00 * (B - byte_len)
+
+AES-256-GCM Wire Frame (B + 30 bytes):
+  nonce (12 B, os.urandom(12)) || ciphertext (2 + B bytes) || auth_tag (16 B)
+  AAD = exact 19-byte binary preamble
+```
+
+### 5. Non-Negotiable Invariants
+
+1. **Fresh Per-Message Randomness:** Every encode generates fresh `os.urandom(16)` salt and `os.urandom(12)` nonce; repeated encodes of identical plaintext and passphrase produce completely distinct dispatches.
+2. **Passphrase-Independent Preamble Slots:** Preamble word positions are fixed and independent of the passphrase, preventing salt-oracle bypasses before Argon2id.
+3. **Unified Verification Failure:** Wrong passphrases, tampered preambles, invalid carriers, non-zero reserved or trailing pad bits, malformed boundary markers, truncated text, non-lexicon tokens, tampered ciphertext/tags, and non-zero inner padding all raise one identical `SebaldVerificationError("Verification failed.")` with `from None`.
+4. **Zero Secret Persistence or Logging:** Passphrases are never accepted as CLI argv flags and never appear in exception messages, telemetry, or tracebacks.
+
+---
+
+## Steganographic Codec & Lexicon
+
+### Versioned 2,048-Word Lexicon (11 Bits per Slot)
+
+* Stored offline at `src/sebald_core/data/lexicon_v1.txt` (zero OS dictionary dependency at runtime).
+* Strictly 2,048 unique lowercase ASCII words matching `^[a-z]+$`, sorted ascending, with no contractions, apostrophes, hyphens, accents, or proper nouns.
+* Integrity-verified on every load via constant-time `hmac.compare_digest` against the locked digest:
+  `LEXICON_V1_SHA256 = a629cb8fbafed3b0177c7c77b01d203f767d902c28c4b11c87c52cd3de20b74a`
+
+### 11-Bit Big-Endian Packing & Bias-Free Strides
+
+* **Preamble Cadence:** 14 slots drawn from the canonical unpermuted lexicon at fixed stride `6` (0-based token indices `5, 11, 17, ..., 83`), preceded by 5 natural opening words—no fixed trigger words required.
+* **Payload Cadence:** Drawn from the `lex_perm_key`-shuffled lexicon (Fisher-Yates via HMAC-SHA256 `uint16_be` rejection sampling) at keyed variable hops in `[3, 9]` (`mean = 6`), sampled via HMAC-SHA256 byte rejection (`byte < 252`, zero modulo bias).
+* **Self-Verification:** Every encode runs its own rendered output back through `extract_dispatch_body()` + `tokenize()` before returning to guarantee exact slot alignment.
+
+### Capacity & Cover Prose Budget
+
+| Tier | Max Plaintext | Wire Frame (`B+30`) | Payload Slots (Pad Bits) | Total Slots | Mean Words | Worst-Case Words |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Micro** | 32 B | 62 B | 46 (10b) | 60 | ~360 | 498 |
+| **Standard** | 64 B | 94 B | 69 (7b) | 83 | ~498 | 705 |
+| **Extended** | 128 B | 158 B | 115 (1b) | 129 | ~774 | 1,119 |
+| **Maximum** | 256 B | 286 B | 208 (0b) | 222 | ~1,332 | 1,956 |
+
+### Copy-Paste Tokenizer & Body Boundaries
+
+To survive chat apps, email clients, and rich-text editors, encoder and decoder share a single canonical pipeline (`sebald_core/tokenize.py`):
+
+* **Body Boundary Markers:** Framed carriers (`0x01`–`0x05`) wrap prose between `--- BEGIN DISPATCH BODY ---` and `--- END DISPATCH BODY ---`. Decoding works identically whether you paste the **entire formatted document** or **only the body text**; malformed, partial, reversed, or duplicate markers fail uniformly.
+* **Normalization:** Unicode NFKC normalization, invisible-character stripping (`\u00ad`, `\u200b`–`\u200d`, `\ufeff`), smart quotes and Unicode dashes mapped to ASCII, hyphen/dash runs collapsed to spaces, whitespace collapsed, and only leading/trailing Unicode punctuation/symbols stripped per token (preserving contractions and accented letters in Custom Cover drafts).
+
+---
+
+## Media-Format Carriers
+
+| Carrier ID | CLI Slug | Format Name | Framing | Description |
+| :---: | :--- | :--- | :---: | :--- |
+| `0x00` | `neutral` | Neutral Archival Prose | Unframed | Sprint 1 baseline archival paragraphs |
+| `0x01` | `correspondence` | Archival Correspondence | Framed | Typed mid-century office memorandum with filing ref and sign-off |
+| `0x02` | `field-log` | Naturalist Field Log | Framed | Observatory and expedition notebook with weather and botanical notes |
+| `0x03` | `playbill` | Theatrical Playbill / Critique | Framed | Opening-night programme notice and dry, unimpressed arts column |
+| `0x04` | `culinary` | Culinary Notice / Recipe Card | Framed | Oddly formal household provisioning sheet and pantry card |
+| `0x05` | `manifest` | Inventory Manifest / Errata Slip | Framed | Warehouse audit catalog addendum with crate notes and errata framing |
+| `0xFE` | `custom` | Custom Cover Mode | Unframed | Weaves codewords into user-supplied prose, preserving punctuation & casing |
+
+---
+
+## Installation (Ubuntu 24.04 LTS / Python 3.12+)
+
+Sebald 2.0 respects PEP 668 and installs strictly inside a local virtual environment:
+
+```bash
+/usr/bin/python3 -m venv .venv
+.venv/bin/pip install --upgrade pip
+.venv/bin/pip install -e ".[dev]"
+```
+
+Run the full test suite (including unpatched RFC 9106 Argon2id and CLI subprocess tests):
+
+```bash
+.venv/bin/pytest -v
+```
+
+---
+
+## CLI Usage
+
+Passphrases are never passed on the command line (so they never leak into shell history or `ps`). By default, `sebald` prompts interactively via `getpass`; for scripting, use `--passphrase-stdin` (paired with `--input FILE`) or `--passphrase-fd FD`.
+
+```bash
+# Inspect bucket tiers and cover word budgets
+.venv/bin/sebald capacity
+
+# List registered archival formats
+.venv/bin/sebald formats
+
+# Encode a dispatch using a curated carrier (slug or hex ID)
+printf "Meet at the north sundial at dusk." \
+  | .venv/bin/sebald encode --format field-log --telemetry --output dispatch.txt
+
+# Decode a dispatch (carrier is authenticated automatically from the preamble)
+.venv/bin/sebald decode --input dispatch.txt --telemetry
+
+# Encode into your own cover text (Custom Cover Mode, 0xFE)
+.venv/bin/sebald encode --format custom --cover-file my_draft.txt --input secret.txt --output woven.txt
+```
+
+Non-secret administrative stamps are written to `stderr` (`V.F.D. // DISPATCH SEALED`, `V.F.D. // FILED`, `V.F.D. // VERIFICATION FAILED`, `V.F.D. // BUDGET EXCEEDED`), keeping `stdout` strictly clean for piping.
+
+---
+
+## Threat Model
+
+**What Sebald 2.0 protects against:**
+* Casual and passive inspection of prose (zero plaintext leakage).
+* Fixed-stride and cue-word extraction scripts (keyed `[3, 9]` variable strides + per-message lexicon permutation).
+* Salt-oracle bypasses prior to Argon2id.
+* Tampering, truncation, carrier-header spoofing, and partial edits (full 19-byte preamble authenticated via AES-256-GCM AAD).
+* Grover's algorithm speedup on the symmetric layer (256-bit keys across AES-256-GCM, HKDF-SHA256, and HMAC-SHA256).
+
+**What Sebald 2.0 explicitly does *not* claim:**
+* **Active statistical / ML steganalysis:** Word-injection steganography produces measurable perplexity anomalies under language-model detectors. Sebald 2.0 provides strong cryptographic confidentiality with theatrical archival obfuscation—not nation-state covert deniability.
+* **Bucket-tier hiding:** Bucket padding conceals exact length within 32B / 64B / 128B / 256B tiers, not which tier was selected.
+* **Compromised endpoints or weak passphrases:** Local keyloggers or short dictionary passphrases undermine any local encryption scheme.
+
+---
+
+## Repository Layout & Roadmap
+
+```text
+src/
+  sebald_core/       # Binary preamble, Argon2id/HKDF/AES-GCM, 2,048-word lexicon, stego codec, tokenizer
+  sebald_carriers/   # Carrier protocol, registry, 5 curated V.F.D. formats, Custom Cover weaver
+  sebald_cli/        # argparse CLI (encode, decode, capacity, formats)
+tests/               # Adversarial crypto, lexicon, tokenizer, carrier, stego, and CLI tests
+docs/
+  PROJECT_OVERVIEW.md
+```
+
+* **Sprint 1 — Core Crypto, Stego Codec, Lexicon & CLI:** Complete (`67` tests)
+* **Sprint 2 — Media-Format Carriers, Custom Cover & CLI `--format`:** Complete (`92` tests)
+* **Sprint 3 — Local Loopback Web App (`sebald_web`):** Planned — FastAPI on `127.0.0.1`, offline-only Dispatch Desk UI, Gaslight Room & Archival Folio themes, Reveal Cadence preview, `.txt`/`.md`/`.html` export
+* **Sprint 4 — Hardening, Optional Hybrid PQC (`[pqc]` ML-KEM-768) & Packaging:** Planned
