@@ -1,0 +1,274 @@
+# **Sebald 2.0 — Project Overview & Technical Blueprint**
+
+| Field | Specification |
+| :---- | :---- |
+| **Codename** | Sebald 2.0 |
+| **Internal Monogram** | V.F.D. (intentionally unexpanded) |
+| **Document Version** | Draft v1.0 (Pre-Sprint 1 Baseline) |
+| **Date** | December 23, 2026 |
+| **Target Environment** | System76 Pangolin — Ubuntu 24.04 LTS (Python 3.12+) |
+| **Execution Model** | Orchestration Agent (spec, plan review, sprint audit) \-\> Local Antigravity Agent (implementation) |
+| **Status** | Ready for Sprint 1 Planning |
+
+# **1\. Executive Overview & Mission**
+
+Sebald 2.0 is a local-first Python encoder/decoder and interactive web utility that modernizes classic fixed-stride null-cipher steganography for an era concerned with both classical scanning and post-quantum resilience. Classic fixed-stride steganography relies entirely on security through obscurity: once an observer checks regular word intervals after an obvious cue, plaintext words spill out immediately and create detectable linguistic awkwardness.
+
+Sebald 2.0 keeps the tactile, dryly theatrical charm of hiding dispatches inside curiously mismatched mid-century prose while separating confidentiality from obscurity. Every message is encrypted first using vetted symmetric authenticated encryption and a memory-hard key derivation function, then embedded across a per-message permuted 2,048-word lexicon using keyed variable strides inside selectable archival media formats.
+
+**Primary user goals:**
+
+* A concise, auditable Python encoder/decoder and CLI operating on UTF-8 plaintext up to a practical dispatch limit (256 bytes, bucket-padded).  
+* A local interactive web interface for encoding, selecting media carriers, inspecting byte budgets and stride telemetry, exporting dispatches, and decoding pasted or uploaded Sebald text.  
+* Multiple curated media-format carriers (plus Custom Cover mode) that wrap encoded dispatches in cohesive, copy-paste-safe mid-century documents.
+
+# **2\. Aesthetic & Editorial Charter ("Bureaucratic Nocturne")**
+
+* **Visual Identity:** Mid-century observatory and archival dispatch desk. Use the monogram V.F.D. without ever expanding it in UI copy or documentation.  
+* **Dual Switchable Themes:**  
+  * **Gaslight Room (Dark):** Deep slate-charcoal background, muted brass/ochre accents, fine hairline rules, quiet contrast.  
+  * **Archival Folio (Light):** Warm unbleached parchment background, iron-gall ink typography, restrained vermilion wax-seal status accents.  
+* **Typography & Stamps:** Local/system serif fonts for generated cover documents paired with crisp monospace for telemetry, byte budgets, and dry administrative stamps (FILED, DISPATCH SEALED, VERIFICATION FAILED, BUDGET EXCEEDED).  
+* **Voice & Tone:** Polite, formally understated, slightly ominous mid-century correspondence—dry humor through bureaucratic precision rather than winking jokes.  
+* **Strict Negative Constraint:** Zero references, quotes, character names, titles, plots, or slogans from any fictional children's book series or television adaptation.
+
+# **3\. Project Scope & Explicit Non-Goals**
+
+## **Scope Matrix**
+
+| Component | Scope Status | Summary Description |
+| :---- | :---- | :---- |
+| **Core Library (`sebald_core`)** | In Scope (Sprint 1\) | Binary envelope, Argon2id \+ HKDF-SHA256 \+ AES-256-GCM, 2,048-word lexicon, Fisher-Yates permutation, keyed variable stride, canonical tokenizer. |
+| **Command-Line Tool (`sebald_cli`)** | In Scope (Sprint 1–2) | Subcommands for encode, decode, and capacity; passphrase read via getpass or stdin; \--format selector. |
+| **Media-Format Carriers (`sebald_carriers`)** | In Scope (Sprint 2\) | Pluggable format interface, 5 curated archival text generators, and Custom Cover mode with word-budget validation. |
+| **Local Web App (`sebald_web`)** | In Scope (Sprint 3\) | FastAPI loopback-only server (127.0.0.1), offline-only assets, single-page V.F.D. Dispatch Desk UI, copy and .txt/.md/.html export. |
+| **Hybrid PQC Mode (`sebald_pqc`)** | Stretch (Sprint 4\) | Optional ML-KEM-768 key encapsulation extra via liboqs-python (FIPS 203), isolated behind optional install extra so Sprints 1–3 have zero CMake dependency. |
+| **Statistical Undetectability** | Out of Scope | Classic word-injection steganography produces measurable perplexity anomalies; LLM token-steering stego is a separate research track. |
+| **Large-File Embedding** | Out of Scope | Plaintext capped at 256 UTF-8 bytes so text carriers stay readable and copy-pasteable (unless a binary carrier is explicitly approved for Sprint 4). |
+| **Cloud / Multi-User Hosting** | Out of Scope | Strictly local workstation tool; no hosted backend, user accounts, telemetry, or remote API calls. |
+
+# **4\. Threat Model & Non-Negotiable Cryptographic Invariants**
+
+## **4.1 What Sebald 2.0 Protects Against**
+
+* **Casual & Passive Inspection:** Messages appear as stylized archival prose with no plaintext leakage.  
+* **Fixed-Stride & Cue Scanning:** Keyed variable hops in \[3, 9\] and per-message lexicon permutation defeat fixed-interval word extraction scripts.  
+* **Salt-Oracle Bypass:** The random salt lives in a fixed-cadence public preamble, so attackers cannot test passphrase guesses against lexicon positions without executing Argon2id.  
+* **Tampering & Partial-Edit Attacks:** Full preamble \+ bucket metadata are authenticated as AES-256-GCM Associated Data (AAD); modified headers, dropped words, or altered payloads fail verification uniformly.  
+* **Quantum Grover Margin on Symmetric Layer:** 256-bit keys across AES-256-GCM, HKDF-SHA256, and HMAC-SHA256 preserve strong symmetric resistance against Grover's algorithm speedup. (Shor's algorithm does not apply to symmetric-only mode.)
+
+## **4.2 What Sebald 2.0 Does NOT Claim to Protect Against**
+
+* **Active Statistical / ML Steganalysis:** Automated perplexity or language-model detectors can generally flag injected vocabulary as unnatural prose. Sebald 2.0 provides cryptographic confidentiality plus charming obfuscation—not nation-state covert deniability.  
+* **Exact-Length Side Channels Inside Unpadded Ranges:** Bucket padding hides exact length inside 32B / 64B / 128B / 256B tiers, not which tier was selected.  
+* **Compromised Endpoints or Weak Passphrases:** Keyloggers, swapped clipboard tools, or short dictionary passphrases undermine any local encryption scheme.  
+* **Compression Oracles (If Added Later):** Optional zlib compression before bucketing would remain off by default due to compression-length side-channel concerns.
+
+## **4.3 Non-Negotiable Cryptographic Invariants**
+
+1. **No Custom Primitives:** Use vetted implementations from pyca/cryptography (AESGCM, Argon2id, HKDF). Confirm Argon2id availability and pin exact versions during Sprint 1 setup.  
+2. **Pre-KDF Parameter Validation:** Validate kdf\_profile and bounds against an explicit allowlist BEFORE invoking Argon2id to prevent memory/CPU denial-of-service from crafted inputs.  
+3. **Fresh Per-Message Randomness:** Generate os.urandom(16) salt and os.urandom(12) nonce on every encode call. Never reuse nonces.  
+4. **Authenticated Preamble (AAD):** Pass the complete 19-byte binary preamble (version, header\_flags, carrier\_id, salt) as AES-256-GCM Associated Data.  
+5. **Unified Verification Failure:** Wrong passphrase, tampered preamble, invalid pad bits, truncated slot counts, and tampered ciphertext all raise one unified SebaldVerificationError without leaking which check failed.  
+6. **Zero Secret Persistence or Logging:** Never log, print, write to URL params, or store passphrases/plaintexts in exception messages, HTTP access logs, or browser localStorage/sessionStorage.  
+7. **Passphrase-Independent Preamble Slots:** Never derive preamble/salt word locations from the raw passphrase.
+
+# **5\. System Architecture & Target Environment**
+
+## **5.1 Ubuntu 24.04 LTS Environment Rules**
+
+* Ubuntu 24.04 ships with Python 3.12 as python3 (no default unversioned python command) and enforces PEP 668 against global pip installs.  
+* Always initialize and use a local virtual environment: python3 \-m venv .venv (install python3-venv via apt if absent). Use .venv/bin/python and .venv/bin/pytest directly.  
+* Bind FastAPI/Uvicorn strictly to 127.0.0.1 (never 0.0.0.0).  
+* Zero external CDNs, remote Google Fonts, analytics, or external runtime fetches. Web UI operates fully offline.
+
+## **5.2 Planned Repository Layout**
+
+```
+sebald2/
+  AGENTS.md                  # Workspace invariants for Antigravity
+  pyproject.toml             # Python >=3.12, dependencies, optional [pqc] extra
+  README.md                  # Operational manual and threat-model notes
+  scripts/
+    run_local.sh             # Starts 127.0.0.1 web app via .venv
+  src/
+    sebald_core/
+      __init__.py
+      errors.py              # SebaldVerificationError, BudgetError, ConfigError
+      crypto.py              # Binary envelope, Argon2id, HKDF-SHA256, AES-256-GCM
+      lexicon.py             # Versioned 2,048-word ASCII lexicon + permutation
+      stego.py               # 11-bit packing, preamble cadence, keyed variable stride
+      tokenize.py            # Canonical copy-paste-safe normalizer/tokenizer
+      filler.py              # Neutral Sprint 1 filler corpus (superseded in Sprint 2)
+    sebald_carriers/
+      __init__.py
+      base.py                # Carrier protocol & shared word-slot weaving logic
+      correspondence.py      # 0x01 Archival Correspondence
+      field_log.py           # 0x02 Naturalist Field Log
+      playbill.py            # 0x03 Theatrical Playbill / Critique
+      culinary.py            # 0x04 Culinary Notice / Recipe Card
+      manifest.py            # 0x05 Inventory Manifest / Errata Slip
+      custom.py              # 0xFE User-supplied Custom Cover validator/weaver
+    sebald_cli/
+      main.py                # argparse CLI: encode, decode, capacity
+    sebald_web/
+      app.py                 # FastAPI server + REST API endpoints
+      static/                # Local CSS custom properties, vanilla ES modules, SVG marks
+      templates/             # Single-page V.F.D. Dispatch Desk UI
+    sebald_pqc/              # Optional Sprint 4 ML-KEM-768 hybrid module
+  tests/
+    test_crypto.py
+    test_stego.py
+    test_tokenize.py
+    test_carriers.py
+    test_web_api.py
+```
+
+# **6\. Cryptographic Envelope & Steganographic Codec Specification**
+
+## **6.1 Binary Preamble (19 Bytes \= 152 Bits \-\> 14 Slots at 11 Bits/Slot)**
+
+| Field | Size | Value / Encoding | Notes |
+| :---- | :---- | :---- | :---- |
+| **version** | 1 byte | `0x20` | Protocol version identifier (Sebald 2.0) |
+| **header\_flags** | 1 byte | Bit-packed: mode (1 bit), kdf\_profile (3 bits), reserved (2 bits, must be 0), bucket\_id (2 bits) | bucket\_id: 00=32B, 01=64B, 10=128B, 11=256B; mode: 0=passphrase symmetric, 1=hybrid PQC |
+| **carrier\_id** | 1 byte | `0x00`–`0x05`, `0xFE` | Metadata identifying format class (authenticated in AAD) |
+| **salt** | 16 bytes | `os.urandom(16)` | Fresh public CSPRNG salt per message |
+| **Trailing pack bits** | 2 bits | `00` | 14 slots x 11 bits \= 154 bits (152 data \+ 2 zero pad bits checked on decode) |
+
+## **6.2 Key Derivation & Domain Separation**
+
+* **Profile 0 (Default Baseline):** Argon2id following RFC 9106 memory-constrained parameters: iterations \= 3, memory\_cost \= 65536 KiB (64 MiB), lanes \= 4, output length \= 32 bytes.  
+* **Test Profile Handling:** Fast unit-test parameters may only be injected through explicit test fixtures/mocking—never exposed as a production default or accepted in production header profiles.  
+* **HKDF-SHA256 Key Expansion:** Expand the 32-byte Argon2id root key using distinct info labels into three 32-byte subkeys:  
+  * **enc\_key** (`info: b"sebald-2.0/enc-key"`) \-\> AES-256-GCM encryption/decryption  
+  * **stride\_key** (`info: b"sebald-2.0/stride-key"`) \-\> `HMAC-SHA256(stride_key, uint32_be(slot_index))` sampling hop distance uniformly in \[3, 9\] (mean stride \= 6\) via rejection sampling to avoid modulo bias  
+  * **lex\_perm\_key** (`info: b"sebald-2.0/lex-perm-key"`) \-\> deterministic Fisher-Yates permutation of the 2,048-word lexicon using HMAC-SHA256 stream bytes
+
+## **6.3 Inner Payload Framing & AES-256-GCM**
+
+* **Inner Plaintext:** `uint16_be(byte_length)` \+ UTF-8 plaintext bytes (`0 <= byte_length <= 256`) \+ zero-padding bytes up to chosen bucket size B (32, 64, 128, or 256 bytes). Auto-select smallest fitting bucket unless user overrides to a larger tier.  
+* **Ciphertext Wire Frame:** nonce (12 bytes, `os.urandom(12)`) \+ AES-256-GCM ciphertext (2 \+ B bytes) \+ auth tag (16 bytes) \= B \+ 30 bytes total.  
+* **Associated Data (AAD):** Exact 19-byte preamble.
+
+## **6.4 Lexicon Design & Capacity Math (11 Bits per Slot \= 2,048 Words)**
+
+* **Wordlist Rules:** Versioned, deterministic, offline 2,048-word list; strictly unique lowercase ASCII matching `^[a-z]+$`; no contractions, apostrophes, hyphens, accents, or proper nouns; ordinary neutral English vocabulary suitable for archival prose. Store SHA-256 checksum of canonical wordlist to guarantee cross-platform stability.  
+* **Preamble Placement:** Placed at a fixed opening cadence (proposed default: stride 6, matching mean payload stride; alternative option stride 4 noted in Open Decisions) beginning immediately after a subtle, non-gimmicky opening context—no fixed "bell" or "ring" trigger words required.  
+* **Payload Placement:** Begins immediately after the final preamble slot using keyed variable hops in \[3, 9\] (mean \= 6).
+
+### **Capacity & Cover Prose Budget (11-bit Lexicon, Preamble Cadence 6, Payload Stride \[3, 9\])**
+
+| Tier | Max Plaintext | Payload Bytes (B+30) | Payload Slots (pad bits) | Total Slots (14 preamble \+ payload) | Est. Mean Words (\~6/slot) | Worst-Case Words (14x6 \+ payloadx9) |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| **Micro** | 32 B | 62 B (496 bits) | 46 (10 pad bits) | 60 slots | \~360 words | 498 words |
+| **Standard** | 64 B | 94 B (752 bits) | 69 (7 pad bits) | 83 slots | \~498 words | 705 words |
+| **Extended** | 128 B | 158 B (1,264 bits) | 115 (1 pad bit) | 129 slots | \~774 words | 1,119 words |
+| **Maximum** | 256 B | 286 B (2,288 bits) | 208 (0 pad bits) | 222 slots | \~1,332 words | 1,956 words |
+
+## **6.5 Canonical Copy-Paste Tokenizer Rules**
+
+To survive copying and pasting through chat apps, email clients, rich-text editors, and line wraps:
+
+* Apply Unicode NFKC normalization and convert smart quotes/dashes to ASCII equivalents.  
+* Replace line breaks, tabs, and Unicode whitespace with single spaces.  
+* Strip leading/trailing punctuation around whitespace-delimited tokens and lowercase to ASCII.  
+* Handle hyphenated words and contractions deterministically (documented single rule shared identically by encoder and decoder; filler generator avoids ambiguous tokens around codeword slots).  
+* Include explicit fuzz tests covering CRLF vs LF, double spaces, smart quotes, em-dashes, uppercase titles, and trailing commas/periods on codeword slots.
+
+# **7\. Media-Format Carrier Specification (sebald\_carriers)**
+
+Each carrier implements a common adapter protocol exposing format metadata (carrier\_id, name, description, aesthetic tags), chrome/formatting rules, prose generation that weaves exact codeword tokens at required slot positions, and clean round-trip compatibility with the single canonical tokenizer.
+
+## **Planned Media Formats**
+
+| Carrier ID | Format Name | Persona / Structure | Typical Dispatch Feel |
+| :---- | :---- | :---- | :---- |
+| 0x00 | Neutral Archival Prose | Plain structured paragraphs (Sprint 1 default) | Baseline engine verification corpus |
+| 0x01 | Archival Correspondence | Salutation, filing reference line, formal paragraphs, sign-off | Typed mid-century office memorandum or letter |
+| 0x02 | Naturalist Field Log | Dated entries, barometric/weather notes, botanical/avian sightings | Observatory or expedition field notebook |
+| 0x03 | Theatrical Playbill / Critique | Opening-night column, cast credits, intermission notices | Dry, slightly unimpressed arts review |
+| 0x04 | Culinary Notice / Recipe Card | Preparation cautions, pantry quantities, cellar recommendations | Oddly formal household instruction sheet |
+| 0x05 | Inventory Manifest / Errata Slip | Numbered crate descriptions, archival corrections, dock notes | Warehouse audit or catalog addendum |
+| 0xFE | Custom Cover Mode | User-supplied cover text; checks word budget before weaving slots | Bring-your-own innocent draft |
+
+Important Design Check for Sprint 2: Metadata chrome (titles, filing numbers, dates, dividers) must either use strictly non-tokenizable framing or explicitly define a single clean body marker so headers and footers never shift slot indices during copy-paste.
+
+# **8\. Local Interactive Web Application (`sebald_web`)**
+
+## **8.1 Local REST API Endpoints (127.0.0.1 Only)**
+
+* `GET /api/health` — Liveness check returning version only.  
+* `GET /api/formats` — List of registered carriers, IDs, descriptions, and sample snippet metadata.  
+* `GET /api/capacity` — JSON bucket capacity table (bytes, slots, mean/worst-case word counts).  
+* `POST /api/encode` — Accepts plaintext, passphrase, carrier\_id, optional bucket override, optional custom cover text; returns formatted dispatch, metadata telemetry (bucket tier, slot count, word count), and optional local-only slot index map for the Encode preview highlighter.  
+* `POST /api/decode` — Accepts Sebald text and passphrase; returns decoded plaintext \+ verified metadata (carrier\_id, bucket tier) or HTTP 400/422 with a single generic verification error message (no stack traces, no oracle).
+
+## **8.2 Dispatch Desk UI Features**
+
+* Two primary views: Encode Dispatch and Decode Dispatch (plus optional Hybrid PQC panel in Sprint 4).  
+* Media-format selector cards with dry V.F.D. descriptions and sample styling previews.  
+* Live UTF-8 byte counter and bucket-tier meter (Micro / Standard / Extended / Maximum) with clear over-budget handling (\>256B).  
+* Theme switch: Gaslight Room (dark) vs. Archival Folio (light).  
+* Export actions: Copy to Clipboard, Download .txt, Download .md, Download printable .html folio card.  
+* Local-Only "Reveal Cadence" toggle on the Encode result preview (highlights preamble vs. payload slots visually; strictly client-side and never included in exported text).  
+* Security UX: Password field `autocomplete="off"`, cleared on explicit Wipe Desk button or tab switch; zero localStorage/sessionStorage usage for secrets or messages.
+
+# **9\. Hybrid Post-Quantum Extension (Sprint 4 Stretch — ML-KEM-768)**
+
+* **Packaging:** Optional dependency extra (`pip install -e ".[pqc]"`) using liboqs-python wrapping native liboqs. Verify exact available library version and Linux build requirements during Sprint 4 before pinning. Core Sprints 1–3 never depend on liboqs or CMake.  
+* **Mode Design:** Pair FIPS 203 ML-KEM-768 key encapsulation (public key 1,184 bytes; secret key 2,400 bytes; ciphertext 1,088 bytes; shared secret 32 bytes) with HKDF-SHA256 \+ AES-256-GCM so two peers with exchanged public keys can transmit without sharing a passphrase.  
+* **Candid Size Trade-Off:** Embedding a 1,088-byte ML-KEM-768 ciphertext at 11 bits/slot requires 792 extra codeword slots (`ceil(8704 / 11) = 792`). At mean stride 6, that adds roughly 4,752 cover words—turning a single dispatch into a \~5,000–6,000-word monograph. Sprint 4 planning must explicitly choose among:  
+  * **Option A:** Extended archival ledger/monograph text carrier.  
+  * **Option B:** Optional binary carrier (e.g., PNG LSB stego) suited for ML-KEM-768 envelopes.  
+  * **Option C:** Out-of-band KEM ciphertext header paired with Sebald-encoded payload.
+
+# **10\. Four-Sprint Development Roadmap & Gate Criteria**
+
+## **Development Roadmap**
+
+| Sprint | Focus | Key Deliverables | Exit Gate Criteria |
+| :---- | :---- | :---- | :---- |
+| **Sprint 1** | Core Crypto & CLI | Repo scaffold, pyproject.toml, .venv, sebald\_core (envelope, Argon2id/HKDF/AES-GCM, 2,048-word lexicon, keyed stride, tokenizer, neutral filler), sebald\_cli (encode/decode/capacity), pytest suite | All 4 buckets round-trip; \>256B rejected cleanly; invalid KDF profile rejected before Argon2id; preamble/ciphertext/wrong-key failures all raise identical SebaldVerificationError; copy-paste fuzz tests pass; repeated encodes differ. |
+| **Sprint 2** | Media-Format Carriers | sebald\_carriers plugin protocol, 5 curated V.F.D. archival formats, Custom Cover validator/weaver, CLI \--format flag, header/body boundary rule | Every format \+ Custom Cover passes encode \-\> normalize \-\> decode round-trip tests; prose tone adheres strictly to negative constraint; word-budget shortfalls return actionable errors. |
+| **Sprint 3** | Local Web App | FastAPI loopback server (127.0.0.1), REST endpoints, offline-only single-page Dispatch Desk UI, dual themes, Reveal Cadence toggle, Copy \+ .txt/.md/.html downloads | Zero external network requests verified; desktop \+ mobile responsive; graceful inline errors with zero secret leakage in logs/HTTP responses; no passphrase persistence. |
+| **Sprint 4** | Hardening, PQC & Packaging | Optional \[pqc\] ML-KEM-768 mode (per approved Option A/B/C), ./scripts/run\_local.sh launcher, printable folio HTML export, security checklist, full README manual | Core installs/runs cleanly without liboqs; PQC mode round-trips when installed; docs match code behavior accurately. |
+
+# **11\. Orchestration Workflow & AGENTS.md Governance**
+
+## **11.1 Sprint Loop**
+
+1. Orchestrator issues a scoped `/plan` prompt for the sprint.  
+2. Local Antigravity agent inspects the repo and generates an Implementation Plan artifact—without modifying code yet.  
+3. User brings the plan back to the Orchestrator for cryptographic, architectural, and scope review.  
+4. After revisions (if any), user approves execution in Antigravity.  
+5. Orchestrator audits completed diffs, test output, and edge cases at the sprint gate before authorizing the next sprint.
+
+## **11.2 Canonical AGENTS.md Summary (Save at Repo Root)**
+
+```
+Project Identity: Sebald 2.0, local-first Python 3.12+ keyed steganographic encoder/decoder; dry mid-century archival aesthetic with unexpanded V.F.D. monogram; zero references to any fictional book/TV series.
+
+Environment: Ubuntu 24.04 LTS, .venv/bin/python and .venv/bin/pytest only, bind strictly to 127.0.0.1, zero external CDNs/fonts/analytics.
+
+Cryptographic Invariants: Vetted pyca/cryptography primitives; pre-Argon2id parameter allowlist; fresh random 16B salt and 12B nonce; full 19B preamble as AAD; unified SebaldVerificationError; zero secret logging/persistence; passphrase-independent preamble slots.
+
+Workflow: Always generate an implementation plan artifact before editing code on a new sprint; typed modules + pytest adversarial coverage.
+```
+
+# **12\. Open Design Decisions (To Finalize Before Sprints 2–4)**
+
+* **Preamble Cadence:** Fixed stride 6 (blends cleanly with mean payload stride 6; 360–1,332 mean words) vs. fixed stride 4 (shorter opening; 332–1,304 mean words).  
+* **Sprint 4 Carrier Strategy for ML-KEM-768:** Monograph text only (Option A), optional PNG LSB binary carrier (Option B), or split envelope (Option C).  
+* **Optional Compact Dispatch Flag:** Keep zlib compression disabled for v1 to avoid length side channels, or offer as an opt-in advanced checkbox with explicit warning.  
+* **Git Repo Sync:** Export this Google Doc as Markdown (.md) into `docs/PROJECT_OVERVIEW.md` inside the local repo once Sprint 1 initializes, keeping Drive and Git aligned.
+
+# **13\. Verification Checklist (Pre-Release Gate)**
+
+* Clean Ubuntu 24.04 .venv install reproduces without system pip changes.  
+* All 2,048 lexicon words verified unique, lowercase ASCII `[a-z]+`, checksum recorded.  
+* Unit \+ fuzz suite passes: multibyte UTF-8, empty/1B/32B/64B/128B/256B, smart quotes, CRLF, case shifts, punctuation wrapping, bit-flips, truncation, invalid KDF profile rejection.  
+* Web app verified binding strictly to 127.0.0.1 with zero outbound network requests.  
+* Manual audit confirms zero fictional source-material references anywhere in source code, lexicon, carrier templates, UI text, or docs.
+

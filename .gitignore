@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.coverage
+htmlcov/
+*.swp
+*.swo
+.DS_Store
+
+# Repomix generated bundles
+repomix-output.xml
+repomix-output.*
+

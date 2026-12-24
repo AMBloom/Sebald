@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sebald"
+version = "0.1.0"
+description = "Sebald 2.0 — local-first keyed steganographic encoder/decoder and CLI (V.F.D.)"
+requires-python = ">=3.12"
+dependencies = [
+    "cryptography==51.0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+]
+
+[project.scripts]
+sebald = "sebald_cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sebald_core = ["data/lexicon_v1.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

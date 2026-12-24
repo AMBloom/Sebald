@@ -1,0 +1,23 @@
+# Environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Git & editor artifacts
+.git/
+*.swp
+*.swo
+.DS_Store
+
+# Generated repomix bundles
+repomix-output.xml
+repomix-output.*
+
+# Large static wordlist (verified via SHA-256 in lexicon.py)
+src/sebald_core/data/lexicon_v1.txt
