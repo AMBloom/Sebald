@@ -1,0 +1,676 @@
+/* Sebald 2.0 — Dispatch Desk Client (Offline ES Module) */
+
+const THEME_STORAGE_KEY = "vfd-theme";
+const MAX_PLAINTEXT_BYTES = 256;
+const BUCKET_TIERS = [32, 64, 128, 256];
+const textEncoder = new TextEncoder();
+
+const state = {
+  formats: [],
+  capacity: [],
+  selectedFormatSlug: "neutral",
+  encodeResult: null,
+  decodeResult: null,
+};
+
+function byId(id) {
+  return document.getElementById(id);
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function applyTheme(theme) {
+  const normalized = theme === "folio" ? "folio" : "gaslight";
+  document.documentElement.setAttribute("data-theme", normalized);
+  const toggleBtn = byId("theme-toggle");
+  if (toggleBtn) {
+    toggleBtn.textContent = normalized === "folio" ? "Gaslight Room" : "Archival Folio";
+  }
+}
+
+function loadTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    applyTheme(saved === "folio" ? "folio" : "gaslight");
+  } catch {
+    applyTheme("gaslight");
+  }
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme");
+  const next = current === "folio" ? "gaslight" : "folio";
+  applyTheme(next);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+  } catch {
+    /* ignore storage restrictions */
+  }
+}
+
+function countUtf8Bytes(text) {
+  return textEncoder.encode(text).length;
+}
+
+function countCoverWords(text) {
+  const normalized = text
+    .normalize("NFKC")
+    .replace(/[\u00ad\u200b\u200c\u200d\ufeff]/g, "")
+    .replace(/[\u2010-\u2015\u2212-]+/g, " ")
+    .trim();
+  if (!normalized) {
+    return 0;
+  }
+  let count = 0;
+  for (const raw of normalized.split(/\s+/)) {
+    const cleaned = raw.replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, "");
+    if (cleaned.length > 0) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+function activeTierInfo() {
+  const byteLen = countUtf8Bytes(byId("encode-plaintext").value);
+  const overrideRaw = byId("bucket-override").value;
+  if (overrideRaw) {
+    const overrideSize = Number(overrideRaw);
+    const matched = state.capacity.find((t) => t.max_plaintext_bytes === overrideSize);
+    if (matched) {
+      return matched;
+    }
+  }
+  for (const size of BUCKET_TIERS) {
+    if (byteLen <= size) {
+      const matched = state.capacity.find((t) => t.max_plaintext_bytes === size);
+      if (matched) {
+        return matched;
+      }
+    }
+  }
+  return state.capacity[state.capacity.length - 1] || null;
+}
+
+function updateByteBudget() {
+  const plaintext = byId("encode-plaintext").value;
+  const byteLen = countUtf8Bytes(plaintext);
+  const overBudget = byteLen > MAX_PLAINTEXT_BYTES;
+  const overrideSelect = byId("bucket-override");
+
+  for (const option of overrideSelect.options) {
+    if (!option.value) {
+      continue;
+    }
+    const size = Number(option.value);
+    option.disabled = byteLen > size;
+  }
+  if (overrideSelect.value && byteLen > Number(overrideSelect.value)) {
+    overrideSelect.value = "";
+  }
+
+  let activeSize = 256;
+  if (overrideSelect.value) {
+    activeSize = Number(overrideSelect.value);
+  } else {
+    for (const size of BUCKET_TIERS) {
+      if (byteLen <= size) {
+        activeSize = size;
+        break;
+      }
+    }
+  }
+
+  const tierLabel =
+    { 32: "Micro", 64: "Standard", 128: "Extended", 256: "Maximum" }[activeSize] || "Maximum";
+  const counter = byId("byte-counter");
+  counter.textContent = overBudget
+    ? `${byteLen} / ${MAX_PLAINTEXT_BYTES} B · OVER BUDGET`
+    : `${byteLen} / ${MAX_PLAINTEXT_BYTES} B · ${tierLabel} (${activeSize} B)`;
+  counter.classList.toggle("over-budget", overBudget);
+
+  const fill = byId("byte-meter-fill");
+  const pct = Math.min(100, (byteLen / MAX_PLAINTEXT_BYTES) * 100);
+  fill.style.width = `${pct.toFixed(1)}%`;
+  fill.classList.toggle("over-budget", overBudget);
+
+  document.querySelectorAll(".meter-ticks span").forEach((el) => {
+    const tier = Number(el.getAttribute("data-tier"));
+    el.classList.toggle("active-tier", !overBudget && tier === activeSize);
+    el.classList.toggle("over-budget", overBudget);
+  });
+
+  byId("encode-budget-stamp").hidden = !overBudget;
+  updateCoverBudget();
+}
+
+function updateCoverBudget() {
+  const customSection = byId("custom-cover-section");
+  if (customSection.hidden) {
+    return;
+  }
+  const words = countCoverWords(byId("custom-cover-text").value);
+  const counter = byId("cover-word-counter");
+  counter.textContent = `${words} ${words === 1 ? "word" : "words"}`;
+
+  const tier = activeTierInfo();
+  const hint = byId("cover-budget-hint");
+  if (tier) {
+    const short = words < tier.mean_words;
+    counter.classList.toggle("over-budget", words < tier.total_slots);
+    hint.textContent =
+      `Tier ${tier.name} (${tier.max_plaintext_bytes} B): typical ~${tier.mean_words} words, ` +
+      `worst-case ${tier.worst_case_words} words.` +
+      (short ? " Additional prose may be required depending on random stride." : "");
+  } else {
+    hint.textContent = "";
+  }
+}
+
+function setStamp(el, text, variant) {
+  el.textContent = text;
+  el.className = `stamp ${variant}`;
+  el.hidden = false;
+}
+
+function hideStamp(el) {
+  el.hidden = true;
+  el.textContent = "";
+  el.className = "stamp";
+}
+
+function renderFormats() {
+  const container = byId("format-cards");
+  container.replaceChildren();
+
+  for (const fmt of state.formats) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "format-card";
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("data-slug", fmt.slug);
+    btn.setAttribute("aria-checked", String(fmt.slug === state.selectedFormatSlug));
+
+    const top = document.createElement("div");
+    top.className = "format-card-top";
+
+    const name = document.createElement("span");
+    name.className = "format-name";
+    name.textContent = fmt.name;
+
+    const hex = document.createElement("span");
+    hex.className = "format-hex";
+    hex.textContent = fmt.carrier_hex;
+
+    top.append(name, hex);
+
+    const desc = document.createElement("span");
+    desc.className = "format-desc";
+    desc.textContent = fmt.description;
+
+    const tags = document.createElement("div");
+    tags.className = "tag-row";
+    for (const tag of fmt.aesthetic_tags) {
+      const chip = document.createElement("span");
+      chip.className = "tag-chip";
+      chip.textContent = tag;
+      tags.append(chip);
+    }
+
+    btn.append(top, desc, tags);
+    btn.addEventListener("click", () => selectFormat(fmt.slug));
+    container.append(btn);
+  }
+}
+
+function selectFormat(slug) {
+  state.selectedFormatSlug = slug;
+  document.querySelectorAll(".format-card").forEach((card) => {
+    card.setAttribute("aria-checked", String(card.getAttribute("data-slug") === slug));
+  });
+  const selected = state.formats.find((fmt) => fmt.slug === slug);
+  byId("custom-cover-section").hidden = !(selected && selected.requires_cover_text);
+  updateCoverBudget();
+}
+
+function renderCapacityTable() {
+  const tbody = byId("capacity-tbody");
+  tbody.replaceChildren();
+
+  for (const tier of state.capacity) {
+    const tr = document.createElement("tr");
+    const cells = [
+      tier.name,
+      `${tier.max_plaintext_bytes} B`,
+      `${tier.wire_bytes} B`,
+      String(tier.payload_slots),
+      String(tier.payload_pad_bits),
+      String(tier.total_slots),
+      `~${tier.mean_words}`,
+      String(tier.worst_case_words),
+    ];
+    for (const value of cells) {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.append(td);
+    }
+    tbody.append(tr);
+  }
+}
+
+function renderEncodePreview() {
+  const preview = byId("encode-preview");
+  const legend = byId("cadence-legend");
+  const reveal = byId("reveal-cadence").checked;
+
+  if (!state.encodeResult) {
+    preview.classList.add("empty-state");
+    preview.textContent = "No dispatch sealed yet. Compose a message, choose a carrier, and seal.";
+    legend.hidden = true;
+    return;
+  }
+
+  preview.classList.remove("empty-state");
+  const rawText = state.encodeResult.dispatch_text;
+
+  if (!reveal) {
+    preview.textContent = rawText;
+    legend.hidden = true;
+    return;
+  }
+
+  legend.hidden = false;
+  const spans = state.encodeResult.slot_map.highlight_spans || [];
+  const chars = Array.from(rawText);
+  const fragment = document.createDocumentFragment();
+  let cursor = 0;
+
+  for (const span of spans) {
+    const start = Number(span.start);
+    const end = Number(span.end);
+    if (start < cursor || end > chars.length || start >= end) {
+      continue;
+    }
+    if (start > cursor) {
+      fragment.append(document.createTextNode(chars.slice(cursor, start).join("")));
+    }
+    const mark = document.createElement("mark");
+    mark.className =
+      span.kind === "preamble"
+        ? "cadence-slot cadence-preamble"
+        : "cadence-slot cadence-payload";
+    mark.textContent = chars.slice(start, end).join("");
+    fragment.append(mark);
+    cursor = end;
+  }
+
+  if (cursor < chars.length) {
+    fragment.append(document.createTextNode(chars.slice(cursor).join("")));
+  }
+
+  preview.replaceChildren(fragment);
+}
+
+function clearPassphrases() {
+  const encPass = byId("encode-passphrase");
+  const decPass = byId("decode-passphrase");
+  encPass.value = "";
+  decPass.value = "";
+  encPass.type = "password";
+  decPass.type = "password";
+  byId("toggle-encode-passphrase").textContent = "Show";
+  byId("toggle-decode-passphrase").textContent = "Show";
+}
+
+function clearTransientErrors() {
+  const encErr = byId("encode-error");
+  const decErr = byId("decode-error");
+  encErr.hidden = true;
+  encErr.textContent = "";
+  decErr.hidden = true;
+  decErr.textContent = "";
+  byId("copy-feedback").hidden = true;
+  byId("decode-copy-feedback").hidden = true;
+}
+
+function switchTab(target) {
+  const isEncode = target === "encode";
+  const tabEncode = byId("tab-encode");
+  const tabDecode = byId("tab-decode");
+  const panelEncode = byId("panel-encode");
+  const panelDecode = byId("panel-decode");
+
+  tabEncode.setAttribute("aria-selected", String(isEncode));
+  tabEncode.tabIndex = isEncode ? 0 : -1;
+  tabDecode.setAttribute("aria-selected", String(!isEncode));
+  tabDecode.tabIndex = isEncode ? -1 : 0;
+
+  panelEncode.hidden = !isEncode;
+  panelDecode.hidden = isEncode;
+
+  clearPassphrases();
+  clearTransientErrors();
+}
+
+function wipeDesk() {
+  byId("encode-plaintext").value = "";
+  byId("bucket-override").value = "";
+  byId("custom-cover-text").value = "";
+  byId("decode-text").value = "";
+  byId("reveal-cadence").checked = false;
+  clearPassphrases();
+  clearTransientErrors();
+
+  state.encodeResult = null;
+  state.decodeResult = null;
+
+  hideStamp(byId("encode-status-stamp"));
+  hideStamp(byId("decode-status-stamp"));
+  byId("encode-telemetry").hidden = true;
+  byId("encode-toolbar").hidden = true;
+  byId("decode-metadata").hidden = true;
+  byId("decode-toolbar").hidden = true;
+
+  renderEncodePreview();
+  const decPreview = byId("decode-preview");
+  decPreview.classList.add("empty-state");
+  decPreview.textContent = "Awaiting dispatch text and passphrase for verification.";
+
+  updateByteBudget();
+}
+
+async function copyText(text, feedbackEl) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.append(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  feedbackEl.textContent = "Copied to clipboard.";
+  feedbackEl.hidden = false;
+}
+
+function downloadBlob(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function buildPrintableHtml(result) {
+  const t = result.telemetry;
+  const escapedBody = escapeHtml(result.dispatch_text);
+  const escapedCarrier = escapeHtml(`${t.carrier_name} (${t.carrier_hex})`);
+  const escapedBucket = escapeHtml(`${t.bucket_name} (${t.bucket_size} B)`);
+  const escapedStats = escapeHtml(
+    `${t.total_slots} slots (${t.preamble_slot_count} preamble / ${t.payload_slot_count} payload) · ${t.total_tokens} tokens`
+  );
+
+  return [
+    "<!DOCTYPE html>",
+    '<html lang="en">',
+    "<head>",
+    '<meta charset="utf-8">',
+    "<title>V.F.D. Folio Dispatch</title>",
+    "<style>",
+    "body{margin:2rem auto;max-width:740px;padding:0 1.25rem;background:#f5efe4;color:#221d18;font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif;line-height:1.65;}",
+    "header{border-bottom:2px solid #221d18;padding-bottom:.75rem;margin-bottom:1.25rem;display:flex;justify-content:space-between;align-items:baseline;gap:1rem;}",
+    "h1{margin:0;font-size:1.25rem;letter-spacing:.08em;}",
+    ".stamp{border:1.5px solid #9b2c2c;color:#9b2c2c;padding:.15rem .5rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.7rem;font-weight:700;letter-spacing:.08em;}",
+    ".meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.5rem;margin-bottom:1.25rem;padding:.65rem .8rem;border:1px solid #c9bba1;background:#faf6ee;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;}",
+    ".meta strong{display:block;font-size:.66rem;text-transform:uppercase;color:#6a5f50;letter-spacing:.05em;}",
+    "pre{margin:0;white-space:pre-wrap;word-break:break-word;font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif;font-size:1rem;line-height:1.7;padding:1rem;border:1px solid #c9bba1;background:#faf6ee;}",
+    "footer{margin-top:1.5rem;padding-top:.6rem;border-top:1px solid #c9bba1;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.7rem;color:#6a5f50;}",
+    "@media print{body{background:#ffffff;margin:0;max-width:none;}.meta,pre{background:#ffffff;}}",
+    "</style>",
+    "</head>",
+    "<body>",
+    "<header><h1>V.F.D. &mdash; Archival Folio Dispatch</h1><span class=\"stamp\">DISPATCH SEALED</span></header>",
+    `<section class="meta"><div><strong>Carrier</strong>${escapedCarrier}</div><div><strong>Bucket</strong>${escapedBucket}</div><div><strong>Cadence Summary</strong>${escapedStats}</div></section>`,
+    `<pre>${escapedBody}</pre>`,
+    "<footer>V.F.D. &middot; Sebald 2.0 Local Archive &middot; Offline Folio Card</footer>",
+    "</body>",
+    "</html>",
+  ].join("\n");
+}
+
+function wirePasswordToggle(inputId, btnId) {
+  const input = byId(inputId);
+  const btn = byId(btnId);
+  btn.addEventListener("click", () => {
+    const revealing = input.type === "password";
+    input.type = revealing ? "text" : "password";
+    btn.textContent = revealing ? "Hide" : "Show";
+  });
+}
+
+async function handleEncodeSubmit(event) {
+  event.preventDefault();
+  clearTransientErrors();
+
+  const submitBtn = byId("encode-submit");
+  const errorEl = byId("encode-error");
+  const statusStamp = byId("encode-status-stamp");
+  const overrideRaw = byId("bucket-override").value;
+  const selectedFmt = state.formats.find((fmt) => fmt.slug === state.selectedFormatSlug);
+
+  const payload = {
+    plaintext: byId("encode-plaintext").value,
+    passphrase: byId("encode-passphrase").value,
+    carrier_id: state.selectedFormatSlug,
+    bucket_override: overrideRaw ? Number(overrideRaw) : null,
+    cover_text:
+      selectedFmt && selectedFmt.requires_cover_text
+        ? byId("custom-cover-text").value
+        : null,
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Sealing...";
+  try {
+    const res = await fetch("/api/encode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      state.encodeResult = null;
+      byId("encode-telemetry").hidden = true;
+      byId("encode-toolbar").hidden = true;
+      renderEncodePreview();
+      errorEl.textContent = data.error || "Unable to seal dispatch.";
+      errorEl.hidden = false;
+      setStamp(
+        statusStamp,
+        data.code === "BUDGET_EXCEEDED" ? "BUDGET EXCEEDED" : "CONFIGURATION ERROR",
+        "stamp-budget"
+      );
+      return;
+    }
+
+    state.encodeResult = data;
+    const t = data.telemetry;
+    byId("tele-carrier").textContent = `${t.carrier_name} (${t.carrier_hex})`;
+    byId("tele-bucket").textContent = `${t.bucket_name} (${t.bucket_size} B)`;
+    byId("tele-slots").textContent = `${t.total_slots} (${t.preamble_slot_count} / ${t.payload_slot_count})`;
+    byId("tele-words").textContent = String(t.total_tokens);
+    byId("encode-telemetry").hidden = false;
+    byId("encode-toolbar").hidden = false;
+    setStamp(statusStamp, "DISPATCH SEALED", "stamp-sealed");
+    renderEncodePreview();
+  } catch {
+    errorEl.textContent = "Unable to reach the local loopback server.";
+    errorEl.hidden = false;
+    setStamp(statusStamp, "CONFIGURATION ERROR", "stamp-failed");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Seal Dispatch";
+  }
+}
+
+async function handleDecodeSubmit(event) {
+  event.preventDefault();
+  clearTransientErrors();
+
+  const submitBtn = byId("decode-submit");
+  const errorEl = byId("decode-error");
+  const statusStamp = byId("decode-status-stamp");
+  const preview = byId("decode-preview");
+
+  const payload = {
+    dispatch_text: byId("decode-text").value,
+    passphrase: byId("decode-passphrase").value,
+  };
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Verifying...";
+  try {
+    const res = await fetch("/api/decode", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      state.decodeResult = null;
+      byId("decode-metadata").hidden = true;
+      byId("decode-toolbar").hidden = true;
+      preview.classList.add("empty-state");
+      preview.textContent = "Verification failed. No plaintext released.";
+      errorEl.textContent = data.error || "Verification failed.";
+      errorEl.hidden = false;
+      setStamp(statusStamp, "VERIFICATION FAILED", "stamp-failed");
+      return;
+    }
+
+    state.decodeResult = data;
+    const m = data.metadata;
+    byId("dec-tele-carrier").textContent = `${m.carrier_name} (${m.carrier_hex})`;
+    byId("dec-tele-bucket").textContent = `${m.bucket_name} (${m.bucket_size} B)`;
+    byId("decode-metadata").hidden = false;
+    byId("decode-toolbar").hidden = false;
+    preview.classList.remove("empty-state");
+    preview.textContent = data.plaintext;
+    setStamp(statusStamp, "FILED", "stamp-filed");
+  } catch {
+    errorEl.textContent = "Unable to reach the local loopback server.";
+    errorEl.hidden = false;
+    setStamp(statusStamp, "VERIFICATION FAILED", "stamp-failed");
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Verify & Decode";
+  }
+}
+
+async function init() {
+  loadTheme();
+
+  byId("theme-toggle").addEventListener("click", toggleTheme);
+  byId("wipe-desk").addEventListener("click", wipeDesk);
+  byId("tab-encode").addEventListener("click", () => switchTab("encode"));
+  byId("tab-decode").addEventListener("click", () => switchTab("decode"));
+  byId("encode-plaintext").addEventListener("input", updateByteBudget);
+  byId("bucket-override").addEventListener("change", updateByteBudget);
+  byId("custom-cover-text").addEventListener("input", updateCoverBudget);
+  byId("reveal-cadence").addEventListener("change", renderEncodePreview);
+  byId("encode-form").addEventListener("submit", handleEncodeSubmit);
+  byId("decode-form").addEventListener("submit", handleDecodeSubmit);
+
+  wirePasswordToggle("encode-passphrase", "toggle-encode-passphrase");
+  wirePasswordToggle("decode-passphrase", "toggle-decode-passphrase");
+
+  byId("btn-copy-dispatch").addEventListener("click", () => {
+    if (state.encodeResult) {
+      copyText(state.encodeResult.dispatch_text, byId("copy-feedback"));
+    }
+  });
+  byId("btn-download-txt").addEventListener("click", () => {
+    if (state.encodeResult) {
+      downloadBlob("vfd-dispatch.txt", state.encodeResult.dispatch_text + "\n", "text/plain;charset=utf-8");
+    }
+  });
+  byId("btn-download-md").addEventListener("click", () => {
+    if (!state.encodeResult) {
+      return;
+    }
+    const t = state.encodeResult.telemetry;
+    const md = [
+      "# V.F.D. Archival Dispatch",
+      "",
+      `- **Carrier:** ${t.carrier_name} (\`${t.carrier_hex}\`)`,
+      `- **Bucket:** ${t.bucket_name} (${t.bucket_size} B)`,
+      `- **Slots:** ${t.total_slots} (${t.preamble_slot_count} preamble / ${t.payload_slot_count} payload)`,
+      `- **Tokens:** ${t.total_tokens}`,
+      "",
+      "---",
+      "",
+      state.encodeResult.dispatch_text,
+      "",
+    ].join("\n");
+    downloadBlob("vfd-dispatch.md", md, "text/markdown;charset=utf-8");
+  });
+  byId("btn-download-html").addEventListener("click", () => {
+    if (state.encodeResult) {
+      downloadBlob(
+        "vfd-dispatch-folio.html",
+        buildPrintableHtml(state.encodeResult),
+        "text/html;charset=utf-8"
+      );
+    }
+  });
+  byId("btn-copy-plaintext").addEventListener("click", () => {
+    if (state.decodeResult) {
+      copyText(state.decodeResult.plaintext, byId("decode-copy-feedback"));
+    }
+  });
+
+  try {
+    const [healthRes, formatsRes, capacityRes] = await Promise.all([
+      fetch("/api/health"),
+      fetch("/api/formats"),
+      fetch("/api/capacity"),
+    ]);
+    if (healthRes.ok) {
+      const health = await healthRes.json();
+      byId("app-version").textContent = `v${health.version}`;
+    }
+    if (formatsRes.ok) {
+      const fmtData = await formatsRes.json();
+      state.formats = fmtData.formats || [];
+      renderFormats();
+      selectFormat(state.selectedFormatSlug);
+    }
+    if (capacityRes.ok) {
+      const capData = await capacityRes.json();
+      state.capacity = capData.tiers || [];
+      renderCapacityTable();
+    }
+  } catch {
+    byId("encode-error").textContent = "Unable to initialize catalog from local server.";
+    byId("encode-error").hidden = false;
+  }
+
+  updateByteBudget();
+}
+
+init();

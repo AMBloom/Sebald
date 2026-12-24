@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="gaslight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>V.F.D. — Dispatch Desk · Sebald 2.0</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <div class="masthead-brand">
+        <svg class="vfd-seal" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+          <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-dasharray="2 2"/>
+          <line x1="12" y1="22" x2="52" y2="22" stroke="currentColor" stroke-width="0.75"/>
+          <line x1="12" y1="42" x2="52" y2="42" stroke="currentColor" stroke-width="0.75"/>
+          <text x="32" y="36" text-anchor="middle" fill="currentColor" font-family="Georgia, serif" font-size="11.5" font-weight="600" letter-spacing="1.2">V.F.D.</text>
+        </svg>
+        <div class="masthead-titles">
+          <h1>V.F.D. &mdash; Dispatch Desk</h1>
+          <p class="subtitle">Sebald 2.0 &middot; Local Loopback Archive (127.0.0.1)</p>
+        </div>
+      </div>
+
+      <div class="masthead-actions">
+        <button type="button" id="theme-toggle" class="btn btn-ghost" aria-label="Switch visual theme">
+          Archival Folio
+        </button>
+        <button type="button" id="wipe-desk" class="btn btn-danger">
+          Wipe Desk
+        </button>
+      </div>
+    </header>
+
+    <nav class="tablist" role="tablist" aria-label="Dispatch Desk Views">
+      <button
+        type="button"
+        id="tab-encode"
+        class="tab-btn"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-encode"
+      >
+        Encode Dispatch
+      </button>
+      <button
+        type="button"
+        id="tab-decode"
+        class="tab-btn"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-decode"
+        tabindex="-1"
+      >
+        Decode Dispatch
+      </button>
+    </nav>
+
+    <main>
+      <section
+        id="panel-encode"
+        class="desk-grid"
+        role="tabpanel"
+        aria-labelledby="tab-encode"
+      >
+        <form id="encode-form" class="card form-card" novalidate>
+          <div class="card-head">
+            <h2>Compose Dispatch</h2>
+            <span id="encode-budget-stamp" class="stamp stamp-budget" hidden>BUDGET EXCEEDED</span>
+          </div>
+
+          <div class="field">
+            <div class="field-row">
+              <label for="encode-plaintext">Plaintext Message (UTF-8)</label>
+              <span id="byte-counter" class="mono-meta">0 / 256 B &middot; Micro (32 B)</span>
+            </div>
+            <textarea
+              id="encode-plaintext"
+              rows="5"
+              placeholder="Enter correspondence to seal (maximum 256 UTF-8 bytes)..."
+              spellcheck="true"
+            ></textarea>
+
+            <div class="meter-wrap" aria-hidden="true">
+              <div class="meter-track">
+                <div id="byte-meter-fill" class="meter-fill"></div>
+              </div>
+              <div class="meter-ticks">
+                <span data-tier="32">Micro 32B</span>
+                <span data-tier="64">Standard 64B</span>
+                <span data-tier="128">Extended 128B</span>
+                <span data-tier="256">Maximum 256B</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="field">
+              <label for="bucket-override">Bucket Tier Override</label>
+              <select id="bucket-override">
+                <option value="">Auto-select smallest fitting tier</option>
+                <option value="32">Micro &mdash; 32 B</option>
+                <option value="64">Standard &mdash; 64 B</option>
+                <option value="128">Extended &mdash; 128 B</option>
+                <option value="256">Maximum &mdash; 256 B</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="encode-passphrase">Passphrase</label>
+              <div class="secret-wrap">
+                <input
+                  id="encode-passphrase"
+                  type="password"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Enter shared passphrase"
+                >
+                <button
+                  type="button"
+                  id="toggle-encode-passphrase"
+                  class="btn btn-inline"
+                  aria-label="Show or hide encode passphrase"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Media-Format Carrier</span>
+            <div id="format-cards" class="format-grid" role="radiogroup" aria-label="Media-Format Carrier"></div>
+          </div>
+
+          <div id="custom-cover-section" class="field" hidden>
+            <div class="field-row">
+              <label for="custom-cover-text">Custom Cover Prose (0xFE)</label>
+              <span id="cover-word-counter" class="mono-meta">0 words</span>
+            </div>
+            <textarea
+              id="custom-cover-text"
+              rows="6"
+              placeholder="Paste innocent cover prose containing enough words for the selected bucket tier..."
+            ></textarea>
+            <p id="cover-budget-hint" class="hint-text"></p>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="encode-submit" class="btn btn-primary">
+              Seal Dispatch
+            </button>
+            <span class="hint-text">Fresh 16B salt &amp; 12B nonce generated locally on every seal.</span>
+          </div>
+        </form>
+
+        <section class="card output-card" aria-live="polite">
+          <div class="card-head">
+            <h2>Sealed Output</h2>
+            <span id="encode-status-stamp" class="stamp" hidden></span>
+          </div>
+
+          <p id="encode-error" class="error-banner" hidden></p>
+
+          <div id="encode-telemetry" class="telemetry-strip" hidden>
+            <div class="tele-item">
+              <span class="tele-label">Carrier</span>
+              <span id="tele-carrier" class="tele-value">&mdash;</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Bucket</span>
+              <span id="tele-bucket" class="tele-value">&mdash;</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Slots (Pre / Pay)</span>
+              <span id="tele-slots" class="tele-value">&mdash;</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Tokens</span>
+              <span id="tele-words" class="tele-value">&mdash;</span>
+            </div>
+          </div>
+
+          <div id="encode-toolbar" class="toolbar" hidden>
+            <div class="toolbar-group">
+              <label class="toggle-label">
+                <input type="checkbox" id="reveal-cadence">
+                <span>Reveal Cadence</span>
+              </label>
+              <span id="cadence-legend" class="cadence-legend" hidden>
+                <span class="legend-chip legend-preamble">Preamble (14)</span>
+                <span class="legend-chip legend-payload">Payload</span>
+              </span>
+            </div>
+
+            <div class="toolbar-group">
+              <button type="button" id="btn-copy-dispatch" class="btn btn-small">Copy</button>
+              <button type="button" id="btn-download-txt" class="btn btn-small">.txt</button>
+              <button type="button" id="btn-download-md" class="btn btn-small">.md</button>
+              <button type="button" id="btn-download-html" class="btn btn-small">Folio .html</button>
+            </div>
+          </div>
+
+          <pre id="encode-preview" class="dispatch-preview empty-state">No dispatch sealed yet. Compose a message, choose a carrier, and seal.</pre>
+          <p id="copy-feedback" class="hint-text" hidden></p>
+        </section>
+      </section>
+
+      <section
+        id="panel-decode"
+        class="desk-grid"
+        role="tabpanel"
+        aria-labelledby="tab-decode"
+        hidden
+      >
+        <form id="decode-form" class="card form-card" novalidate>
+          <div class="card-head">
+            <h2>Receive Dispatch</h2>
+          </div>
+
+          <div class="field">
+            <label for="decode-text">Dispatch Text</label>
+            <textarea
+              id="decode-text"
+              rows="11"
+              placeholder="Paste a full framed dispatch, raw body prose, or custom cover text..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label for="decode-passphrase">Passphrase</label>
+            <div class="secret-wrap">
+              <input
+                id="decode-passphrase"
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Enter shared passphrase"
+              >
+              <button
+                type="button"
+                id="toggle-decode-passphrase"
+                class="btn btn-inline"
+                aria-label="Show or hide decode passphrase"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="decode-submit" class="btn btn-primary">
+              Verify &amp; Decode
+            </button>
+            <span class="hint-text">All verification failures report one uniform error.</span>
+          </div>
+        </form>
+
+        <section class="card output-card" aria-live="polite">
+          <div class="card-head">
+            <h2>Verified Plaintext</h2>
+            <span id="decode-status-stamp" class="stamp" hidden></span>
+          </div>
+
+          <p id="decode-error" class="error-banner" hidden></p>
+
+          <div id="decode-metadata" class="telemetry-strip" hidden>
+            <div class="tele-item">
+              <span class="tele-label">Carrier</span>
+              <span id="dec-tele-carrier" class="tele-value">&mdash;</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Bucket</span>
+              <span id="dec-tele-bucket" class="tele-value">&mdash;</span>
+            </div>
+          </div>
+
+          <div id="decode-toolbar" class="toolbar" hidden>
+            <span class="hint-text">Authenticated via AES-256-GCM preamble AAD.</span>
+            <button type="button" id="btn-copy-plaintext" class="btn btn-small">Copy Plaintext</button>
+          </div>
+
+          <pre id="decode-preview" class="dispatch-preview plaintext-preview empty-state">Awaiting dispatch text and passphrase for verification.</pre>
+          <p id="decode-copy-feedback" class="hint-text" hidden></p>
+        </section>
+      </section>
+
+      <details class="card ledger-card">
+        <summary class="ledger-summary">Archival Capacity Ledger (11-bit Lexicon &middot; Preamble Stride 6 &middot; Payload Stride [3, 9])</summary>
+        <div class="table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Tier</th>
+                <th>Max Plaintext</th>
+                <th>Wire Frame</th>
+                <th>Payload Slots</th>
+                <th>Pad Bits</th>
+                <th>Total Slots</th>
+                <th>Mean Words</th>
+                <th>Worst-Case Words</th>
+              </tr>
+            </thead>
+            <tbody id="capacity-tbody"></tbody>
+          </table>
+        </div>
+      </details>
+    </main>
+
+    <footer class="desk-footer">
+      <span>V.F.D. Local Archive &middot; Offline Operation Only</span>
+      <span id="app-version">v0.1.0</span>
+    </footer>
+  </div>
+</body>
+</html>
