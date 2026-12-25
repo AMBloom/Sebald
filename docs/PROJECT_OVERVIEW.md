@@ -4,11 +4,11 @@
 | :---- | :---- |
 | **Codename** | Sebald 2.0 |
 | **Internal Monogram** | V.F.D. (intentionally unexpanded) |
-| **Document Version** | v1.0.0 (Final Release) |
+| **Document Version** | v1.0.0 (Released) / v1.1.0 (Planned) |
 | **Date** | December 25, 2026 |
 | **Target Environment** | System76 Pangolin — Ubuntu 24.04 LTS (Python 3.12+) |
 | **Execution Model** | Orchestration Agent (spec, plan review, sprint audit) \-\> Local Antigravity Agent (implementation) |
-| **Status** | Sprints 1–4 Complete (`v1.0.0`) |
+| **Status** | v1.0.0 Complete (Sprints 1–4); v1.1.0 Planned (Sprints 5–6) |
 
 # **1\. Executive Overview & Mission**
 
@@ -42,10 +42,11 @@ Sebald 2.0 keeps the tactile, dryly theatrical charm of hiding dispatches inside
 | **Command-Line Tool (`sebald_cli`)** | Complete (Sprints 1–2, 4) | Subcommands for `encode`, `decode`, `capacity`, and `formats`; passphrase read via getpass, stdin, or fd; `--format` selector; `--body-only` stealth export. |
 | **Media-Format Carriers (`sebald_carriers`)** | Complete (Sprint 2) | Pluggable format interface, 5 curated archival text generators, and Custom Cover mode with word-budget validation. |
 | **Local Web App (`sebald_web`)** | Complete (Sprints 3–4) | FastAPI loopback-only server (`127.0.0.1`), offline-only assets, single-page V.F.D. Dispatch Desk UI, Copy Body Only stealth action, `.txt`/`.md`/`.html` export, `scripts/run_local.sh` launcher. |
+| **Static Client-Side Web App (`web/`, `v1.1`)** | Planned (Sprints 5–6) | Standalone 100% client-side Vite + TypeScript + WASM Argon2id (Web Worker) port for zero-knowledge Firebase Hosting on `whalegames.net`; byte-for-byte interop with Python `v1.0.0`. |
 | **Hybrid PQC Mode (`sebald_pqc`)** | Deferred (Post-v1.0; `mode=1` reserved) | Optional ML-KEM-768 key encapsulation track deferred past `v1.0.0`; `mode=1` remains reserved and rejected pre-KDF with zero `liboqs`/CMake dependency. |
 | **Statistical Undetectability** | Out of Scope | Classic word-injection steganography produces measurable perplexity anomalies; LLM token-steering stego is a separate research track. |
 | **Large-File Embedding** | Out of Scope | Plaintext capped at 256 UTF-8 bytes so text carriers stay readable and copy-pasteable (unless a binary carrier is explicitly approved for Sprint 4). |
-| **Cloud / Multi-User Hosting** | Out of Scope | Strictly local workstation tool; no hosted backend, user accounts, telemetry, or remote API calls. |
+| **Cloud / Multi-User Hosting** | Out of Scope (Backend / Accounts) | No hosted backend, user accounts, telemetry, or remote API calls; `v1.1` uses strictly static client-side Firebase Hosting with zero network calls after load. |
 
 # **4\. Threat Model & Non-Negotiable Cryptographic Invariants**
 
@@ -235,7 +236,7 @@ Important Design Check for Sprint 2: Metadata chrome (titles, filing numbers, da
   * **Option B:** Optional binary carrier (e.g., PNG LSB stego) suited for ML-KEM-768 envelopes.  
   * **Option C:** Out-of-band KEM ciphertext header paired with Sebald-encoded payload.
 
-# **10\. Four-Sprint Development Roadmap & Gate Criteria**
+# **10\. Development Roadmap & Gate Criteria (v1.0 & v1.1)**
 
 ## **Development Roadmap**
 
@@ -245,6 +246,8 @@ Important Design Check for Sprint 2: Metadata chrome (titles, filing numbers, da
 | **Sprint 2** | Media-Format Carriers | sebald\_carriers plugin protocol, 5 curated V.F.D. archival formats, Custom Cover validator/weaver, CLI \--format flag, header/body boundary rule | Every format \+ Custom Cover passes encode \-\> normalize \-\> decode round-trip tests; prose tone adheres strictly to negative constraint; word-budget shortfalls return actionable errors. |
 | **Sprint 3** | Local Web App | FastAPI loopback server (127.0.0.1), REST endpoints, offline-only single-page Dispatch Desk UI, dual themes, Reveal Cadence toggle, Copy \+ .txt/.md/.html downloads | Zero external network requests verified; desktop \+ mobile responsive; graceful inline errors with zero secret leakage in logs/HTTP responses; no passphrase persistence. |
 | **Sprint 4** | Hardening, Stealth Export & Packaging (`v1.0.0`) | CLI `--body-only` flag, Web UI **Copy Body Only** control, executable `./scripts/run_local.sh` loopback launcher, version bump to `1.0.0`, editable packaging hygiene, documentation alignment, pre-release verification checklist (ML-KEM-768 `mode=1` deferred post-v1.0) | Core installs/runs cleanly with zero `liboqs`/CMake deps; stealth body-only outputs round-trip cleanly without chrome/markers; launcher enforces `127.0.0.1`; docs match code behavior accurately. |
+| **Sprint 5 (`v1.1-alpha`)** | Client-Side TS Engine & Interop | Export deterministic Python `v1.0.0` golden vectors (`tests/vectors/v1_interop.json`); scaffold `web/` (Vite + TypeScript + Vitest); implement Web Crypto (`AES-256-GCM`, `HKDF-SHA256`, `HMAC-SHA256`) + single-threaded WASM Argon2id in a Web Worker; port SHA-256-verified lexicon, tokenizer, stego codec, and all 7 carriers | 100% pass rate on Python `v1.0.0` <-> TypeScript interop vectors across all 4 buckets and all 7 carriers; zero `SharedArrayBuffer`/COOP/COEP dependency; pre-KDF allowlist and unified `Verification failed.` parity verified. |
+| **Sprint 6 (`v1.1.0`)** | Static Dispatch Desk & Firebase Handoff | Connect Bureaucratic Nocturne UI (*Gaslight Room* & *Archival Folio* themes, Reveal Cadence, Copy Body Only, `.txt`/`.md`/`.html` exports) to the Web Worker engine; add `firebase.json` with strict CSP (`'wasm-unsafe-eval'`, `default-src 'self'`) and security headers; author `docs/HOSTING_HANDOFF.md` for Secure Data Research (`whalegames.net`); tag `v1.1.0` | Production `vite build` + preview verified with zero outbound network requests during encode/decode; zero secret persistence in `localStorage`/`sessionStorage`; Firebase Hosting config and handoff docs validated; negative-constraint audit clean. |
 
 # **11\. Orchestration Workflow & AGENTS.md Governance**
 
@@ -268,12 +271,13 @@ Cryptographic Invariants: Vetted pyca/cryptography primitives; pre-Argon2id para
 Workflow: Always generate an implementation plan artifact before editing code on a new sprint; typed modules + pytest adversarial coverage.
 ```
 
-# **12\. Finalized `v1.0.0` Design Decisions**
+# **12\. Finalized Design Decisions (v1.0.0 & v1.1.0)**
 
 * **Preamble Cadence:** Fixed stride `6` (blends cleanly with mean payload stride `6`; 360–1,332 mean words).  
 * **ML-KEM-768 (`mode=1`):** Deferred past `v1.0.0`; `mode=1` stays reserved and rejected pre-KDF to keep field notes compact and avoid `liboqs`/CMake dependencies.  
 * **Compression Flag:** Kept disabled in `v1.0.0` to avoid compression-length side channels.  
-* **Stealth Body-Only Export:** Supported in both CLI (`--body-only`) and Web UI (**Copy Body Only**, client-side marker stripping for framed carriers `0x01`–`0x05`).
+* **Stealth Body-Only Export:** Supported in both CLI (`--body-only`) and Web UI (**Copy Body Only**, client-side marker stripping for framed carriers `0x01`–`0x05`).  
+* **`v1.1` Static Client-Side Web App (`whalegames.net`):** Standalone Vite + TypeScript + single-threaded WASM Argon2id (Web Worker) port for zero-knowledge Firebase Hosting under Secure Data Research (`whalegames.net`), maintaining byte-for-byte interop with Python `v1.0.0` and zero network calls after load.
 
 # **13\. Verification Checklist (Pre-Release Gate)**
 
