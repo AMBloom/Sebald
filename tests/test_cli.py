@@ -262,3 +262,64 @@ def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
     )
     assert bogus.returncode == 2
     assert "CONFIGURATION ERROR" in bogus.stderr
+
+
+def test_cli_encode_body_only_roundtrip_and_zero_chrome(tmp_path: Path) -> None:
+    secret_text = "Body-only field dispatch."
+    plain_file = tmp_path / "plain.txt"
+    body_file = tmp_path / "body_only.txt"
+    plain_file.write_text(secret_text, encoding="utf-8")
+
+    enc = _run_sebald(
+        "encode",
+        "--format", "field-log",
+        "--body-only",
+        "--input", str(plain_file),
+        "--output", str(body_file),
+        "--telemetry",
+        pass_fd_text="stealth-field-pass",
+    )
+    assert enc.returncode == 0
+    assert "carrier=0x02/field-log" in enc.stderr
+    assert "body_only=true" in enc.stderr
+
+    body_text = body_file.read_text(encoding="utf-8")
+    assert body_text.strip() != ""
+    assert "V.F.D." not in body_text
+    assert "BEGIN DISPATCH BODY" not in body_text
+    assert "END DISPATCH BODY" not in body_text
+
+    dec = _run_sebald(
+        "decode",
+        "--input", str(body_file),
+        "--telemetry",
+        pass_fd_text="stealth-field-pass",
+    )
+    assert dec.returncode == 0
+    assert dec.stdout == secret_text
+    assert "carrier=0x02/field-log" in dec.stderr
+
+
+def test_cli_encode_body_only_unframed_noop(tmp_path: Path) -> None:
+    secret_text = "Neutral unframed check."
+    plain_file = tmp_path / "plain.txt"
+    out_file = tmp_path / "neutral_body.txt"
+    plain_file.write_text(secret_text, encoding="utf-8")
+
+    enc = _run_sebald(
+        "encode",
+        "--format", "neutral",
+        "--body-only",
+        "--input", str(plain_file),
+        "--output", str(out_file),
+        pass_fd_text="neutral-noop-pass",
+    )
+    assert enc.returncode == 0
+
+    dec = _run_sebald(
+        "decode",
+        "--input", str(out_file),
+        pass_fd_text="neutral-noop-pass",
+    )
+    assert dec.returncode == 0
+    assert dec.stdout == secret_text

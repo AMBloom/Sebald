@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import inspect
 import logging
+import os
 import re
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -65,7 +67,8 @@ class TestDiscoveryAndSecurityHeaders:
     def test_health_endpoint(self, client: TestClient) -> None:
         resp = client.get("/api/health")
         assert resp.status_code == 200
-        assert resp.json() == {"status": "ok", "version": __version__}
+        assert resp.json() == {"status": "ok", "version": "1.0.0"}
+        assert resp.json()["version"] == __version__
 
     def test_formats_endpoint_lists_all_registered_carriers(self, client: TestClient) -> None:
         resp = client.get("/api/formats")
@@ -453,6 +456,8 @@ class TestLoopbackAndStaticAssetAudit:
             assert "sessionStorage" not in text, f"sessionStorage found in {path}"
 
         index_html = (TEMPLATES_DIR / "index.html").read_text(encoding="utf-8")
+        assert 'id="btn-copy-body"' in index_html
+        assert ">v1.0.0<" in index_html
         password_inputs = re.findall(r"<input\b[^>]*type=\"password\"[^>]*>", index_html)
         assert len(password_inputs) == 2
         for tag in password_inputs:
@@ -460,6 +465,9 @@ class TestLoopbackAndStaticAssetAudit:
 
         app_js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
         assert "Array.from(" in app_js
+        assert "btn-copy-body" in app_js
+        assert "--- BEGIN DISPATCH BODY ---" in app_js
+        assert "--- END DISPATCH BODY ---" in app_js
         storage_calls = re.findall(r"localStorage\.\w+\(([^)]*)\)", app_js)
         assert storage_calls
         for args in storage_calls:
@@ -470,3 +478,66 @@ class TestLoopbackAndStaticAssetAudit:
             r"\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*;\s*\}",
             styles_css,
         ) is not None
+
+
+class TestLocalLauncherScript:
+    LAUNCHER_PATH = Path(__file__).resolve().parent.parent / "scripts" / "run_local.sh"
+
+    def test_launcher_exists_executable_and_valid_bash(self) -> None:
+        assert self.LAUNCHER_PATH.is_file()
+        assert os.access(self.LAUNCHER_PATH, os.X_OK)
+        syntax = subprocess.run(
+            ["bash", "-n", str(self.LAUNCHER_PATH)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert syntax.returncode == 0, syntax.stderr
+
+    def test_launcher_help_and_loopback_validation(self) -> None:
+        help_proc = subprocess.run(
+            [str(self.LAUNCHER_PATH), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert help_proc.returncode == 0
+        assert "127.0.0.1" in help_proc.stdout
+        assert "--port" in help_proc.stdout
+
+        bad_host = subprocess.run(
+            [str(self.LAUNCHER_PATH), "--host", "0.0.0.0"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert bad_host.returncode == 2
+        assert "127.0.0.1" in bad_host.stderr
+
+        bad_port_flag = subprocess.run(
+            [str(self.LAUNCHER_PATH), "--port", "99999"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert bad_port_flag.returncode == 2
+
+        env = os.environ.copy()
+        env["PORT"] = "abc"
+        bad_port_env = subprocess.run(
+            [str(self.LAUNCHER_PATH)],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert bad_port_env.returncode == 2
+
+    def test_launcher_has_no_external_urls(self) -> None:
+        text = self.LAUNCHER_PATH.read_text(encoding="utf-8")
+        assert "https://" not in text
+        http_urls = re.findall(r"http://[^\s\"']+", text)
+        for url in http_urls:
+            assert url.startswith("http://127.0.0.1") or url.startswith("http://${LOOPBACK_HOST}"), (
+                f"Unexpected non-loopback URL in launcher: {url}"
+            )

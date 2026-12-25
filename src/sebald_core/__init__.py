@@ -44,7 +44,7 @@ from sebald_core.tokenize import (
     tokenize_with_spans,
 )
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "ALLOWED_DECODE_CARRIER_IDS",

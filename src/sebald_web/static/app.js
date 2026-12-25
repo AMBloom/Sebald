@@ -3,6 +3,8 @@
 const THEME_STORAGE_KEY = "vfd-theme";
 const MAX_PLAINTEXT_BYTES = 256;
 const BUCKET_TIERS = [32, 64, 128, 256];
+const BODY_START_MARKER = "--- BEGIN DISPATCH BODY ---";
+const BODY_END_MARKER = "--- END DISPATCH BODY ---";
 const textEncoder = new TextEncoder();
 
 const state = {
@@ -359,6 +361,45 @@ function switchTab(target) {
   clearTransientErrors();
 }
 
+function extractDispatchBody(text) {
+  const lines = String(text).split(/\r?\n/);
+  const startIndices = [];
+  const endIndices = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = lines[i].trim();
+    if (trimmed === BODY_START_MARKER) {
+      startIndices.push(i);
+    }
+    if (trimmed === BODY_END_MARKER) {
+      endIndices.push(i);
+    }
+  }
+  if (startIndices.length === 1 && endIndices.length === 1 && endIndices[0] > startIndices[0]) {
+    return {
+      framed: true,
+      body: lines.slice(startIndices[0] + 1, endIndices[0]).join("\n"),
+    };
+  }
+  return { framed: false, body: String(text) };
+}
+
+function updateCopyBodyButton() {
+  const btn = byId("btn-copy-body");
+  if (!btn) {
+    return;
+  }
+  if (!state.encodeResult) {
+    btn.disabled = true;
+    btn.title = "Available for framed carriers (0x01–0x05)";
+    return;
+  }
+  const extracted = extractDispatchBody(state.encodeResult.dispatch_text);
+  btn.disabled = !extracted.framed;
+  btn.title = extracted.framed
+    ? "Copy body prose only without V.F.D. headers or markers"
+    : "Available for framed carriers (0x01–0x05)";
+}
+
 function wipeDesk() {
   byId("encode-plaintext").value = "";
   byId("bucket-override").value = "";
@@ -375,6 +416,7 @@ function wipeDesk() {
   hideStamp(byId("decode-status-stamp"));
   byId("encode-telemetry").hidden = true;
   byId("encode-toolbar").hidden = true;
+  updateCopyBodyButton();
   byId("decode-metadata").hidden = true;
   byId("decode-toolbar").hidden = true;
 
@@ -386,7 +428,7 @@ function wipeDesk() {
   updateByteBudget();
 }
 
-async function copyText(text, feedbackEl) {
+async function copyText(text, feedbackEl, message = "Copied to clipboard.") {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
@@ -400,7 +442,7 @@ async function copyText(text, feedbackEl) {
     document.execCommand("copy");
     area.remove();
   }
-  feedbackEl.textContent = "Copied to clipboard.";
+  feedbackEl.textContent = message;
   feedbackEl.hidden = false;
 }
 
@@ -497,6 +539,7 @@ async function handleEncodeSubmit(event) {
       state.encodeResult = null;
       byId("encode-telemetry").hidden = true;
       byId("encode-toolbar").hidden = true;
+      updateCopyBodyButton();
       renderEncodePreview();
       errorEl.textContent = data.error || "Unable to seal dispatch.";
       errorEl.hidden = false;
@@ -516,6 +559,7 @@ async function handleEncodeSubmit(event) {
     byId("tele-words").textContent = String(t.total_tokens);
     byId("encode-telemetry").hidden = false;
     byId("encode-toolbar").hidden = false;
+    updateCopyBodyButton();
     setStamp(statusStamp, "DISPATCH SEALED", "stamp-sealed");
     renderEncodePreview();
   } catch {
@@ -602,6 +646,19 @@ async function init() {
   byId("btn-copy-dispatch").addEventListener("click", () => {
     if (state.encodeResult) {
       copyText(state.encodeResult.dispatch_text, byId("copy-feedback"));
+    }
+  });
+  byId("btn-copy-body").addEventListener("click", () => {
+    if (!state.encodeResult) {
+      return;
+    }
+    const extracted = extractDispatchBody(state.encodeResult.dispatch_text);
+    if (extracted.framed) {
+      copyText(
+        extracted.body,
+        byId("copy-feedback"),
+        "Body copied to clipboard (chrome and markers stripped)."
+      );
     }
   });
   byId("btn-download-txt").addEventListener("click", () => {

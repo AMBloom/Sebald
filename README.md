@@ -5,6 +5,8 @@
 [![KDF: Argon2id](https://img.shields.io/badge/KDF-Argon2id%20(RFC%209106)-4a5568?style=flat-square)](https://datatracker.ietf.org/doc/html/rfc9106)
 [![Cipher: AES-256-GCM](https://img.shields.io/badge/Cipher-AES--256--GCM-8b6f47?style=flat-square)](#cryptographic-architecture)
 [![Tests: pytest 9.2.0](https://img.shields.io/badge/Tests-pytest%209.2.0-0A9EDC?style=flat-square&logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![FastAPI 0.168.4](https://img.shields.io/badge/FastAPI-0.168.4-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Uvicorn 0.58.0](https://img.shields.io/badge/Uvicorn-0.58.0-499848?style=flat-square)](https://www.uvicorn.org/)
 [![Runtime: Local-First | Offline](https://img.shields.io/badge/Runtime-Local--First%20%7C%20Offline-2f363d?style=flat-square)](#threat-model)
 [![World: Quiet Here](https://img.shields.io/badge/World-Quiet%20Here-2f363d?style=flat-square)](#)
 
@@ -38,7 +40,7 @@ Byte 1 — header_flags (MSB bit 7 -> LSB bit 0):
          1=PQC*   001..111=reject   else reject 01 =  64 B (Standard)
                                                 10 = 128 B (Extended)
                                                 11 = 256 B (Maximum)
-         (*mode=1 reserved for optional Sprint 4 hybrid ML-KEM-768)
+         (*mode=1 reserved for future post-v1.0 hybrid ML-KEM-768 track; rejected pre-KDF in v1.0.0)
 ```
 
 ### 2. Pre-KDF Allowlist Gate
@@ -156,14 +158,42 @@ Passphrases are never passed on the command line (so they never leak into shell 
 printf "Meet at the north sundial at dusk." \
   | .venv/bin/sebald encode --format field-log --telemetry --output dispatch.txt
 
-# Decode a dispatch (carrier is authenticated automatically from the preamble)
-.venv/bin/sebald decode --input dispatch.txt --telemetry
+# Stealth / body-only export (strips V.F.D. headers and BEGIN/END DISPATCH BODY markers)
+printf "Meet at the north sundial at dusk." \
+  | .venv/bin/sebald encode --format field-log --body-only --telemetry --output body_only.txt
+
+# Decode either full framed output or body-only prose (carrier is authenticated automatically)
+.venv/bin/sebald decode --input body_only.txt --telemetry
 
 # Encode into your own cover text (Custom Cover Mode, 0xFE)
 .venv/bin/sebald encode --format custom --cover-file my_draft.txt --input secret.txt --output woven.txt
 ```
 
-Non-secret administrative stamps are written to `stderr` (`V.F.D. // DISPATCH SEALED`, `V.F.D. // FILED`, `V.F.D. // VERIFICATION FAILED`, `V.F.D. // BUDGET EXCEEDED`), keeping `stdout` strictly clean for piping.
+Non-secret administrative stamps are written to `stderr` (`V.F.D. // DISPATCH SEALED`, `V.F.D. // FILED`, `V.F.D. // VERIFICATION FAILED`, `V.F.D. // BUDGET EXCEEDED`), keeping `stdout` strictly clean for piping. `--body-only` is a safe no-op on unframed carriers (`0x00` `neutral`, `0xFE` `custom`).
+
+---
+
+## Local Web App (`sebald-web`)
+
+Sebald 2.0 ships a loopback-only FastAPI Dispatch Desk UI (`127.0.0.1:8765`) with zero external network calls, CDNs, or remote fonts:
+
+```bash
+# Start on default port 8765 (strictly bound to 127.0.0.1)
+./scripts/run_local.sh
+
+# Override port via environment variable or CLI flag
+PORT=9000 ./scripts/run_local.sh
+./scripts/run_local.sh --port 9000
+```
+
+`scripts/run_local.sh` validates `--port` and refuses any non-loopback `--host` before checking `.venv/bin/sebald-web` (printing Ubuntu 24.04 PEP 668 setup instructions if `.venv` is not yet initialized).
+
+* **Dual Switchable Themes:** *Gaslight Room* (dark charcoal & brass) and *Archival Folio* (parchment & iron-gall ink).
+* **Live Budget Meter:** Real-time UTF-8 byte counter and bucket tier indicator (`Micro` / `Standard` / `Extended` / `Maximum`) with explicit over-budget handling above 256 B.
+* **Reveal Cadence Preview:** Local-only client-side highlighter distinguishing preamble slots (14) from payload slots without altering exported text.
+* **Stealth Copy Body Only:** Alongside `Copy`, copies strictly the body prose without `V.F.D.` headers or boundary markers (enabled for framed carriers `0x01`–`0x05`; disabled with tooltip on unframed carriers `0x00`/`0xFE`).
+* **Offline Exports:** Download `.txt`, `.md`, or printable `Folio .html` cards directly in the browser.
+* **Security UX:** OpenAPI/Swagger/ReDoc routes are disabled, `Cache-Control: no-store` is set on `/api/encode` and `/api/decode`, strict `Content-Security-Policy: default-src 'self'` headers are enforced, passphrase fields use `autocomplete="off"` (cleared on Wipe Desk or tab switch), and zero secrets are logged or stored in `localStorage`/`sessionStorage`.
 
 ---
 
@@ -186,16 +216,19 @@ Non-secret administrative stamps are written to `stderr` (`V.F.D. // DISPATCH SE
 ## Repository Layout & Roadmap
 
 ```text
+scripts/
+  run_local.sh       # Loopback-only 127.0.0.1 launcher for Ubuntu 24.04 (.venv/bin/sebald-web)
 src/
   sebald_core/       # Binary preamble, Argon2id/HKDF/AES-GCM, 2,048-word lexicon, stego codec, tokenizer
   sebald_carriers/   # Carrier protocol, registry, 5 curated V.F.D. formats, Custom Cover weaver
-  sebald_cli/        # argparse CLI (encode, decode, capacity, formats)
-tests/               # Adversarial crypto, lexicon, tokenizer, carrier, stego, and CLI tests
+  sebald_cli/        # argparse CLI (encode [--body-only], decode, capacity, formats)
+  sebald_web/        # FastAPI loopback server (127.0.0.1), offline Dispatch Desk UI, templates & static assets
+tests/               # Adversarial crypto, lexicon, tokenizer, carrier, stego, CLI, web API, and launcher tests
 docs/
   PROJECT_OVERVIEW.md
 ```
 
 * **Sprint 1 — Core Crypto, Stego Codec, Lexicon & CLI:** Complete (`67` tests)
 * **Sprint 2 — Media-Format Carriers, Custom Cover & CLI `--format`:** Complete (`92` tests)
-* **Sprint 3 — Local Loopback Web App (`sebald_web`):** Planned — FastAPI on `127.0.0.1`, offline-only Dispatch Desk UI, Gaslight Room & Archival Folio themes, Reveal Cadence preview, `.txt`/`.md`/`.html` export
-* **Sprint 4 — Hardening, Optional Hybrid PQC (`[pqc]` ML-KEM-768) & Packaging:** Planned
+* **Sprint 3 — Local Loopback Web App (`sebald_web`):** Complete (`121` tests) — FastAPI on `127.0.0.1`, offline-only Dispatch Desk UI, Gaslight Room & Archival Folio themes, Reveal Cadence preview, `.txt`/`.md`/`.html` export
+* **Sprint 4 — `v1.0.0` Hardening, Stealth Export & Packaging:** Complete (`126` tests) — CLI `--body-only`, Web UI **Copy Body Only**, `scripts/run_local.sh`, `1.0.0` version bump & editable packaging hygiene, doc alignment, pre-release verification gate. Hybrid ML-KEM-768 (`mode=1`) is reserved and rejected pre-KDF for a future post-`v1.0` track (zero `liboqs`/CMake dependency).

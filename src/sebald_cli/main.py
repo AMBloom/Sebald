@@ -17,6 +17,7 @@ from pathlib import Path
 from sebald_carriers import encode_with_carrier, get_carrier, list_carriers, resolve_carrier
 from sebald_core.errors import BudgetError, ConfigError, SebaldVerificationError
 from sebald_core.stego import capacity_table, decode_dispatch
+from sebald_core.tokenize import extract_dispatch_body
 
 
 def _read_passphrase(args: argparse.Namespace) -> str:
@@ -111,15 +112,21 @@ def _cmd_encode(args: argparse.Namespace) -> int:
         cover_text=cover_text,
         bucket_override=args.bucket,
     )
-    _write_text_output(args.output, result.dispatch_text, trailing_newline=True)
+    output_text = (
+        extract_dispatch_body(result.dispatch_text)
+        if args.body_only
+        else result.dispatch_text
+    )
+    _write_text_output(args.output, output_text, trailing_newline=True)
 
     slug = get_carrier(result.carrier_id).info.slug
     stamp = f"V.F.D. // DISPATCH SEALED (bucket={result.bucket_size}B, words={result.total_tokens})"
     if args.telemetry:
+        body_only_note = ", body_only=true" if args.body_only else ""
         stamp += (
             f" [preamble={len(result.preamble_positions)}, "
             f"payload={len(result.payload_positions)}, "
-            f"carrier=0x{result.carrier_id:02x}/{slug}]"
+            f"carrier=0x{result.carrier_id:02x}/{slug}{body_only_note}]"
         )
     print(stamp, file=sys.stderr)
     return 0
@@ -183,6 +190,14 @@ def build_parser() -> argparse.ArgumentParser:
         choices=(32, 64, 128, 256),
         default=None,
         help="Optional explicit bucket size override in bytes.",
+    )
+    enc.add_argument(
+        "--body-only",
+        action="store_true",
+        help=(
+            "Strip document chrome and BEGIN/END DISPATCH BODY markers on framed "
+            "carriers (0x01-0x05) to emit pure prose. No-op for unframed carriers (0x00/0xFE)."
+        ),
     )
     enc.add_argument("--telemetry", action="store_true", help="Print non-secret slot telemetry to stderr.")
     _add_passphrase_args(enc)

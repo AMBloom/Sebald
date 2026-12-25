@@ -4,11 +4,11 @@
 | :---- | :---- |
 | **Codename** | Sebald 2.0 |
 | **Internal Monogram** | V.F.D. (intentionally unexpanded) |
-| **Document Version** | Draft v1.0 (Pre-Sprint 1 Baseline) |
-| **Date** | December 23, 2026 |
+| **Document Version** | v1.0.0 (Final Release) |
+| **Date** | December 25, 2026 |
 | **Target Environment** | System76 Pangolin — Ubuntu 24.04 LTS (Python 3.12+) |
 | **Execution Model** | Orchestration Agent (spec, plan review, sprint audit) \-\> Local Antigravity Agent (implementation) |
-| **Status** | Ready for Sprint 1 Planning |
+| **Status** | Sprints 1–4 Complete (`v1.0.0`) |
 
 # **1\. Executive Overview & Mission**
 
@@ -38,11 +38,11 @@ Sebald 2.0 keeps the tactile, dryly theatrical charm of hiding dispatches inside
 
 | Component | Scope Status | Summary Description |
 | :---- | :---- | :---- |
-| **Core Library (`sebald_core`)** | In Scope (Sprint 1\) | Binary envelope, Argon2id \+ HKDF-SHA256 \+ AES-256-GCM, 2,048-word lexicon, Fisher-Yates permutation, keyed variable stride, canonical tokenizer. |
-| **Command-Line Tool (`sebald_cli`)** | In Scope (Sprint 1–2) | Subcommands for encode, decode, and capacity; passphrase read via getpass or stdin; \--format selector. |
-| **Media-Format Carriers (`sebald_carriers`)** | In Scope (Sprint 2\) | Pluggable format interface, 5 curated archival text generators, and Custom Cover mode with word-budget validation. |
-| **Local Web App (`sebald_web`)** | In Scope (Sprint 3\) | FastAPI loopback-only server (127.0.0.1), offline-only assets, single-page V.F.D. Dispatch Desk UI, copy and .txt/.md/.html export. |
-| **Hybrid PQC Mode (`sebald_pqc`)** | Stretch (Sprint 4\) | Optional ML-KEM-768 key encapsulation extra via liboqs-python (FIPS 203), isolated behind optional install extra so Sprints 1–3 have zero CMake dependency. |
+| **Core Library (`sebald_core`)** | Complete (Sprint 1) | Binary envelope, Argon2id \+ HKDF-SHA256 \+ AES-256-GCM, 2,048-word lexicon, Fisher-Yates permutation, keyed variable stride, canonical tokenizer. |
+| **Command-Line Tool (`sebald_cli`)** | Complete (Sprints 1–2, 4) | Subcommands for `encode`, `decode`, `capacity`, and `formats`; passphrase read via getpass, stdin, or fd; `--format` selector; `--body-only` stealth export. |
+| **Media-Format Carriers (`sebald_carriers`)** | Complete (Sprint 2) | Pluggable format interface, 5 curated archival text generators, and Custom Cover mode with word-budget validation. |
+| **Local Web App (`sebald_web`)** | Complete (Sprints 3–4) | FastAPI loopback-only server (`127.0.0.1`), offline-only assets, single-page V.F.D. Dispatch Desk UI, Copy Body Only stealth action, `.txt`/`.md`/`.html` export, `scripts/run_local.sh` launcher. |
+| **Hybrid PQC Mode (`sebald_pqc`)** | Deferred (Post-v1.0; `mode=1` reserved) | Optional ML-KEM-768 key encapsulation track deferred past `v1.0.0`; `mode=1` remains reserved and rejected pre-KDF with zero `liboqs`/CMake dependency. |
 | **Statistical Undetectability** | Out of Scope | Classic word-injection steganography produces measurable perplexity anomalies; LLM token-steering stego is a separate research track. |
 | **Large-File Embedding** | Out of Scope | Plaintext capped at 256 UTF-8 bytes so text carriers stay readable and copy-pasteable (unless a binary carrier is explicitly approved for Sprint 4). |
 | **Cloud / Multi-User Hosting** | Out of Scope | Strictly local workstation tool; no hosted backend, user accounts, telemetry, or remote API calls. |
@@ -83,15 +83,17 @@ Sebald 2.0 keeps the tactile, dryly theatrical charm of hiding dispatches inside
 * Bind FastAPI/Uvicorn strictly to 127.0.0.1 (never 0.0.0.0).  
 * Zero external CDNs, remote Google Fonts, analytics, or external runtime fetches. Web UI operates fully offline.
 
-## **5.2 Planned Repository Layout**
+## **5.2 Repository Layout (`v1.0.0`)**
 
 ```
-sebald2/
+Sebald/
   AGENTS.md                  # Workspace invariants for Antigravity
-  pyproject.toml             # Python >=3.12, dependencies, optional [pqc] extra
+  pyproject.toml             # Python >=3.12, pinned dependencies (v1.0.0)
   README.md                  # Operational manual and threat-model notes
+  docs/
+    PROJECT_OVERVIEW.md      # Technical blueprint & release record
   scripts/
-    run_local.sh             # Starts 127.0.0.1 web app via .venv
+    run_local.sh             # Loopback-only 127.0.0.1 web launcher via .venv
   src/
     sebald_core/
       __init__.py
@@ -100,7 +102,9 @@ sebald2/
       lexicon.py             # Versioned 2,048-word ASCII lexicon + permutation
       stego.py               # 11-bit packing, preamble cadence, keyed variable stride
       tokenize.py            # Canonical copy-paste-safe normalizer/tokenizer
-      filler.py              # Neutral Sprint 1 filler corpus (superseded in Sprint 2)
+      filler.py              # Neutral archival prose corpus (0x00)
+      data/
+        lexicon_v1.txt       # Bundled offline 2,048-word ASCII lexicon
     sebald_carriers/
       __init__.py
       base.py                # Carrier protocol & shared word-slot weaving logic
@@ -111,17 +115,22 @@ sebald2/
       manifest.py            # 0x05 Inventory Manifest / Errata Slip
       custom.py              # 0xFE User-supplied Custom Cover validator/weaver
     sebald_cli/
-      main.py                # argparse CLI: encode, decode, capacity
+      __init__.py
+      main.py                # argparse CLI: encode (--body-only), decode, capacity, formats
     sebald_web/
-      app.py                 # FastAPI server + REST API endpoints
-      static/                # Local CSS custom properties, vanilla ES modules, SVG marks
-      templates/             # Single-page V.F.D. Dispatch Desk UI
-    sebald_pqc/              # Optional Sprint 4 ML-KEM-768 hybrid module
+      __init__.py
+      __main__.py            # python -m sebald_web entry point
+      app.py                 # FastAPI server + REST API endpoints (127.0.0.1 only)
+      static/                # Local CSS custom properties, vanilla ES module (app.js)
+      templates/             # Single-page V.F.D. Dispatch Desk UI (index.html)
   tests/
+    conftest.py
+    test_carriers.py
+    test_cli.py
     test_crypto.py
+    test_lexicon.py
     test_stego.py
     test_tokenize.py
-    test_carriers.py
     test_web_api.py
 ```
 
@@ -207,19 +216,21 @@ Important Design Check for Sprint 2: Metadata chrome (titles, filing numbers, da
 
 ## **8.2 Dispatch Desk UI Features**
 
-* Two primary views: Encode Dispatch and Decode Dispatch (plus optional Hybrid PQC panel in Sprint 4).  
+* Two primary views: Encode Dispatch and Decode Dispatch.  
 * Media-format selector cards with dry V.F.D. descriptions and sample styling previews.  
 * Live UTF-8 byte counter and bucket-tier meter (Micro / Standard / Extended / Maximum) with clear over-budget handling (\>256B).  
 * Theme switch: Gaslight Room (dark) vs. Archival Folio (light).  
-* Export actions: Copy to Clipboard, Download .txt, Download .md, Download printable .html folio card.  
+* Export actions: Copy to Clipboard, **Copy Body Only** (strips `V.F.D.` chrome and boundary markers for framed carriers `0x01`–`0x05`), Download `.txt`, Download `.md`, Download printable `.html` folio card.  
 * Local-Only "Reveal Cadence" toggle on the Encode result preview (highlights preamble vs. payload slots visually; strictly client-side and never included in exported text).  
 * Security UX: Password field `autocomplete="off"`, cleared on explicit Wipe Desk button or tab switch; zero localStorage/sessionStorage usage for secrets or messages.
 
-# **9\. Hybrid Post-Quantum Extension (Sprint 4 Stretch — ML-KEM-768)**
+# **9\. Hybrid Post-Quantum Extension (Deferred Post-v1.0 — ML-KEM-768)**
 
-* **Packaging:** Optional dependency extra (`pip install -e ".[pqc]"`) using liboqs-python wrapping native liboqs. Verify exact available library version and Linux build requirements during Sprint 4 before pinning. Core Sprints 1–3 never depend on liboqs or CMake.  
-* **Mode Design:** Pair FIPS 203 ML-KEM-768 key encapsulation (public key 1,184 bytes; secret key 2,400 bytes; ciphertext 1,088 bytes; shared secret 32 bytes) with HKDF-SHA256 \+ AES-256-GCM so two peers with exchanged public keys can transmit without sharing a passphrase.  
-* **Candid Size Trade-Off:** Embedding a 1,088-byte ML-KEM-768 ciphertext at 11 bits/slot requires 792 extra codeword slots (`ceil(8704 / 11) = 792`). At mean stride 6, that adds roughly 4,752 cover words—turning a single dispatch into a \~5,000–6,000-word monograph. Sprint 4 planning must explicitly choose among:  
+> **Confirmed `v1.0.0` Decision:** Optional `[pqc]` (ML-KEM-768) is deferred past `v1.0.0`. `mode=1` remains reserved in the binary preamble and is rejected pre-KDF. No `liboqs`, `liboqs-python`, or CMake dependencies are included in `v1.0.0`, preserving compact, human-readable field notes alongside full 256-bit symmetric Grover resistance (`Argon2id` + `HKDF-SHA256` + `AES-256-GCM`).
+
+* **Future Packaging:** If revived in a post-v1.0 release, isolate behind an optional extra (`pip install -e ".[pqc]"`) using `liboqs-python` wrapping native `liboqs`.  
+* **Future Mode Design:** Pair FIPS 203 ML-KEM-768 key encapsulation (public key 1,184 bytes; secret key 2,400 bytes; ciphertext 1,088 bytes; shared secret 32 bytes) with HKDF-SHA256 \+ AES-256-GCM so two peers with exchanged public keys can transmit without sharing a passphrase.  
+* **Candid Size Trade-Off:** Embedding a 1,088-byte ML-KEM-768 ciphertext at 11 bits/slot requires 792 extra codeword slots (`ceil(8704 / 11) = 792`). At mean stride 6, that adds roughly 4,752 cover words—turning a single dispatch into a \~5,000–6,000-word monograph. Any post-v1.0 PQC design must explicitly choose among:  
   * **Option A:** Extended archival ledger/monograph text carrier.  
   * **Option B:** Optional binary carrier (e.g., PNG LSB stego) suited for ML-KEM-768 envelopes.  
   * **Option C:** Out-of-band KEM ciphertext header paired with Sebald-encoded payload.
@@ -233,7 +244,7 @@ Important Design Check for Sprint 2: Metadata chrome (titles, filing numbers, da
 | **Sprint 1** | Core Crypto & CLI | Repo scaffold, pyproject.toml, .venv, sebald\_core (envelope, Argon2id/HKDF/AES-GCM, 2,048-word lexicon, keyed stride, tokenizer, neutral filler), sebald\_cli (encode/decode/capacity), pytest suite | All 4 buckets round-trip; \>256B rejected cleanly; invalid KDF profile rejected before Argon2id; preamble/ciphertext/wrong-key failures all raise identical SebaldVerificationError; copy-paste fuzz tests pass; repeated encodes differ. |
 | **Sprint 2** | Media-Format Carriers | sebald\_carriers plugin protocol, 5 curated V.F.D. archival formats, Custom Cover validator/weaver, CLI \--format flag, header/body boundary rule | Every format \+ Custom Cover passes encode \-\> normalize \-\> decode round-trip tests; prose tone adheres strictly to negative constraint; word-budget shortfalls return actionable errors. |
 | **Sprint 3** | Local Web App | FastAPI loopback server (127.0.0.1), REST endpoints, offline-only single-page Dispatch Desk UI, dual themes, Reveal Cadence toggle, Copy \+ .txt/.md/.html downloads | Zero external network requests verified; desktop \+ mobile responsive; graceful inline errors with zero secret leakage in logs/HTTP responses; no passphrase persistence. |
-| **Sprint 4** | Hardening, PQC & Packaging | Optional \[pqc\] ML-KEM-768 mode (per approved Option A/B/C), ./scripts/run\_local.sh launcher, printable folio HTML export, security checklist, full README manual | Core installs/runs cleanly without liboqs; PQC mode round-trips when installed; docs match code behavior accurately. |
+| **Sprint 4** | Hardening, Stealth Export & Packaging (`v1.0.0`) | CLI `--body-only` flag, Web UI **Copy Body Only** control, executable `./scripts/run_local.sh` loopback launcher, version bump to `1.0.0`, editable packaging hygiene, documentation alignment, pre-release verification checklist (ML-KEM-768 `mode=1` deferred post-v1.0) | Core installs/runs cleanly with zero `liboqs`/CMake deps; stealth body-only outputs round-trip cleanly without chrome/markers; launcher enforces `127.0.0.1`; docs match code behavior accurately. |
 
 # **11\. Orchestration Workflow & AGENTS.md Governance**
 
@@ -257,12 +268,12 @@ Cryptographic Invariants: Vetted pyca/cryptography primitives; pre-Argon2id para
 Workflow: Always generate an implementation plan artifact before editing code on a new sprint; typed modules + pytest adversarial coverage.
 ```
 
-# **12\. Open Design Decisions (To Finalize Before Sprints 2–4)**
+# **12\. Finalized `v1.0.0` Design Decisions**
 
-* **Preamble Cadence:** Fixed stride 6 (blends cleanly with mean payload stride 6; 360–1,332 mean words) vs. fixed stride 4 (shorter opening; 332–1,304 mean words).  
-* **Sprint 4 Carrier Strategy for ML-KEM-768:** Monograph text only (Option A), optional PNG LSB binary carrier (Option B), or split envelope (Option C).  
-* **Optional Compact Dispatch Flag:** Keep zlib compression disabled for v1 to avoid length side channels, or offer as an opt-in advanced checkbox with explicit warning.  
-* **Git Repo Sync:** Export this Google Doc as Markdown (.md) into `docs/PROJECT_OVERVIEW.md` inside the local repo once Sprint 1 initializes, keeping Drive and Git aligned.
+* **Preamble Cadence:** Fixed stride `6` (blends cleanly with mean payload stride `6`; 360–1,332 mean words).  
+* **ML-KEM-768 (`mode=1`):** Deferred past `v1.0.0`; `mode=1` stays reserved and rejected pre-KDF to keep field notes compact and avoid `liboqs`/CMake dependencies.  
+* **Compression Flag:** Kept disabled in `v1.0.0` to avoid compression-length side channels.  
+* **Stealth Body-Only Export:** Supported in both CLI (`--body-only`) and Web UI (**Copy Body Only**, client-side marker stripping for framed carriers `0x01`–`0x05`).
 
 # **13\. Verification Checklist (Pre-Release Gate)**
 
