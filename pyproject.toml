@@ -27,7 +27,7 @@ sebald-web = "sebald_web.app:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-sebald_core = ["data/lexicon_v1.txt"]
+sebald_core = ["data/lexicon_v1.txt", "data/lexicon_v2_nouns.txt"]
 sebald_web = ["templates/*", "static/*"]
 
 [tool.pytest.ini_options]

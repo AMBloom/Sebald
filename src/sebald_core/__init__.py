@@ -23,7 +23,13 @@ from sebald_core.errors import (
     SebaldError,
     SebaldVerificationError,
 )
-from sebald_core.lexicon import LEXICON_SIZE, LEXICON_V1_SHA256, load_lexicon
+from sebald_core.lexicon import (
+    LEXICON_SIZE,
+    LEXICON_V1_SHA256,
+    LEXICON_V2_SHA256,
+    load_lexicon,
+    load_lexicon_v2,
+)
 from sebald_core.stego import (
     PREAMBLE_SLOTS,
     PREAMBLE_STRIDE,
@@ -66,6 +72,7 @@ __all__ = [
     "PROTOCOL_VERSION",
     "LEXICON_SIZE",
     "LEXICON_V1_SHA256",
+    "LEXICON_V2_SHA256",
     "BudgetError",
     "CapacityTier",
     "ConfigError",
@@ -81,6 +88,7 @@ __all__ = [
     "encode_dispatch",
     "extract_dispatch_body",
     "load_lexicon",
+    "load_lexicon_v2",
     "normalize_cover_text",
     "normalize_text",
     "tokenize",

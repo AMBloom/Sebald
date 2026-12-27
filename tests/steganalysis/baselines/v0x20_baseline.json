@@ -1,0 +1,1938 @@
+{
+  "cells": {
+    "0x00": {
+      "128B": {
+        "bucket_size": 128,
+        "carrier_slug": "neutral",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.16607,
+          "f1_mean": 0.996099,
+          "f1_micro": 0.996109,
+          "fn": 50,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.992248,
+          "recall_micro": 0.992248,
+          "tn": 32419,
+          "tp": 6400
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.054419,
+          "determiner_chain_or_orphan_total": 678,
+          "function_word_overwrite_total": 257,
+          "non_noun_in_noun_slot_total": 786,
+          "total_violations_mean": 34.42,
+          "violation_rate_mean": 0.044242
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.047845,
+          "max_repetition_count_mean": 3.78,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.050359,
+          "repeated_distinct_5grams_mean": 29.14
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 579,
+            "6": 552,
+            "7": 548,
+            "8": 538
+          },
+          "comma_offset_entropy_bits_mean": 1.944674,
+          "commas_per_sentence_dist": {
+            "0": 17,
+            "1": 2217
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9925,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.057773,
+          "sentence_len_max": 22,
+          "sentence_len_mean": 17.4064,
+          "sentence_len_min": 3
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.250240882699693,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "256B": {
+        "bucket_size": 256,
+        "carrier_slug": "neutral",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.166669,
+          "f1_mean": 0.996284,
+          "f1_micro": 0.996293,
+          "fn": 82,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.992613,
+          "recall_micro": 0.992613,
+          "tn": 55521,
+          "tp": 11018
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.05982,
+          "determiner_chain_or_orphan_total": 1050,
+          "function_word_overwrite_total": 501,
+          "non_noun_in_noun_slot_total": 1396,
+          "total_violations_mean": 58.94,
+          "violation_rate_mean": 0.044245
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.068559,
+          "max_repetition_count_mean": 5.1,
+          "max_repetition_count_overall": 7,
+          "mean_repetition_count": 1.073691,
+          "repeated_distinct_5grams_mean": 62.42
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 960,
+            "6": 941,
+            "7": 971,
+            "8": 916
+          },
+          "comma_offset_entropy_bits_mean": 1.963367,
+          "commas_per_sentence_dist": {
+            "0": 15,
+            "1": 3788
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9961,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.054923,
+          "sentence_len_max": 22,
+          "sentence_len_mean": 17.5227,
+          "sentence_len_min": 2
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.2950723811034166,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "32B": {
+        "bucket_size": 32,
+        "carrier_slug": "neutral",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.164696,
+          "f1_mean": 0.996972,
+          "f1_micro": 0.996991,
+          "fn": 18,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.994,
+          "recall_micro": 0.994,
+          "tn": 15239,
+          "tp": 2982
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.058667,
+          "determiner_chain_or_orphan_total": 346,
+          "function_word_overwrite_total": 128,
+          "non_noun_in_noun_slot_total": 430,
+          "total_violations_mean": 18.08,
+          "violation_rate_mean": 0.049512
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.020593,
+          "max_repetition_count_mean": 2.48,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.021124,
+          "repeated_distinct_5grams_mean": 6.66
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 232,
+            "6": 250,
+            "7": 277,
+            "8": 279
+          },
+          "comma_offset_entropy_bits_mean": 1.907136,
+          "commas_per_sentence_dist": {
+            "0": 9,
+            "1": 1038
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9915,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.052128,
+          "sentence_len_max": 22,
+          "sentence_len_mean": 17.4379,
+          "sentence_len_min": 4
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.276183243561336,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "64B": {
+        "bucket_size": 64,
+        "carrier_slug": "neutral",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.165732,
+          "f1_mean": 0.996597,
+          "f1_micro": 0.996615,
+          "fn": 28,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.993253,
+          "recall_micro": 0.993253,
+          "tn": 20922,
+          "tp": 4122
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.05759,
+          "determiner_chain_or_orphan_total": 443,
+          "function_word_overwrite_total": 184,
+          "non_noun_in_noun_slot_total": 516,
+          "total_violations_mean": 22.86,
+          "violation_rate_mean": 0.045565
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.03006,
+          "max_repetition_count_mean": 3.02,
+          "max_repetition_count_overall": 4,
+          "mean_repetition_count": 1.031112,
+          "repeated_distinct_5grams_mean": 12.62
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 314,
+            "6": 388,
+            "7": 348,
+            "8": 380
+          },
+          "comma_offset_entropy_bits_mean": 1.922083,
+          "commas_per_sentence_dist": {
+            "0": 14,
+            "1": 1430
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9904,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.054694,
+          "sentence_len_max": 22,
+          "sentence_len_mean": 17.3738,
+          "sentence_len_min": 4
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.286734158337225,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      }
+    },
+    "0x01": {
+      "128B": {
+        "bucket_size": 128,
+        "carrier_slug": "correspondence",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.165613,
+          "f1_mean": 0.996801,
+          "f1_micro": 0.996812,
+          "fn": 41,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.993643,
+          "recall_micro": 0.993643,
+          "tn": 32522,
+          "tp": 6409
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.05814,
+          "determiner_chain_or_orphan_total": 634,
+          "function_word_overwrite_total": 301,
+          "non_noun_in_noun_slot_total": 1080,
+          "total_violations_mean": 40.3,
+          "violation_rate_mean": 0.051714
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.060872,
+          "max_repetition_count_mean": 4.32,
+          "max_repetition_count_overall": 6,
+          "mean_repetition_count": 1.065003,
+          "repeated_distinct_5grams_mean": 34.32
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 578,
+            "6": 602,
+            "7": 592,
+            "8": 586
+          },
+          "comma_offset_entropy_bits_mean": 1.946898,
+          "commas_per_sentence_dist": {
+            "0": 19,
+            "1": 2358
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9921,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.042872,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4034,
+          "sentence_len_min": 3
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.248102070191481,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "256B": {
+        "bucket_size": 256,
+        "carrier_slug": "correspondence",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.16555,
+          "f1_mean": 0.996968,
+          "f1_micro": 0.996973,
+          "fn": 67,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.993964,
+          "recall_micro": 0.993964,
+          "tn": 55985,
+          "tp": 11033
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.056667,
+          "determiner_chain_or_orphan_total": 1148,
+          "function_word_overwrite_total": 517,
+          "non_noun_in_noun_slot_total": 1843,
+          "total_violations_mean": 70.16,
+          "violation_rate_mean": 0.052275
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.091007,
+          "max_repetition_count_mean": 5.68,
+          "max_repetition_count_overall": 9,
+          "mean_repetition_count": 1.100271,
+          "repeated_distinct_5grams_mean": 73.08
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 1003,
+            "6": 974,
+            "7": 1039,
+            "8": 1038
+          },
+          "comma_offset_entropy_bits_mean": 1.970134,
+          "commas_per_sentence_dist": {
+            "0": 21,
+            "1": 4054
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9948,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.056311,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4653,
+          "sentence_len_min": 3
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.235890287807285,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "32B": {
+        "bucket_size": 32,
+        "carrier_slug": "correspondence",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.162122,
+          "f1_mean": 0.996798,
+          "f1_micro": 0.996823,
+          "fn": 19,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.993667,
+          "recall_micro": 0.993667,
+          "tn": 15528,
+          "tp": 2981
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.061667,
+          "determiner_chain_or_orphan_total": 318,
+          "function_word_overwrite_total": 141,
+          "non_noun_in_noun_slot_total": 526,
+          "total_violations_mean": 19.7,
+          "violation_rate_mean": 0.053219
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.031892,
+          "max_repetition_count_mean": 2.78,
+          "max_repetition_count_overall": 4,
+          "mean_repetition_count": 1.033078,
+          "repeated_distinct_5grams_mean": 10.24
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 275,
+            "6": 278,
+            "7": 285,
+            "8": 263
+          },
+          "comma_offset_entropy_bits_mean": 1.890692,
+          "commas_per_sentence_dist": {
+            "0": 22,
+            "1": 1101
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9807,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.054433,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.5189,
+          "sentence_len_min": 3
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.234819582452883,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "64B": {
+        "bucket_size": 64,
+        "carrier_slug": "correspondence",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.163804,
+          "f1_mean": 0.995747,
+          "f1_micro": 0.995765,
+          "fn": 35,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.991566,
+          "recall_micro": 0.991566,
+          "tn": 21208,
+          "tp": 4115
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.058072,
+          "determiner_chain_or_orphan_total": 445,
+          "function_word_overwrite_total": 186,
+          "non_noun_in_noun_slot_total": 697,
+          "total_violations_mean": 26.56,
+          "violation_rate_mean": 0.05242
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.041786,
+          "max_repetition_count_mean": 3.34,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.043829,
+          "repeated_distinct_5grams_mean": 17.3
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 386,
+            "6": 374,
+            "7": 366,
+            "8": 400
+          },
+          "comma_offset_entropy_bits_mean": 1.921017,
+          "commas_per_sentence_dist": {
+            "0": 20,
+            "1": 1526
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9872,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.045378,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4093,
+          "sentence_len_min": 2
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.262683189255492,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      }
+    },
+    "0x02": {
+      "128B": {
+        "bucket_size": 128,
+        "carrier_slug": "field-log",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.166005,
+          "f1_mean": 0.997269,
+          "f1_micro": 0.997279,
+          "fn": 35,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.994574,
+          "recall_micro": 0.994574,
+          "tn": 32429,
+          "tp": 6415
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.06031,
+          "determiner_chain_or_orphan_total": 524,
+          "function_word_overwrite_total": 305,
+          "non_noun_in_noun_slot_total": 375,
+          "total_violations_mean": 24.08,
+          "violation_rate_mean": 0.030949
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.055959,
+          "max_repetition_count_mean": 4.04,
+          "max_repetition_count_overall": 8,
+          "mean_repetition_count": 1.059439,
+          "repeated_distinct_5grams_mean": 32.68
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 605,
+            "6": 555,
+            "7": 603,
+            "8": 583
+          },
+          "comma_offset_entropy_bits_mean": 1.951243,
+          "commas_per_sentence_dist": {
+            "0": 22,
+            "1": 2346
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9908,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.043213,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4259,
+          "sentence_len_min": 3
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.197918824740115,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "256B": {
+        "bucket_size": 256,
+        "carrier_slug": "field-log",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.165921,
+          "f1_mean": 0.997692,
+          "f1_micro": 0.997697,
+          "fn": 51,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.995405,
+          "recall_micro": 0.995405,
+          "tn": 55828,
+          "tp": 11049
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.064595,
+          "determiner_chain_or_orphan_total": 869,
+          "function_word_overwrite_total": 592,
+          "non_noun_in_noun_slot_total": 592,
+          "total_violations_mean": 41.06,
+          "violation_rate_mean": 0.030701
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.087401,
+          "max_repetition_count_mean": 5.78,
+          "max_repetition_count_overall": 9,
+          "mean_repetition_count": 1.09591,
+          "repeated_distinct_5grams_mean": 70.52
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 990,
+            "6": 998,
+            "7": 1019,
+            "8": 1031
+          },
+          "comma_offset_entropy_bits_mean": 1.97323,
+          "commas_per_sentence_dist": {
+            "0": 18,
+            "1": 4038
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9956,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.046287,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.5044,
+          "sentence_len_min": 5
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.2922381921018906,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "32B": {
+        "bucket_size": 32,
+        "carrier_slug": "field-log",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.164005,
+          "f1_mean": 0.99747,
+          "f1_micro": 0.997494,
+          "fn": 15,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.995,
+          "recall_micro": 0.995,
+          "tn": 15316,
+          "tp": 2985
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.060667,
+          "determiner_chain_or_orphan_total": 253,
+          "function_word_overwrite_total": 143,
+          "non_noun_in_noun_slot_total": 162,
+          "total_violations_mean": 11.16,
+          "violation_rate_mean": 0.030465
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.029973,
+          "max_repetition_count_mean": 2.8,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.031015,
+          "repeated_distinct_5grams_mean": 9.6
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 279,
+            "6": 273,
+            "7": 267,
+            "8": 277
+          },
+          "comma_offset_entropy_bits_mean": 1.901878,
+          "commas_per_sentence_dist": {
+            "0": 22,
+            "1": 1096
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9806,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.047146,
+          "sentence_len_max": 20,
+          "sentence_len_mean": 16.3957,
+          "sentence_len_min": 2
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.2660373108197467,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "64B": {
+        "bucket_size": 64,
+        "carrier_slug": "field-log",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.16394,
+          "f1_mean": 0.998303,
+          "f1_micro": 0.99831,
+          "fn": 14,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.996627,
+          "recall_micro": 0.996627,
+          "tn": 21198,
+          "tp": 4136
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.059518,
+          "determiner_chain_or_orphan_total": 344,
+          "function_word_overwrite_total": 198,
+          "non_noun_in_noun_slot_total": 206,
+          "total_violations_mean": 14.96,
+          "violation_rate_mean": 0.029518
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.041397,
+          "max_repetition_count_mean": 3.28,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.043376,
+          "repeated_distinct_5grams_mean": 17.68
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 382,
+            "6": 379,
+            "7": 380,
+            "8": 393
+          },
+          "comma_offset_entropy_bits_mean": 1.92055,
+          "commas_per_sentence_dist": {
+            "0": 20,
+            "1": 1534
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9872,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.052717,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.3198,
+          "sentence_len_min": 4
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.1989557043632924,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      }
+    },
+    "0x03": {
+      "128B": {
+        "bucket_size": 128,
+        "carrier_slug": "playbill",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.164902,
+          "f1_mean": 0.996173,
+          "f1_micro": 0.996187,
+          "fn": 49,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.992403,
+          "recall_micro": 0.992403,
+          "tn": 32689,
+          "tp": 6401
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.055969,
+          "determiner_chain_or_orphan_total": 648,
+          "function_word_overwrite_total": 272,
+          "non_noun_in_noun_slot_total": 896,
+          "total_violations_mean": 36.32,
+          "violation_rate_mean": 0.046359
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.06093,
+          "max_repetition_count_mean": 4.28,
+          "max_repetition_count_overall": 7,
+          "mean_repetition_count": 1.065096,
+          "repeated_distinct_5grams_mean": 34.94
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 620,
+            "6": 579,
+            "7": 608,
+            "8": 567
+          },
+          "comma_offset_entropy_bits_mean": 1.953905,
+          "commas_per_sentence_dist": {
+            "0": 20,
+            "1": 2374
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9917,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.056731,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.3535,
+          "sentence_len_min": 4
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.2976990880535557,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "256B": {
+        "bucket_size": 256,
+        "carrier_slug": "playbill",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.166258,
+          "f1_mean": 0.99565,
+          "f1_micro": 0.995657,
+          "fn": 96,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.991351,
+          "recall_micro": 0.991351,
+          "tn": 55690,
+          "tp": 11004
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.054955,
+          "determiner_chain_or_orphan_total": 1104,
+          "function_word_overwrite_total": 492,
+          "non_noun_in_noun_slot_total": 1575,
+          "total_violations_mean": 63.42,
+          "violation_rate_mean": 0.047489
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.088312,
+          "max_repetition_count_mean": 5.78,
+          "max_repetition_count_overall": 8,
+          "mean_repetition_count": 1.096987,
+          "repeated_distinct_5grams_mean": 70.84
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 1019,
+            "6": 1007,
+            "7": 1024,
+            "8": 984
+          },
+          "comma_offset_entropy_bits_mean": 1.977642,
+          "commas_per_sentence_dist": {
+            "0": 19,
+            "1": 4034
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9953,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.046628,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4813,
+          "sentence_len_min": 3
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.2170148112524406,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "32B": {
+        "bucket_size": 32,
+        "carrier_slug": "playbill",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.163722,
+          "f1_mean": 0.997129,
+          "f1_micro": 0.997159,
+          "fn": 17,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.994333,
+          "recall_micro": 0.994333,
+          "tn": 15348,
+          "tp": 2983
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.053,
+          "determiner_chain_or_orphan_total": 341,
+          "function_word_overwrite_total": 122,
+          "non_noun_in_noun_slot_total": 384,
+          "total_violations_mean": 16.94,
+          "violation_rate_mean": 0.046115
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.031605,
+          "max_repetition_count_mean": 2.86,
+          "max_repetition_count_overall": 4,
+          "mean_repetition_count": 1.032785,
+          "repeated_distinct_5grams_mean": 10.0
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 284,
+            "6": 277,
+            "7": 248,
+            "8": 294
+          },
+          "comma_offset_entropy_bits_mean": 1.907249,
+          "commas_per_sentence_dist": {
+            "0": 20,
+            "1": 1103
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9824,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.061592,
+          "sentence_len_max": 20,
+          "sentence_len_mean": 16.3589,
+          "sentence_len_min": 2
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.241999233328364,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "64B": {
+        "bucket_size": 64,
+        "carrier_slug": "playbill",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.162831,
+          "f1_mean": 0.996475,
+          "f1_micro": 0.996494,
+          "fn": 29,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.993012,
+          "recall_micro": 0.993012,
+          "tn": 21363,
+          "tp": 4121
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.059518,
+          "determiner_chain_or_orphan_total": 433,
+          "function_word_overwrite_total": 194,
+          "non_noun_in_noun_slot_total": 652,
+          "total_violations_mean": 25.58,
+          "violation_rate_mean": 0.050136
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.044841,
+          "max_repetition_count_mean": 3.34,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.047095,
+          "repeated_distinct_5grams_mean": 18.46
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 399,
+            "6": 365,
+            "7": 393,
+            "8": 378
+          },
+          "comma_offset_entropy_bits_mean": 1.922812,
+          "commas_per_sentence_dist": {
+            "0": 23,
+            "1": 1535
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9852,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.049978,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.3852,
+          "sentence_len_min": 4
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.274216528608629,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      }
+    },
+    "0x04": {
+      "128B": {
+        "bucket_size": 128,
+        "carrier_slug": "culinary",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.166893,
+          "f1_mean": 0.996019,
+          "f1_micro": 0.996031,
+          "fn": 51,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.992093,
+          "recall_micro": 0.992093,
+          "tn": 32230,
+          "tp": 6399
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.055039,
+          "determiner_chain_or_orphan_total": 459,
+          "function_word_overwrite_total": 284,
+          "non_noun_in_noun_slot_total": 607,
+          "total_violations_mean": 27.0,
+          "violation_rate_mean": 0.034878
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.055675,
+          "max_repetition_count_mean": 3.96,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.059078,
+          "repeated_distinct_5grams_mean": 32.46
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 573,
+            "6": 572,
+            "7": 615,
+            "8": 568
+          },
+          "comma_offset_entropy_bits_mean": 1.938869,
+          "commas_per_sentence_dist": {
+            "0": 16,
+            "1": 2328
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9932,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.042843,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.5084,
+          "sentence_len_min": 4
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.255327391066548,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "256B": {
+        "bucket_size": 256,
+        "carrier_slug": "culinary",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.165879,
+          "f1_mean": 0.996556,
+          "f1_micro": 0.996565,
+          "fn": 76,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.993153,
+          "recall_micro": 0.993153,
+          "tn": 55839,
+          "tp": 11024
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.055225,
+          "determiner_chain_or_orphan_total": 877,
+          "function_word_overwrite_total": 493,
+          "non_noun_in_noun_slot_total": 1000,
+          "total_violations_mean": 47.4,
+          "violation_rate_mean": 0.035404
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.086207,
+          "max_repetition_count_mean": 5.62,
+          "max_repetition_count_overall": 7,
+          "mean_repetition_count": 1.094469,
+          "repeated_distinct_5grams_mean": 71.44
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 1016,
+            "6": 992,
+            "7": 1055,
+            "8": 990
+          },
+          "comma_offset_entropy_bits_mean": 1.968225,
+          "commas_per_sentence_dist": {
+            "0": 23,
+            "1": 4053
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9944,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.053856,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4281,
+          "sentence_len_min": 4
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.248102070191481,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "32B": {
+        "bucket_size": 32,
+        "carrier_slug": "culinary",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.165123,
+          "f1_mean": 0.996462,
+          "f1_micro": 0.996488,
+          "fn": 21,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.993,
+          "recall_micro": 0.993,
+          "tn": 15188,
+          "tp": 2979
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.053,
+          "determiner_chain_or_orphan_total": 223,
+          "function_word_overwrite_total": 124,
+          "non_noun_in_noun_slot_total": 274,
+          "total_violations_mean": 12.42,
+          "violation_rate_mean": 0.034124
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.025982,
+          "max_repetition_count_mean": 2.6,
+          "max_repetition_count_overall": 4,
+          "mean_repetition_count": 1.026775,
+          "repeated_distinct_5grams_mean": 8.44
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 249,
+            "6": 291,
+            "7": 251,
+            "8": 302
+          },
+          "comma_offset_entropy_bits_mean": 1.908239,
+          "commas_per_sentence_dist": {
+            "0": 17,
+            "1": 1093
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9849,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.04986,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4084,
+          "sentence_len_min": 4
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.287148173277666,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "64B": {
+        "bucket_size": 64,
+        "carrier_slug": "culinary",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.164063,
+          "f1_mean": 0.99587,
+          "f1_micro": 0.995887,
+          "fn": 34,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.991807,
+          "recall_micro": 0.991807,
+          "tn": 21175,
+          "tp": 4116
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.055904,
+          "determiner_chain_or_orphan_total": 311,
+          "function_word_overwrite_total": 188,
+          "non_noun_in_noun_slot_total": 374,
+          "total_violations_mean": 17.46,
+          "violation_rate_mean": 0.034497
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.041196,
+          "max_repetition_count_mean": 3.26,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.043148,
+          "repeated_distinct_5grams_mean": 17.56
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 362,
+            "6": 413,
+            "7": 402,
+            "8": 351
+          },
+          "comma_offset_entropy_bits_mean": 1.913638,
+          "commas_per_sentence_dist": {
+            "0": 23,
+            "1": 1528
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9852,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.050176,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.3381,
+          "sentence_len_min": 3
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.2574965970364054,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      }
+    },
+    "0x05": {
+      "128B": {
+        "bucket_size": 128,
+        "carrier_slug": "manifest",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.166265,
+          "f1_mean": 0.996564,
+          "f1_micro": 0.996577,
+          "fn": 44,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.993178,
+          "recall_micro": 0.993178,
+          "tn": 32372,
+          "tp": 6406
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.063721,
+          "determiner_chain_or_orphan_total": 586,
+          "function_word_overwrite_total": 349,
+          "non_noun_in_noun_slot_total": 580,
+          "total_violations_mean": 30.3,
+          "violation_rate_mean": 0.039001
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.05651,
+          "max_repetition_count_mean": 3.98,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.060002,
+          "repeated_distinct_5grams_mean": 33.02
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 604,
+            "6": 564,
+            "7": 545,
+            "8": 638
+          },
+          "comma_offset_entropy_bits_mean": 1.942205,
+          "commas_per_sentence_dist": {
+            "0": 19,
+            "1": 2351
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.992,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.044796,
+          "sentence_len_max": 20,
+          "sentence_len_mean": 16.3857,
+          "sentence_len_min": 3
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.3019011889093375,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "256B": {
+        "bucket_size": 256,
+        "carrier_slug": "manifest",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.165309,
+          "f1_mean": 0.996013,
+          "f1_micro": 0.99602,
+          "fn": 88,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.992072,
+          "recall_micro": 0.992072,
+          "tn": 56092,
+          "tp": 11012
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.065225,
+          "determiner_chain_or_orphan_total": 968,
+          "function_word_overwrite_total": 610,
+          "non_noun_in_noun_slot_total": 1018,
+          "total_violations_mean": 51.92,
+          "violation_rate_mean": 0.038612
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.089428,
+          "max_repetition_count_mean": 5.62,
+          "max_repetition_count_overall": 8,
+          "mean_repetition_count": 1.098404,
+          "repeated_distinct_5grams_mean": 73.06
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 949,
+            "6": 1008,
+            "7": 1068,
+            "8": 1036
+          },
+          "comma_offset_entropy_bits_mean": 1.974806,
+          "commas_per_sentence_dist": {
+            "0": 20,
+            "1": 4061
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9951,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.048353,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4692,
+          "sentence_len_min": 3
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.1339876595019454,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "32B": {
+        "bucket_size": 32,
+        "carrier_slug": "manifest",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.165301,
+          "f1_mean": 0.995115,
+          "f1_micro": 0.995143,
+          "fn": 29,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.990333,
+          "recall_micro": 0.990333,
+          "tn": 15171,
+          "tp": 2971
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.061,
+          "determiner_chain_or_orphan_total": 260,
+          "function_word_overwrite_total": 161,
+          "non_noun_in_noun_slot_total": 265,
+          "total_violations_mean": 13.72,
+          "violation_rate_mean": 0.03777
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.025873,
+          "max_repetition_count_mean": 2.7,
+          "max_repetition_count_overall": 5,
+          "mean_repetition_count": 1.026742,
+          "repeated_distinct_5grams_mean": 8.04
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 263,
+            "6": 288,
+            "7": 279,
+            "8": 267
+          },
+          "comma_offset_entropy_bits_mean": 1.887082,
+          "commas_per_sentence_dist": {
+            "0": 11,
+            "1": 1097
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9902,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.044751,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4185,
+          "sentence_len_min": 4
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.260386815441282,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      },
+      "64B": {
+        "bucket_size": 64,
+        "carrier_slug": "manifest",
+        "f1_membership": {
+          "codeword_base_rate_mean": 0.164502,
+          "f1_mean": 0.996715,
+          "f1_micro": 0.996736,
+          "fn": 27,
+          "fp": 0,
+          "precision_mean": 1.0,
+          "precision_micro": 1.0,
+          "recall_mean": 0.993494,
+          "recall_micro": 0.993494,
+          "tn": 21103,
+          "tp": 4123
+        },
+        "f2_grammar": {
+          "codeword_violation_rate_mean": 0.060482,
+          "determiner_chain_or_orphan_total": 369,
+          "function_word_overwrite_total": 212,
+          "non_noun_in_noun_slot_total": 386,
+          "total_violations_mean": 19.34,
+          "violation_rate_mean": 0.03829
+        },
+        "f3_5gram_repetition": {
+          "excess_repetition_ratio_mean": 0.040652,
+          "max_repetition_count_mean": 3.34,
+          "max_repetition_count_overall": 7,
+          "mean_repetition_count": 1.042542,
+          "repeated_distinct_5grams_mean": 16.62
+        },
+        "f4_punctuation": {
+          "comma_offset_5_8_fraction_mean": 1.0,
+          "comma_offset_dist": {
+            "5": 362,
+            "6": 375,
+            "7": 401,
+            "8": 382
+          },
+          "comma_offset_entropy_bits_mean": 1.921055,
+          "commas_per_sentence_dist": {
+            "0": 19,
+            "1": 1520
+          },
+          "commas_per_sentence_max": 1,
+          "commas_per_sentence_mean": 0.9877,
+          "commas_per_sentence_min": 0,
+          "period_at_clause_boundary_rate_mean": 0.046312,
+          "sentence_len_max": 21,
+          "sentence_len_mean": 16.4154,
+          "sentence_len_min": 2
+        },
+        "f5_opening_and_token5": {
+          "opening_entropy_bits": 2.2732007025074,
+          "sample_count": 50,
+          "surrounding_0_4_in_filler_vocab_rate": 1.0,
+          "surrounding_6_10_in_filler_vocab_rate": 1.0,
+          "token_5_exposure_gap": 1.0,
+          "token_5_in_filler_vocab_rate": 0.0,
+          "unique_opening_5grams": 5
+        },
+        "samples": 50
+      }
+    }
+  },
+  "f7_collision_audit": {
+    "0x00": {
+      "carrier_id": 0,
+      "carrier_slug": "neutral",
+      "filler_vocab_size": 209,
+      "lexicon_v1_overlap_count": 15,
+      "lexicon_v1_overlap_fraction": 0.00732421875,
+      "lexicon_v1_overlap_words": [
+        "above",
+        "archive",
+        "basin",
+        "before",
+        "boiler",
+        "cellar",
+        "drawer",
+        "inside",
+        "ledger",
+        "night",
+        "several",
+        "skylight",
+        "under",
+        "whenever",
+        "while"
+      ],
+      "lexicon_v2_overlap_count": 25,
+      "lexicon_v2_overlap_fraction": 0.01220703125,
+      "lexicon_v2_overlap_words": [
+        "annex",
+        "archivist",
+        "basin",
+        "bell",
+        "binder",
+        "boiler",
+        "cabinet",
+        "catalog",
+        "cellar",
+        "committee",
+        "corridor",
+        "courtyard",
+        "custodian",
+        "desk",
+        "drawer",
+        "duplicate",
+        "entry",
+        "folder",
+        "gallery",
+        "glass",
+        "grating",
+        "harbor",
+        "inventory",
+        "lantern",
+        "runner"
+      ]
+    },
+    "0x01": {
+      "carrier_id": 1,
+      "carrier_slug": "correspondence",
+      "filler_vocab_size": 171,
+      "lexicon_v1_overlap_count": 14,
+      "lexicon_v1_overlap_fraction": 0.0068359375,
+      "lexicon_v1_overlap_words": [
+        "before",
+        "brief",
+        "courier",
+        "draft",
+        "formal",
+        "inquiry",
+        "inside",
+        "ledger",
+        "ordinary",
+        "pencil",
+        "plain",
+        "receipt",
+        "table",
+        "under"
+      ],
+      "lexicon_v2_overlap_count": 19,
+      "lexicon_v2_overlap_fraction": 0.00927734375,
+      "lexicon_v2_overlap_words": [
+        "annex",
+        "assistant",
+        "bell",
+        "binder",
+        "book",
+        "cabinet",
+        "committee",
+        "courier",
+        "cupboard",
+        "desk",
+        "dispatch",
+        "docket",
+        "duplicate",
+        "endorsement",
+        "folio",
+        "harbor",
+        "incident",
+        "inquiry",
+        "lamp"
+      ]
+    },
+    "0x02": {
+      "carrier_id": 2,
+      "carrier_slug": "field-log",
+      "filler_vocab_size": 178,
+      "lexicon_v1_overlap_count": 12,
+      "lexicon_v1_overlap_fraction": 0.005859375,
+      "lexicon_v1_overlap_words": [
+        "above",
+        "before",
+        "beyond",
+        "channel",
+        "graphite",
+        "inside",
+        "northern",
+        "point",
+        "shelf",
+        "squall",
+        "tidal",
+        "while"
+      ],
+      "lexicon_v2_overlap_count": 18,
+      "lexicon_v2_overlap_fraction": 0.0087890625,
+      "lexicon_v2_overlap_words": [
+        "barometer",
+        "bay",
+        "bearing",
+        "cedar",
+        "channel",
+        "cloud",
+        "compass",
+        "culvert",
+        "curlew",
+        "estuary",
+        "fern",
+        "ferry",
+        "field",
+        "glass",
+        "harbor",
+        "jetty",
+        "journal",
+        "lantern"
+      ]
+    },
+    "0x03": {
+      "carrier_id": 3,
+      "carrier_slug": "playbill",
+      "filler_vocab_size": 177,
+      "lexicon_v1_overlap_count": 16,
+      "lexicon_v1_overlap_fraction": 0.0078125,
+      "lexicon_v1_overlap_words": [
+        "adopt",
+        "although",
+        "before",
+        "brief",
+        "curtain",
+        "despite",
+        "encore",
+        "ensemble",
+        "errata",
+        "foyer",
+        "gauze",
+        "inside",
+        "marble",
+        "offstage",
+        "wardrobe",
+        "while"
+      ],
+      "lexicon_v2_overlap_count": 18,
+      "lexicon_v2_overlap_fraction": 0.0087890625,
+      "lexicon_v2_overlap_words": [
+        "arch",
+        "aside",
+        "balcony",
+        "cellist",
+        "cloakroom",
+        "company",
+        "curtain",
+        "encore",
+        "ensemble",
+        "foyer",
+        "harbor",
+        "insert",
+        "intermission",
+        "lobby",
+        "matinee",
+        "overture",
+        "performer",
+        "proscenium"
+      ]
+    },
+    "0x04": {
+      "carrier_id": 4,
+      "carrier_slug": "culinary",
+      "filler_vocab_size": 175,
+      "lexicon_v1_overlap_count": 16,
+      "lexicon_v1_overlap_fraction": 0.0078125,
+      "lexicon_v1_overlap_words": [
+        "beaten",
+        "before",
+        "cellar",
+        "ceramic",
+        "inside",
+        "label",
+        "plain",
+        "platter",
+        "range",
+        "saucepan",
+        "service",
+        "shelf",
+        "soften",
+        "steam",
+        "streak",
+        "while"
+      ],
+      "lexicon_v2_overlap_count": 18,
+      "lexicon_v2_overlap_fraction": 0.0087890625,
+      "lexicon_v2_overlap_words": [
+        "bay",
+        "blade",
+        "bowl",
+        "card",
+        "cellar",
+        "crust",
+        "door",
+        "egg",
+        "household",
+        "instruction",
+        "lemon",
+        "orchard",
+        "oven",
+        "pantry",
+        "platter",
+        "saucepan",
+        "skillet",
+        "spoon"
+      ]
+    },
+    "0x05": {
+      "carrier_id": 5,
+      "carrier_slug": "manifest",
+      "filler_vocab_size": 178,
+      "lexicon_v1_overlap_count": 16,
+      "lexicon_v1_overlap_fraction": 0.0078125,
+      "lexicon_v1_overlap_words": [
+        "aisle",
+        "auditor",
+        "balance",
+        "before",
+        "carriage",
+        "clerk",
+        "errata",
+        "except",
+        "formal",
+        "freight",
+        "ledger",
+        "occupy",
+        "pallet",
+        "receipt",
+        "twelve",
+        "under"
+      ],
+      "lexicon_v2_overlap_count": 21,
+      "lexicon_v2_overlap_fraction": 0.01025390625,
+      "lexicon_v2_overlap_words": [
+        "auditor",
+        "barge",
+        "bay",
+        "bear",
+        "building",
+        "carriage",
+        "cedar",
+        "clerk",
+        "depot",
+        "door",
+        "entry",
+        "folio",
+        "glass",
+        "lantern",
+        "manifest",
+        "mezzanine",
+        "pallet",
+        "pier",
+        "stencil",
+        "trunk",
+        "warehouse"
+      ]
+    }
+  },
+  "meta": {
+    "buckets": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "carriers": [
+      "0x00",
+      "0x01",
+      "0x02",
+      "0x03",
+      "0x04",
+      "0x05"
+    ],
+    "elapsed_seconds": 10.3,
+    "lexicon_v1_sha256": "a629cb8fbafed3b0177c7c77b01d203f767d902c28c4b11c87c52cd3de20b74a",
+    "lexicon_v2_sha256": "f0f19632da2bb06e0ae4ac2911c36af500f4b7f08b77cf2e679faac43e88d73f",
+    "protocol_version": "0x20",
+    "samples_per_cell": 50,
+    "schema_version": 1,
+    "seed": 202607,
+    "total_dispatches": 1200
+  },
+  "summary_by_carrier": {
+    "0x00": {
+      "carrier_slug": "neutral",
+      "f1_precision_mean": 1.0,
+      "f1_recall_mean": 0.993028,
+      "f1_score_mean": 0.996502,
+      "f2_codeword_violation_rate_mean": 0.057624,
+      "f2_violation_rate_mean": 0.045891,
+      "f3_max_5gram_repetition_overall": 7,
+      "f3_mean_5gram_repetition": 1.044071,
+      "f4_comma_offset_5_8_fraction": 1.0,
+      "f4_period_at_clause_boundary_rate": 0.05488,
+      "f5_opening_entropy_bits": 2.315241,
+      "f5_token_5_exposure_gap": 1.0,
+      "f5_token_5_in_filler_vocab_rate": 0.0,
+      "f5_unique_opening_5grams": 5
+    },
+    "0x01": {
+      "carrier_slug": "correspondence",
+      "f1_precision_mean": 1.0,
+      "f1_recall_mean": 0.99321,
+      "f1_score_mean": 0.996593,
+      "f2_codeword_violation_rate_mean": 0.058636,
+      "f2_violation_rate_mean": 0.052407,
+      "f3_max_5gram_repetition_overall": 9,
+      "f3_mean_5gram_repetition": 1.060545,
+      "f4_comma_offset_5_8_fraction": 1.0,
+      "f4_period_at_clause_boundary_rate": 0.049749,
+      "f5_opening_entropy_bits": 2.285214,
+      "f5_token_5_exposure_gap": 1.0,
+      "f5_token_5_in_filler_vocab_rate": 0.0,
+      "f5_unique_opening_5grams": 5
+    },
+    "0x02": {
+      "carrier_slug": "field-log",
+      "f1_precision_mean": 1.0,
+      "f1_recall_mean": 0.995401,
+      "f1_score_mean": 0.997695,
+      "f2_codeword_violation_rate_mean": 0.061272,
+      "f2_violation_rate_mean": 0.030408,
+      "f3_max_5gram_repetition_overall": 9,
+      "f3_mean_5gram_repetition": 1.057435,
+      "f4_comma_offset_5_8_fraction": 1.0,
+      "f4_period_at_clause_boundary_rate": 0.047341,
+      "f5_opening_entropy_bits": 2.302728,
+      "f5_token_5_exposure_gap": 1.0,
+      "f5_token_5_in_filler_vocab_rate": 0.0,
+      "f5_unique_opening_5grams": 5
+    },
+    "0x03": {
+      "carrier_slug": "playbill",
+      "f1_precision_mean": 1.0,
+      "f1_recall_mean": 0.992775,
+      "f1_score_mean": 0.996374,
+      "f2_codeword_violation_rate_mean": 0.055861,
+      "f2_violation_rate_mean": 0.047525,
+      "f3_max_5gram_repetition_overall": 8,
+      "f3_mean_5gram_repetition": 1.060491,
+      "f4_comma_offset_5_8_fraction": 1.0,
+      "f4_period_at_clause_boundary_rate": 0.053732,
+      "f5_opening_entropy_bits": 2.319242,
+      "f5_token_5_exposure_gap": 1.0,
+      "f5_token_5_in_filler_vocab_rate": 0.0,
+      "f5_unique_opening_5grams": 5
+    },
+    "0x04": {
+      "carrier_slug": "culinary",
+      "f1_precision_mean": 1.0,
+      "f1_recall_mean": 0.992513,
+      "f1_score_mean": 0.996243,
+      "f2_codeword_violation_rate_mean": 0.054792,
+      "f2_violation_rate_mean": 0.034726,
+      "f3_max_5gram_repetition_overall": 7,
+      "f3_mean_5gram_repetition": 1.055868,
+      "f4_comma_offset_5_8_fraction": 1.0,
+      "f4_period_at_clause_boundary_rate": 0.049184,
+      "f5_opening_entropy_bits": 2.294984,
+      "f5_token_5_exposure_gap": 1.0,
+      "f5_token_5_in_filler_vocab_rate": 0.0,
+      "f5_unique_opening_5grams": 5
+    },
+    "0x05": {
+      "carrier_slug": "manifest",
+      "f1_precision_mean": 1.0,
+      "f1_recall_mean": 0.992269,
+      "f1_score_mean": 0.996119,
+      "f2_codeword_violation_rate_mean": 0.062607,
+      "f2_violation_rate_mean": 0.038418,
+      "f3_max_5gram_repetition_overall": 8,
+      "f3_mean_5gram_repetition": 1.056922,
+      "f4_comma_offset_5_8_fraction": 1.0,
+      "f4_period_at_clause_boundary_rate": 0.046053,
+      "f5_opening_entropy_bits": 2.309714,
+      "f5_token_5_exposure_gap": 1.0,
+      "f5_token_5_in_filler_vocab_rate": 0.0,
+      "f5_unique_opening_5grams": 5
+    }
+  }
+}

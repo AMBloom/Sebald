@@ -17,6 +17,10 @@ LEXICON_VERSION: str = "v1"
 LEXICON_FILENAME: str = "lexicon_v1.txt"
 LEXICON_V1_SHA256: str = "a629cb8fbafed3b0177c7c77b01d203f767d902c28c4b11c87c52cd3de20b74a"
 
+LEXICON_V2_VERSION: str = "v2"
+LEXICON_V2_FILENAME: str = "lexicon_v2_nouns.txt"
+LEXICON_V2_SHA256: str = "f0f19632da2bb06e0ae4ac2911c36af500f4b7f08b77cf2e679faac43e88d73f"
+
 _WORD_RE = re.compile(r"^[a-z]+$")
 
 
@@ -60,6 +64,26 @@ def load_lexicon() -> tuple[str, ...]:
 def canonical_index_map() -> dict[str, int]:
     """Return cached ``{word: index}`` lookup map for the canonical lexicon."""
     return {word: idx for idx, word in enumerate(load_lexicon())}
+
+
+@functools.lru_cache(maxsize=1)
+def load_lexicon_v2() -> tuple[str, ...]:
+    """Load and verify the bundled 2,048-word singular-noun lexicon (v2)."""
+    data_ref = resources.files("sebald_core.data").joinpath(LEXICON_V2_FILENAME)
+    try:
+        raw_text = data_ref.read_text(encoding="ascii")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ConfigError("Unable to read bundled lexicon v2.") from exc
+
+    words = tuple(line.strip() for line in raw_text.splitlines() if line.strip() != "")
+    verify_lexicon_words(words, expected_sha256=LEXICON_V2_SHA256)
+    return words
+
+
+@functools.lru_cache(maxsize=1)
+def canonical_index_map_v2() -> dict[str, int]:
+    """Return cached ``{word: index}`` lookup map for the v2 singular-noun lexicon."""
+    return {word: idx for idx, word in enumerate(load_lexicon_v2())}
 
 
 class _HmacByteStream:
