@@ -10,6 +10,25 @@ const lexiconPath = path.resolve(
   "src/sebald_core/data/lexicon_v1.txt",
 );
 
+const stripLegalCommentsPlugin = () => ({
+  name: "sebald-strip-legal-comments",
+  apply: "build" as const,
+  generateBundle(
+    _options: unknown,
+    bundle: Record<string, { type: string; fileName: string; code?: string }>,
+  ) {
+    for (const item of Object.values(bundle)) {
+      if (
+        item.type === "chunk" &&
+        item.fileName.endsWith(".js") &&
+        typeof item.code === "string"
+      ) {
+        item.code = item.code.replace(/\/\*![\s\S]*?\*\/\s*/g, "");
+      }
+    }
+  },
+});
+
 export default defineConfig({
   plugins: [
     {
@@ -28,6 +47,7 @@ export default defineConfig({
         return null;
       },
     },
+    stripLegalCommentsPlugin(),
   ],
   server: {
     host: "127.0.0.1",
@@ -35,8 +55,17 @@ export default defineConfig({
       allow: [repoRoot],
     },
   },
+  preview: {
+    host: "127.0.0.1",
+  },
+  build: {
+    modulePreload: {
+      polyfill: false,
+    },
+  },
   worker: {
     format: "es",
+    plugins: () => [stripLegalCommentsPlugin()],
   },
   test: {
     environment: "node",

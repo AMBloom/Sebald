@@ -197,6 +197,27 @@ PORT=9000 ./scripts/run_local.sh
 
 ---
 
+## Static Client-Side Web App (`web/`, `v1.1.0`)
+
+Sebald 2.0 also ships a standalone, 100% client-side TypeScript + Vite Dispatch Desk UI in `web/` that runs entirely in the browser via Web Crypto (`AES-256-GCM`, `HKDF-SHA256`, `HMAC-SHA256`) and single-threaded WASM `Argon2id` inside a dedicated module Web Worker—with zero backend and zero outbound network calls after initial load.
+
+```bash
+cd web
+npm ci
+npm run typecheck
+npm run build
+npm test
+
+# Serve the production bundle locally on 127.0.0.1
+npm run preview
+```
+
+* Full visual and functional parity with the `v1.0.0` Dispatch Desk: *Gaslight Room* & *Archival Folio* themes (`localStorage["vfd-theme"]` only), live UTF-8 byte/bucket meter, all 7 media-format carriers (`0x00`–`0x05`, `0xFE`), **Reveal Cadence** highlighter, **Copy Body Only**, and `.txt`/`.md`/`Folio .html` exports.
+* Production static hosting is configured at the repo root via `firebase.json` (`hosting.public: "web/dist"`) with strict CSP (`'wasm-unsafe-eval'`, `default-src 'self'`, `worker-src 'self'`, `frame-ancestors 'none'`), `nosniff`, `no-referrer`, and `Permissions-Policy`.
+* Deployment and UAT runbook: [docs/HOSTING_HANDOFF.md](file:///home/andrew/Sebald/docs/HOSTING_HANDOFF.md).
+
+---
+
 ## Threat Model
 
 **What Sebald 2.0 protects against:**
@@ -226,11 +247,17 @@ src/
 tests/               # Adversarial crypto, lexicon, tokenizer, carrier, stego, CLI, web API, and launcher tests
 docs/
   PROJECT_OVERVIEW.md
+  HOSTING_HANDOFF.md # Firebase Hosting deployment & verification runbook (whalegames.net)
+firebase.json        # Root Firebase Hosting config (strict CSP, security & cache headers)
+web/                 # Standalone v1.1.0 client-side Vite + TypeScript + WASM Argon2id Dispatch Desk
+  index.html         # Bureaucratic Nocturne UI shell
+  src/               # core/, carriers/, worker/, ui/, styles.css, main.ts
+  tests/             # Interop vectors, adversarial crypto, carrier, worker & static/hosting audits
 ```
 
 * **Sprint 1 — Core Crypto, Stego Codec, Lexicon & CLI:** Complete (`67` tests)
 * **Sprint 2 — Media-Format Carriers, Custom Cover & CLI `--format`:** Complete (`92` tests)
 * **Sprint 3 — Local Loopback Web App (`sebald_web`):** Complete (`121` tests) — FastAPI on `127.0.0.1`, offline-only Dispatch Desk UI, Gaslight Room & Archival Folio themes, Reveal Cadence preview, `.txt`/`.md`/`.html` export
 * **Sprint 4 — `v1.0.0` Hardening, Stealth Export & Packaging:** Complete (`126` tests) — CLI `--body-only`, Web UI **Copy Body Only**, `scripts/run_local.sh`, `1.0.0` version bump & editable packaging hygiene, doc alignment, pre-release verification gate. Hybrid ML-KEM-768 (`mode=1`) is reserved and rejected pre-KDF for a future post-`v1.0` track (zero `liboqs`/CMake dependency).
-* **Sprint 5 (`v1.1-alpha`) — Client-Side TS Engine & Interop:** Planned — `tests/vectors/v1_interop.json` golden vectors, standalone `web/` (Vite + TypeScript + Vitest), Web Crypto + single-threaded WASM Argon2id Web Worker, full 7-carrier port with byte-for-byte Python `v1.0.0` compatibility.
-* **Sprint 6 (`v1.1.0`) — Static Dispatch Desk & Firebase Handoff:** Planned — zero-knowledge static web UI, `firebase.json` with strict CSP/security headers, `docs/HOSTING_HANDOFF.md` for `whalegames.net` (Secure Data Research).
+* **Sprint 5 (`v1.1-alpha`) — Client-Side TS Engine & Interop:** Complete — `tests/vectors/v1_interop.json` golden vectors, standalone `web/` (Vite + TypeScript + Vitest), Web Crypto + single-threaded WASM Argon2id Web Worker, full 7-carrier port with byte-for-byte Python `v1.0.0` compatibility.
+* **Sprint 6 (`v1.1.0`) — Static Dispatch Desk & Firebase Handoff:** Complete — zero-knowledge static *Bureaucratic Nocturne* UI wired to `SebaldWorkerClient`, `firebase.json` with strict CSP/security headers, `docs/HOSTING_HANDOFF.md` for `whalegames.net` (Secure Data Research), static/bundle/`firebase.json` audit tests.
