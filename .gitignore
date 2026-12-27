@@ -16,3 +16,7 @@ htmlcov/
 repomix-output.xml
 repomix-output.*
 
+# Client-side TypeScript web app
+web/node_modules/
+web/dist/
+

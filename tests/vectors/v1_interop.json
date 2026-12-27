@@ -1,0 +1,5641 @@
+{
+  "boundary_vectors": [
+    {
+      "expected_body": "Quiet ledger notes.",
+      "input": "HEADER LINE\n\n--- BEGIN DISPATCH BODY ---\nQuiet ledger notes.\n--- END DISPATCH BODY ---\n\nFOOTER",
+      "name": "valid_framed"
+    },
+    {
+      "expected_body": "Plain unframed archival prose.",
+      "input": "Plain unframed archival prose.",
+      "name": "unframed"
+    },
+    {
+      "expected_body": "Body text.",
+      "input": "Header\n—— BEGIN DISPATCH BODY ——\nBody text.\n—— END DISPATCH BODY ——\nFooter",
+      "name": "em_dash_markers"
+    }
+  ],
+  "kdf_vector": {
+    "enc_key_hex": "7047df63ef6c16abb7b1fcd4eedb9409a91fb7588c6c0ecf8554beb299f02ee1",
+    "lex_perm_key_hex": "792453060db448c1e6d493ca2345bdf96d659e31f4024ca01b1e85fb023aa0eb",
+    "passphrase": "north-observatory-ledger-1954",
+    "root_key_hex": "ce78fd533776a179cb8ea6c30a540023d4d44622ca2bc8c82dec58e3006ab2c0",
+    "salt_hex": "78a7a71e6c128bab93cb9d8c1c47bbbc",
+    "stride_key_hex": "dd2a2452ebe32ec9fff54f233ce67f55507c679e42694d75ae5bef07e5a01ce4"
+  },
+  "lexicon_and_stride": {
+    "payload_positions_208": [
+      87,
+      94,
+      99,
+      106,
+      111,
+      120,
+      126,
+      135,
+      138,
+      143,
+      152,
+      156,
+      164,
+      167,
+      173,
+      176,
+      184,
+      189,
+      198,
+      203,
+      212,
+      219,
+      225,
+      230,
+      235,
+      238,
+      242,
+      245,
+      252,
+      257,
+      265,
+      269,
+      275,
+      281,
+      284,
+      290,
+      293,
+      302,
+      311,
+      319,
+      324,
+      328,
+      332,
+      339,
+      347,
+      355,
+      362,
+      369,
+      376,
+      381,
+      387,
+      391,
+      397,
+      403,
+      407,
+      415,
+      420,
+      429,
+      438,
+      442,
+      450,
+      456,
+      459,
+      464,
+      472,
+      476,
+      482,
+      489,
+      494,
+      502,
+      507,
+      514,
+      521,
+      527,
+      532,
+      536,
+      545,
+      553,
+      558,
+      564,
+      567,
+      575,
+      583,
+      591,
+      597,
+      600,
+      607,
+      611,
+      616,
+      624,
+      631,
+      637,
+      645,
+      650,
+      655,
+      662,
+      671,
+      679,
+      682,
+      689,
+      697,
+      700,
+      708,
+      715,
+      724,
+      728,
+      731,
+      734,
+      740,
+      748,
+      756,
+      762,
+      765,
+      769,
+      774,
+      781,
+      785,
+      792,
+      800,
+      807,
+      815,
+      824,
+      831,
+      837,
+      843,
+      852,
+      861,
+      866,
+      869,
+      875,
+      884,
+      889,
+      892,
+      900,
+      907,
+      915,
+      920,
+      926,
+      931,
+      936,
+      943,
+      952,
+      959,
+      962,
+      970,
+      976,
+      980,
+      986,
+      994,
+      1001,
+      1007,
+      1011,
+      1017,
+      1021,
+      1028,
+      1032,
+      1037,
+      1043,
+      1049,
+      1054,
+      1062,
+      1067,
+      1070,
+      1077,
+      1081,
+      1086,
+      1090,
+      1098,
+      1106,
+      1111,
+      1118,
+      1123,
+      1130,
+      1133,
+      1140,
+      1146,
+      1152,
+      1159,
+      1162,
+      1165,
+      1169,
+      1178,
+      1185,
+      1192,
+      1197,
+      1203,
+      1211,
+      1216,
+      1225,
+      1229,
+      1235,
+      1240,
+      1246,
+      1250,
+      1257,
+      1264,
+      1271,
+      1279,
+      1283,
+      1286,
+      1295,
+      1301,
+      1307,
+      1310,
+      1316,
+      1323,
+      1332,
+      1336
+    ],
+    "permuted_head": [
+      "piccolo",
+      "resort",
+      "whoosh",
+      "reformer",
+      "coexist",
+      "longhorn",
+      "jester",
+      "postmark",
+      "stadia",
+      "plaster",
+      "begotten",
+      "dominate",
+      "clone",
+      "secede",
+      "retype",
+      "neigh",
+      "doltish",
+      "midweek",
+      "feeder",
+      "melodic",
+      "acetone",
+      "pencil",
+      "erudite",
+      "analogue",
+      "overrun",
+      "scoop",
+      "prevail",
+      "learner",
+      "triptych",
+      "newsreel",
+      "fleshy",
+      "blustery"
+    ],
+    "permuted_mid": [
+      "oboist",
+      "conquer",
+      "paschal",
+      "necktie",
+      "plane",
+      "miasma",
+      "manual",
+      "people",
+      "cookery",
+      "sorcerer",
+      "curse",
+      "modulo",
+      "trial",
+      "memento",
+      "adhesion",
+      "bouncy",
+      "grocery",
+      "track",
+      "night",
+      "sierra",
+      "hitherto",
+      "mollify",
+      "enquire",
+      "frozen",
+      "rundown",
+      "perish",
+      "bulky",
+      "bellhop",
+      "totem",
+      "divinity",
+      "sleeve",
+      "moonlit"
+    ],
+    "permuted_sha256": "19e315e2621b6680ed5c7943a14652979cbafc596581c0f50580ee0a3a9468ec",
+    "permuted_tail": [
+      "subtract",
+      "gadgetry",
+      "mystery",
+      "lacuna",
+      "temerity",
+      "dustbin",
+      "county",
+      "archive",
+      "therein",
+      "acquit",
+      "eider",
+      "district",
+      "pinnate",
+      "hoarder",
+      "upraise",
+      "anarchy",
+      "chaste",
+      "pyrite",
+      "thicker",
+      "helmet",
+      "davit",
+      "website",
+      "kinetic",
+      "arroyo",
+      "muddle",
+      "thought",
+      "require",
+      "shorter",
+      "aisle",
+      "thrust",
+      "dingo",
+      "clatter"
+    ],
+    "strides": [
+      4,
+      7,
+      5,
+      7,
+      5,
+      9,
+      6,
+      9,
+      3,
+      5,
+      9,
+      4,
+      8,
+      3,
+      6,
+      3,
+      8,
+      5,
+      9,
+      5,
+      9,
+      7,
+      6,
+      5,
+      5,
+      3,
+      4,
+      3,
+      7,
+      5,
+      8,
+      4,
+      6,
+      6,
+      3,
+      6,
+      3,
+      9,
+      9,
+      8,
+      5,
+      4,
+      4,
+      7,
+      8,
+      8,
+      7,
+      7,
+      7,
+      5,
+      6,
+      4,
+      6,
+      6,
+      4,
+      8,
+      5,
+      9,
+      9,
+      4,
+      8,
+      6,
+      3,
+      5,
+      8,
+      4,
+      6,
+      7,
+      5,
+      8,
+      5,
+      7,
+      7,
+      6,
+      5,
+      4,
+      9,
+      8,
+      5,
+      6,
+      3,
+      8,
+      8,
+      8,
+      6,
+      3,
+      7,
+      4,
+      5,
+      8,
+      7,
+      6,
+      8,
+      5,
+      5,
+      7,
+      9,
+      8,
+      3,
+      7,
+      8,
+      3,
+      8,
+      7,
+      9,
+      4,
+      3,
+      3,
+      6,
+      8,
+      8,
+      6,
+      3,
+      4,
+      5,
+      7,
+      4,
+      7,
+      8,
+      7,
+      8,
+      9,
+      7,
+      6,
+      6,
+      9,
+      9,
+      5,
+      3,
+      6,
+      9,
+      5,
+      3,
+      8,
+      7,
+      8,
+      5,
+      6,
+      5,
+      5,
+      7,
+      9,
+      7,
+      3,
+      8,
+      6,
+      4,
+      6,
+      8,
+      7,
+      6,
+      4,
+      6,
+      4,
+      7,
+      4,
+      5,
+      6,
+      6,
+      5,
+      8,
+      5,
+      3,
+      7,
+      4,
+      5,
+      4,
+      8,
+      8,
+      5,
+      7,
+      5,
+      7,
+      3,
+      7,
+      6,
+      6,
+      7,
+      3,
+      3,
+      4,
+      9,
+      7,
+      7,
+      5,
+      6,
+      8,
+      5,
+      9,
+      4,
+      6,
+      5,
+      6,
+      4,
+      7,
+      7,
+      7,
+      8,
+      4,
+      3,
+      9,
+      6,
+      6,
+      3,
+      6,
+      7,
+      9,
+      4
+    ]
+  },
+  "meta": {
+    "lexicon_v1_sha256": "a629cb8fbafed3b0177c7c77b01d203f767d902c28c4b11c87c52cd3de20b74a",
+    "protocol_version": 32,
+    "version": "1.0.0"
+  },
+  "negative_vectors": {
+    "invalid_dispatches": [
+      {
+        "dispatch_text": "After the morning mail arrived burglar tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat. The archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle. Basin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater. Tapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and. Checked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": false,
+        "name": "invalid_version",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived bumble tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat. The archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle. Basin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater. Tapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and. Checked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": false,
+        "name": "mode_1",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived buggy tapped, softly against the skylight level the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat. The archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle. Basin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater. Tapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and. Checked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": false,
+        "name": "kdf_profile_1",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived buggy tapped, softly against the skylight dicta the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat. The archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle. Basin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater. Tapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and. Checked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": false,
+        "name": "reserved_nonzero",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived buggy tapped, softly against the skylight afforest the stenographer sorted outgoing parcels handier unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat. The archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle. Basin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater. Tapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and. Checked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": false,
+        "name": "unknown_carrier_0x99",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived buggy tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. provost fog lifted the registrar confirmed under every, annex kinetic bore an audible stamp and page acrobat. The archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle. Basin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater. Tapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and. Checked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": false,
+        "name": "nonzero_preamble_pad_bits",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived buggy tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink",
+        "expect_kdf_called": false,
+        "name": "truncated_slots",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived notalexiconwordxyz tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. Provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat. The archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle. Basin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater. Tapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and. Checked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": false,
+        "name": "non_lexicon_token",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "Header\n--- BEGIN DISPATCH BODY ---\nAfter the morning mail arrived buggy tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. Provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat.\n\nThe archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle.\n\nBasin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater.\n\nTapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and.\n\nChecked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": false,
+        "name": "marker_missing_end",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived buggy tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. Provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat.\n\nThe archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle.\n\nBasin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater.\n\nTapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and.\n\nChecked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.\n--- END DISPATCH BODY ---\nFooter",
+        "expect_kdf_called": false,
+        "name": "marker_missing_start",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "--- END DISPATCH BODY ---\nAfter the morning mail arrived buggy tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. Provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat.\n\nThe archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle.\n\nBasin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater.\n\nTapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and.\n\nChecked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.\n--- BEGIN DISPATCH BODY ---",
+        "expect_kdf_called": false,
+        "name": "marker_reversed",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "--- BEGIN DISPATCH BODY ---\n--- BEGIN DISPATCH BODY ---\nAfter the morning mail arrived buggy tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. Provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat.\n\nThe archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle.\n\nBasin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater.\n\nTapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and.\n\nChecked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.\n--- END DISPATCH BODY ---",
+        "expect_kdf_called": false,
+        "name": "marker_duplicate_start",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived buggy tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels handier unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat. The archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle. Basin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater. Tapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and. Checked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": true,
+        "name": "tampered_carrier_id_aad",
+        "passphrase": "north-observatory-ledger-1954"
+      },
+      {
+        "dispatch_text": "After the morning mail arrived buggy tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. Provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat.\n\nThe archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle.\n\nBasin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater.\n\nTapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and.\n\nChecked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+        "expect_kdf_called": true,
+        "name": "wrong_passphrase",
+        "passphrase": "incorrect-passphrase-value"
+      }
+    ],
+    "invalid_preambles": [
+      {
+        "name": "invalid_version",
+        "raw_hex": "210000bf7eb376588d5573a1a2052a4a61c7be"
+      },
+      {
+        "name": "mode_1_reserved",
+        "raw_hex": "208000bf7eb376588d5573a1a2052a4a61c7be"
+      },
+      {
+        "name": "kdf_profile_1",
+        "raw_hex": "201000bf7eb376588d5573a1a2052a4a61c7be"
+      },
+      {
+        "name": "kdf_profile_7",
+        "raw_hex": "207000bf7eb376588d5573a1a2052a4a61c7be"
+      },
+      {
+        "name": "reserved_1",
+        "raw_hex": "200400bf7eb376588d5573a1a2052a4a61c7be"
+      },
+      {
+        "name": "reserved_3",
+        "raw_hex": "200c00bf7eb376588d5573a1a2052a4a61c7be"
+      },
+      {
+        "name": "unknown_carrier_0x99",
+        "raw_hex": "200099bf7eb376588d5573a1a2052a4a61c7be"
+      },
+      {
+        "name": "wrong_length_18b",
+        "raw_hex": "200000bf7eb376588d5573a1a2052a4a61c7"
+      }
+    ],
+    "invalid_slot_pad_bits": {
+      "payload_32b_slots": [
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1092,
+        546,
+        273,
+        136,
+        1025
+      ],
+      "preamble_slots": [
+        256,
+        0,
+        382,
+        2027,
+        443,
+        354,
+        426,
+        1395,
+        1293,
+        129,
+        596,
+        1190,
+        227,
+        1785
+      ]
+    }
+  },
+  "preamble_vectors": [
+    {
+      "bucket_id": 0,
+      "bucket_size": 32,
+      "carrier_id": 0,
+      "kdf_profile": 0,
+      "mode": 0,
+      "raw_hex": "200000057a1a1088ed232e3855b80f77ae8ec8",
+      "reserved": 0,
+      "salt_hex": "057a1a1088ed232e3855b80f77ae8ec8",
+      "slots": [
+        256,
+        0,
+        10,
+        1953,
+        1288,
+        547,
+        1444,
+        814,
+        450,
+        1390,
+        30,
+        1914,
+        1863,
+        800
+      ],
+      "version": 32
+    },
+    {
+      "bucket_id": 1,
+      "bucket_size": 64,
+      "carrier_id": 1,
+      "kdf_profile": 0,
+      "mode": 0,
+      "raw_hex": "200101a43caafe0b96b87eae1a86c6094152a8",
+      "reserved": 0,
+      "salt_hex": "a43caafe0b96b87eae1a86c6094152a8",
+      "slots": [
+        256,
+        64,
+        840,
+        970,
+        1407,
+        46,
+        727,
+        126,
+        1392,
+        1697,
+        1420,
+        148,
+        169,
+        672
+      ],
+      "version": 32
+    },
+    {
+      "bucket_id": 2,
+      "bucket_size": 128,
+      "carrier_id": 3,
+      "kdf_profile": 0,
+      "mode": 0,
+      "raw_hex": "200203a2ecfa197a41e40fbe88d91c8a842442",
+      "reserved": 0,
+      "salt_hex": "a2ecfa197a41e40fbe88d91c8a842442",
+      "slots": [
+        256,
+        128,
+        1861,
+        1743,
+        1292,
+        1513,
+        60,
+        1039,
+        1524,
+        566,
+        569,
+        168,
+        530,
+        264
+      ],
+      "version": 32
+    },
+    {
+      "bucket_id": 3,
+      "bucket_size": 256,
+      "carrier_id": 254,
+      "kdf_profile": 0,
+      "mode": 0,
+      "raw_hex": "2003fee76dcbd35785746e4b30e6fd6a9de06e",
+      "reserved": 0,
+      "salt_hex": "e76dcbd35785746e4b30e6fd6a9de06e",
+      "slots": [
+        256,
+        255,
+        1486,
+        1756,
+        1513,
+        1374,
+        174,
+        1134,
+        601,
+        1081,
+        1530,
+        1705,
+        1776,
+        440
+      ],
+      "version": 32
+    }
+  ],
+  "roundtrip_vectors": [
+    {
+      "body_only_text": null,
+      "bucket_size": 32,
+      "carrier_id": 0,
+      "dispatch_text": "Before the evening bell settled buggy survey charts, lay flat beneath aardvark weights to prevent the edges busier. Curling correspondence from the maritime, whatnot arrived sealed inside unbleached linen miasma damp salt air drifted. Through serfdom corridor whenever the, courtyard transom usage ajar an unsigned memorandum requested sunburnt blotting paper. For the reading fetter caretakers swept, the granite steps whenever checked the iron grating along caravan cellar wall spare pencils.\n\nTwine giant gummed labels were stacked, inside inactive utility cabinet the catalog committee dextrose duplicate receipts. Under dim brass lamps greedy, closing hour rainwater tapped softly against the discard while the stenographer. Sorted phone parcels the catalog committee allay duplicate, receipts blown dim brass nylon near closing makeup a. Faint barometric shift crossed chemise harbor, basin during the regain watch old survey charts allure flat beneath glass weights to.\n\nGuild the edges godsend curling brass, instruments were literate against the standard pendulum clock. Mutate dusk clerks recorded each numbered folder, in credo ink before locking the glare drawer observatory staff noted. Clear visibility retailer the ridge after the, evening plush lifted lantern oil levels and timber stores frailest the previous. Season grabber without discrepancy the oriole folded the, carbon copy fondle and placed it within the chronological binder minutes potent the.\n\nQuarterly audit noted minor margin, revisions in probity four observatory staff noted panorama visibility. Above the ridge after the evening default lifted, correspondence from the tuber office arrived sealed inside hoarder linen. Envelopes several canvas folios whatnot indexing, along the north gallery queerer observatory staff fanciful clear visibility above the. Deserter after the evening fog camper an unsigned, parry requested fresh blotting paper scant the reading desk an unsigned memorandum. Requested fresh doltish paper for carouse, reading desk caretakers swept the granite steps and windsurf the iron grating.\n\nAlong the cellar wall observatory rider noted, clear visibility above raffish ridge after the. Evening fog lifted damp lunch, air drifted through the corridor whenever the coliseum transom remained decimate. Old survey charts lay flat miasma glass, weights to prevent imminent edges from fluorine rainwater tapped softly against the.",
+      "highlight_spans": [
+        {
+          "end": 37,
+          "kind": "preamble",
+          "start": 32
+        },
+        {
+          "end": 78,
+          "kind": "preamble",
+          "start": 70
+        },
+        {
+          "end": 114,
+          "kind": "preamble",
+          "start": 108
+        },
+        {
+          "end": 165,
+          "kind": "preamble",
+          "start": 158
+        },
+        {
+          "end": 211,
+          "kind": "preamble",
+          "start": 205
+        },
+        {
+          "end": 250,
+          "kind": "preamble",
+          "start": 243
+        },
+        {
+          "end": 297,
+          "kind": "preamble",
+          "start": 292
+        },
+        {
+          "end": 344,
+          "kind": "preamble",
+          "start": 336
+        },
+        {
+          "end": 383,
+          "kind": "preamble",
+          "start": 377
+        },
+        {
+          "end": 428,
+          "kind": "preamble",
+          "start": 420
+        },
+        {
+          "end": 467,
+          "kind": "preamble",
+          "start": 460
+        },
+        {
+          "end": 507,
+          "kind": "preamble",
+          "start": 502
+        },
+        {
+          "end": 551,
+          "kind": "preamble",
+          "start": 543
+        },
+        {
+          "end": 598,
+          "kind": "preamble",
+          "start": 590
+        },
+        {
+          "end": 647,
+          "kind": "payload",
+          "start": 641
+        },
+        {
+          "end": 705,
+          "kind": "payload",
+          "start": 698
+        },
+        {
+          "end": 742,
+          "kind": "payload",
+          "start": 737
+        },
+        {
+          "end": 778,
+          "kind": "payload",
+          "start": 773
+        },
+        {
+          "end": 804,
+          "kind": "payload",
+          "start": 799
+        },
+        {
+          "end": 820,
+          "kind": "payload",
+          "start": 815
+        },
+        {
+          "end": 840,
+          "kind": "payload",
+          "start": 834
+        },
+        {
+          "end": 882,
+          "kind": "payload",
+          "start": 875
+        },
+        {
+          "end": 914,
+          "kind": "payload",
+          "start": 908
+        },
+        {
+          "end": 945,
+          "kind": "payload",
+          "start": 939
+        },
+        {
+          "end": 983,
+          "kind": "payload",
+          "start": 978
+        },
+        {
+          "end": 1001,
+          "kind": "payload",
+          "start": 994
+        },
+        {
+          "end": 1042,
+          "kind": "payload",
+          "start": 1034
+        },
+        {
+          "end": 1086,
+          "kind": "payload",
+          "start": 1080
+        },
+        {
+          "end": 1138,
+          "kind": "payload",
+          "start": 1133
+        },
+        {
+          "end": 1167,
+          "kind": "payload",
+          "start": 1162
+        },
+        {
+          "end": 1225,
+          "kind": "payload",
+          "start": 1217
+        },
+        {
+          "end": 1260,
+          "kind": "payload",
+          "start": 1255
+        },
+        {
+          "end": 1313,
+          "kind": "payload",
+          "start": 1305
+        },
+        {
+          "end": 1342,
+          "kind": "payload",
+          "start": 1335
+        },
+        {
+          "end": 1373,
+          "kind": "payload",
+          "start": 1367
+        },
+        {
+          "end": 1404,
+          "kind": "payload",
+          "start": 1398
+        },
+        {
+          "end": 1465,
+          "kind": "payload",
+          "start": 1459
+        },
+        {
+          "end": 1528,
+          "kind": "payload",
+          "start": 1521
+        },
+        {
+          "end": 1566,
+          "kind": "payload",
+          "start": 1558
+        },
+        {
+          "end": 1620,
+          "kind": "payload",
+          "start": 1613
+        },
+        {
+          "end": 1658,
+          "kind": "payload",
+          "start": 1653
+        },
+        {
+          "end": 1695,
+          "kind": "payload",
+          "start": 1688
+        },
+        {
+          "end": 1742,
+          "kind": "payload",
+          "start": 1735
+        },
+        {
+          "end": 1784,
+          "kind": "payload",
+          "start": 1777
+        },
+        {
+          "end": 1811,
+          "kind": "payload",
+          "start": 1803
+        },
+        {
+          "end": 1848,
+          "kind": "payload",
+          "start": 1840
+        },
+        {
+          "end": 1877,
+          "kind": "payload",
+          "start": 1871
+        },
+        {
+          "end": 1896,
+          "kind": "payload",
+          "start": 1891
+        },
+        {
+          "end": 1933,
+          "kind": "payload",
+          "start": 1928
+        },
+        {
+          "end": 1998,
+          "kind": "payload",
+          "start": 1991
+        },
+        {
+          "end": 2016,
+          "kind": "payload",
+          "start": 2009
+        },
+        {
+          "end": 2078,
+          "kind": "payload",
+          "start": 2070
+        },
+        {
+          "end": 2137,
+          "kind": "payload",
+          "start": 2132
+        },
+        {
+          "end": 2175,
+          "kind": "payload",
+          "start": 2168
+        },
+        {
+          "end": 2222,
+          "kind": "payload",
+          "start": 2217
+        },
+        {
+          "end": 2278,
+          "kind": "payload",
+          "start": 2270
+        },
+        {
+          "end": 2304,
+          "kind": "payload",
+          "start": 2296
+        },
+        {
+          "end": 2339,
+          "kind": "payload",
+          "start": 2333
+        },
+        {
+          "end": 2374,
+          "kind": "payload",
+          "start": 2366
+        },
+        {
+          "end": 2394,
+          "kind": "payload",
+          "start": 2386
+        }
+      ],
+      "name": "neutral_32_empty",
+      "passphrase": "empty-passphrase-test",
+      "payload_positions": [
+        90,
+        98,
+        103,
+        108,
+        111,
+        114,
+        117,
+        123,
+        128,
+        133,
+        139,
+        142,
+        147,
+        153,
+        161,
+        166,
+        173,
+        179,
+        187,
+        191,
+        195,
+        200,
+        209,
+        218,
+        223,
+        231,
+        236,
+        241,
+        247,
+        253,
+        256,
+        261,
+        266,
+        269,
+        274,
+        283,
+        286,
+        295,
+        304,
+        309,
+        317,
+        325,
+        328,
+        334,
+        339,
+        342
+      ],
+      "plaintext": "",
+      "preamble_positions": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47,
+        53,
+        59,
+        65,
+        71,
+        77,
+        83
+      ]
+    },
+    {
+      "body_only_text": null,
+      "bucket_size": 32,
+      "carrier_id": 0,
+      "dispatch_text": "After the morning mail arrived buggy tapped, softly against the skylight aardvark the stenographer sorted outgoing parcels chill unsigned memorandum requested. Fresh blotting serape for the, reading desk old withhold charts lay flat beneath glass kohlrabi to prevent. The edges from highland clerks recorded each, numbered folder olden slate ink before locking the chill drawer spare pencils. Twine and inborn labels were stacked inside the, disco cabinet observatory staff noted clear fungi above the ridge after the. Provost fog lifted the registrar confirmed unborn every, annex kinetic bore an audible stamp and page acrobat.\n\nThe archivist folded the carbon copy cowhide and, placed tamarind within the chronological binder riser. Of the quarterly audit noted, minor soonest revisions in volume four the night dingo signed the boiler register hooch verified. Both corridor latches observatory staff noted, umber visibility above the realism after the evening fog lifted lantern fiercer levels and timber. Stores matched the previous gasket inventory without, discrepancy old survey charts lay mongoose beneath glass. Weights pinwheel prevent the edges library curling, a faint barometric stripper crossed the tingle.\n\nBasin during the afternoon watch, brass instruments were anxiety against the standard pendulum clock dissent dusk observatory staff dogwood. Clear visibility above the fussy after, the evening poplin lifted correspondence from the maritime office corrupt sealed inside. Unbleached linen envelopes a oriole barometric shift crossed, workshop harbor basin during the afternoon. Watch old survey angler lay flat beneath, glass weights to prevent the shearer from curling rainwater.\n\nTapped softly against the tenser while, the stenographer sorted outgoing parcels cravat unsigned memorandum requested. Fresh blotting paper for the earphone desk, observatory verdure noted clear visibility monsoon the ridge after the raster fog lifted. The night custodian bidden the boiler, register and cleft both corridor latches lantern oil levels urgent timber stores matched eyebrow previous. Season inventory without discrepancy the tussle folded, the carbon horrid neatly and placed it within the chronological binder alarmist salt air. Drifted through the corridor whenever, borax courtyard transom remained ajar caretakers swept sterile granite steps and.\n\nChecked the iron optional along, the cellar wall observatory staff noted notch visibility above the. Ridge after the evening fog, osier a faint barometric shift crossed the harbor forgiven during the afternoon watch caretakers swept the granite.",
+      "highlight_spans": [
+        {
+          "end": 36,
+          "kind": "preamble",
+          "start": 31
+        },
+        {
+          "end": 81,
+          "kind": "preamble",
+          "start": 73
+        },
+        {
+          "end": 128,
+          "kind": "preamble",
+          "start": 123
+        },
+        {
+          "end": 181,
+          "kind": "preamble",
+          "start": 175
+        },
+        {
+          "end": 216,
+          "kind": "preamble",
+          "start": 208
+        },
+        {
+          "end": 255,
+          "kind": "preamble",
+          "start": 247
+        },
+        {
+          "end": 291,
+          "kind": "preamble",
+          "start": 283
+        },
+        {
+          "end": 335,
+          "kind": "preamble",
+          "start": 330
+        },
+        {
+          "end": 370,
+          "kind": "preamble",
+          "start": 365
+        },
+        {
+          "end": 409,
+          "kind": "preamble",
+          "start": 403
+        },
+        {
+          "end": 447,
+          "kind": "preamble",
+          "start": 442
+        },
+        {
+          "end": 491,
+          "kind": "preamble",
+          "start": 486
+        },
+        {
+          "end": 526,
+          "kind": "preamble",
+          "start": 519
+        },
+        {
+          "end": 568,
+          "kind": "preamble",
+          "start": 562
+        },
+        {
+          "end": 589,
+          "kind": "payload",
+          "start": 582
+        },
+        {
+          "end": 628,
+          "kind": "payload",
+          "start": 621
+        },
+        {
+          "end": 675,
+          "kind": "payload",
+          "start": 668
+        },
+        {
+          "end": 696,
+          "kind": "payload",
+          "start": 688
+        },
+        {
+          "end": 734,
+          "kind": "payload",
+          "start": 729
+        },
+        {
+          "end": 779,
+          "kind": "payload",
+          "start": 772
+        },
+        {
+          "end": 820,
+          "kind": "payload",
+          "start": 815
+        },
+        {
+          "end": 853,
+          "kind": "payload",
+          "start": 848
+        },
+        {
+          "end": 916,
+          "kind": "payload",
+          "start": 911
+        },
+        {
+          "end": 945,
+          "kind": "payload",
+          "start": 938
+        },
+        {
+          "end": 990,
+          "kind": "payload",
+          "start": 983
+        },
+        {
+          "end": 1044,
+          "kind": "payload",
+          "start": 1038
+        },
+        {
+          "end": 1106,
+          "kind": "payload",
+          "start": 1098
+        },
+        {
+          "end": 1138,
+          "kind": "payload",
+          "start": 1130
+        },
+        {
+          "end": 1164,
+          "kind": "payload",
+          "start": 1157
+        },
+        {
+          "end": 1201,
+          "kind": "payload",
+          "start": 1193
+        },
+        {
+          "end": 1220,
+          "kind": "payload",
+          "start": 1214
+        },
+        {
+          "end": 1287,
+          "kind": "payload",
+          "start": 1280
+        },
+        {
+          "end": 1331,
+          "kind": "payload",
+          "start": 1324
+        },
+        {
+          "end": 1362,
+          "kind": "payload",
+          "start": 1355
+        },
+        {
+          "end": 1396,
+          "kind": "payload",
+          "start": 1391
+        },
+        {
+          "end": 1422,
+          "kind": "payload",
+          "start": 1416
+        },
+        {
+          "end": 1477,
+          "kind": "payload",
+          "start": 1470
+        },
+        {
+          "end": 1528,
+          "kind": "payload",
+          "start": 1522
+        },
+        {
+          "end": 1563,
+          "kind": "payload",
+          "start": 1555
+        },
+        {
+          "end": 1622,
+          "kind": "payload",
+          "start": 1616
+        },
+        {
+          "end": 1677,
+          "kind": "payload",
+          "start": 1670
+        },
+        {
+          "end": 1735,
+          "kind": "payload",
+          "start": 1729
+        },
+        {
+          "end": 1790,
+          "kind": "payload",
+          "start": 1784
+        },
+        {
+          "end": 1859,
+          "kind": "payload",
+          "start": 1851
+        },
+        {
+          "end": 1885,
+          "kind": "payload",
+          "start": 1878
+        },
+        {
+          "end": 1916,
+          "kind": "payload",
+          "start": 1909
+        },
+        {
+          "end": 1943,
+          "kind": "payload",
+          "start": 1937
+        },
+        {
+          "end": 1982,
+          "kind": "payload",
+          "start": 1976
+        },
+        {
+          "end": 2013,
+          "kind": "payload",
+          "start": 2008
+        },
+        {
+          "end": 2061,
+          "kind": "payload",
+          "start": 2055
+        },
+        {
+          "end": 2091,
+          "kind": "payload",
+          "start": 2084
+        },
+        {
+          "end": 2149,
+          "kind": "payload",
+          "start": 2143
+        },
+        {
+          "end": 2175,
+          "kind": "payload",
+          "start": 2169
+        },
+        {
+          "end": 2237,
+          "kind": "payload",
+          "start": 2229
+        },
+        {
+          "end": 2292,
+          "kind": "payload",
+          "start": 2287
+        },
+        {
+          "end": 2349,
+          "kind": "payload",
+          "start": 2342
+        },
+        {
+          "end": 2395,
+          "kind": "payload",
+          "start": 2387
+        },
+        {
+          "end": 2448,
+          "kind": "payload",
+          "start": 2443
+        },
+        {
+          "end": 2505,
+          "kind": "payload",
+          "start": 2500
+        },
+        {
+          "end": 2558,
+          "kind": "payload",
+          "start": 2550
+        }
+      ],
+      "name": "neutral_32_ascii",
+      "passphrase": "north-observatory-ledger-1954",
+      "payload_positions": [
+        86,
+        93,
+        100,
+        103,
+        108,
+        115,
+        122,
+        127,
+        135,
+        139,
+        146,
+        154,
+        162,
+        166,
+        170,
+        175,
+        178,
+        187,
+        193,
+        197,
+        202,
+        206,
+        213,
+        220,
+        224,
+        233,
+        242,
+        250,
+        257,
+        266,
+        269,
+        273,
+        278,
+        284,
+        289,
+        296,
+        300,
+        307,
+        311,
+        320,
+        328,
+        335,
+        342,
+        350,
+        359,
+        367
+      ],
+      "plaintext": "Meet at desk four.",
+      "preamble_positions": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47,
+        53,
+        59,
+        65,
+        71,
+        77,
+        83
+      ]
+    },
+    {
+      "body_only_text": "In reply to your inquiry buggy, marked routine will wait upon ambrosia west annex table until. Monday kicker we regret to confirm that complain, routing slips remained uninitialed during tenser morning audit should further clarification method. Necessary please annotate the margin, debar slate pencil wax seals and showcase weights were returned to the furtive cupboard without. Incident our office bromine strict, silence concerning matters awaiting sorcerer committee endorsement the evening messenger piggish.\n\nPromptly after the transom was portray against the, harbor draft we cambric to confirm that two routing slips. Remained uninitialed cilia the morning audit no additional, granular is required provided the glimpse ribbon lasts. Through november abstruse acting registrar noted bouncy objection, regarding postage stamps on outgoing envelopes makeup evening messenger departed promptly. After vowel transom was latched against, the emergent draft no additional stationery is variate provided.\n\nThe typewriter ribbon lasts through november, workday evening messenger departed promptly queerer the transom evermore latched against the. Harbor draft the evening nuclei departed, promptly after hearsay transom was latched nullify the. Harbor draft the clerical aspirate has indexed the, carbon osier and placed parson inside the chronological binder.\n\nWax seals basin brass weights bramble returned to, the locked cupboard without incident should fatter. Clarification prove necessary please annotate the margin, truant slate pencil should further erudite prove necessary please annotate. The intrepid in slate gusset the evening messenger, departed promptly bother the transom was latched chigger the harbor draft wax.\n\nSwifter and brass weights were returned to the, locked passive without incident should further clarification doggone. Necessary please bedlam the margin in, slate pencil we azimuth to confirm that two routing wheeze. Remained uninitialed during trait morning audit wax, seals and riflemen weights were returned hashish the.\n\nLocked cupboard without incident kindly acknowledge receipt smash, returning the lower stub under. Plain linen cover cloudier additional stationery ocular required, provided knotty typewriter ribbon lasts through. November duplicate receipts impinge lamp oil and, twine have been verified reverent the petty cash.\n\nBook all blue ledger colander were blotted dry, shall secured within the oak filing. Cabinet rebuild further clarification prove necessary chairman annotate, the margin in drain pencil we regret to confirm. That critical routing slips remained uninitialed, during the longhorn audit kindly forward any signed amendments.\n\nBy ordinary ethereal before the friday bell kindly, acknowledge receipt circuit returning the lower basin under plain linen. Cover the paisley desk has indexed, killdeer carbon copies and beautify them inside the chronological binder. Wax seals and redder weights were returned to, the locked cupboard adrenal incident we regret to. Confirm giant two routing slips remained, checkout during the morning perish the evening emirate departed.\n\nPromptly after procurer transom was rheostat, against the harbor draft the evening messenger initial promptly after the transom was horizon. Against the harbor draft duplicate, receipts for melodic oil and twine have been. Bullion against the petty stench book, should further clarification tester necessary please annotate the margin.",
+      "bucket_size": 64,
+      "carrier_id": 1,
+      "dispatch_text": "V.F.D. // ARCHIVAL CORRESPONDENCE\nFILE REF: REF-W425-44\nOFFICE: West Annex, Desk IV\nROUTING: Internal Courier — Retain Duplicate\n\n--- BEGIN DISPATCH BODY ---\nIn reply to your inquiry buggy, marked routine will wait upon ambrosia west annex table until. Monday kicker we regret to confirm that complain, routing slips remained uninitialed during tenser morning audit should further clarification method. Necessary please annotate the margin, debar slate pencil wax seals and showcase weights were returned to the furtive cupboard without. Incident our office bromine strict, silence concerning matters awaiting sorcerer committee endorsement the evening messenger piggish.\n\nPromptly after the transom was portray against the, harbor draft we cambric to confirm that two routing slips. Remained uninitialed cilia the morning audit no additional, granular is required provided the glimpse ribbon lasts. Through november abstruse acting registrar noted bouncy objection, regarding postage stamps on outgoing envelopes makeup evening messenger departed promptly. After vowel transom was latched against, the emergent draft no additional stationery is variate provided.\n\nThe typewriter ribbon lasts through november, workday evening messenger departed promptly queerer the transom evermore latched against the. Harbor draft the evening nuclei departed, promptly after hearsay transom was latched nullify the. Harbor draft the clerical aspirate has indexed the, carbon osier and placed parson inside the chronological binder.\n\nWax seals basin brass weights bramble returned to, the locked cupboard without incident should fatter. Clarification prove necessary please annotate the margin, truant slate pencil should further erudite prove necessary please annotate. The intrepid in slate gusset the evening messenger, departed promptly bother the transom was latched chigger the harbor draft wax.\n\nSwifter and brass weights were returned to the, locked passive without incident should further clarification doggone. Necessary please bedlam the margin in, slate pencil we azimuth to confirm that two routing wheeze. Remained uninitialed during trait morning audit wax, seals and riflemen weights were returned hashish the.\n\nLocked cupboard without incident kindly acknowledge receipt smash, returning the lower stub under. Plain linen cover cloudier additional stationery ocular required, provided knotty typewriter ribbon lasts through. November duplicate receipts impinge lamp oil and, twine have been verified reverent the petty cash.\n\nBook all blue ledger colander were blotted dry, shall secured within the oak filing. Cabinet rebuild further clarification prove necessary chairman annotate, the margin in drain pencil we regret to confirm. That critical routing slips remained uninitialed, during the longhorn audit kindly forward any signed amendments.\n\nBy ordinary ethereal before the friday bell kindly, acknowledge receipt circuit returning the lower basin under plain linen. Cover the paisley desk has indexed, killdeer carbon copies and beautify them inside the chronological binder. Wax seals and redder weights were returned to, the locked cupboard adrenal incident we regret to. Confirm giant two routing slips remained, checkout during the morning perish the evening emirate departed.\n\nPromptly after procurer transom was rheostat, against the harbor draft the evening messenger initial promptly after the transom was horizon. Against the harbor draft duplicate, receipts for melodic oil and twine have been. Bullion against the petty stench book, should further clarification tester necessary please annotate the margin.\n--- END DISPATCH BODY ---\n\nSigned, Acting Registrar — Copy retained in chronological binder.",
+      "highlight_spans": [
+        {
+          "end": 188,
+          "kind": "preamble",
+          "start": 183
+        },
+        {
+          "end": 228,
+          "kind": "preamble",
+          "start": 220
+        },
+        {
+          "end": 266,
+          "kind": "preamble",
+          "start": 260
+        },
+        {
+          "end": 301,
+          "kind": "preamble",
+          "start": 293
+        },
+        {
+          "end": 351,
+          "kind": "preamble",
+          "start": 345
+        },
+        {
+          "end": 401,
+          "kind": "preamble",
+          "start": 395
+        },
+        {
+          "end": 446,
+          "kind": "preamble",
+          "start": 441
+        },
+        {
+          "end": 482,
+          "kind": "preamble",
+          "start": 474
+        },
+        {
+          "end": 519,
+          "kind": "preamble",
+          "start": 512
+        },
+        {
+          "end": 565,
+          "kind": "preamble",
+          "start": 558
+        },
+        {
+          "end": 618,
+          "kind": "preamble",
+          "start": 610
+        },
+        {
+          "end": 670,
+          "kind": "preamble",
+          "start": 663
+        },
+        {
+          "end": 711,
+          "kind": "preamble",
+          "start": 704
+        },
+        {
+          "end": 748,
+          "kind": "preamble",
+          "start": 741
+        },
+        {
+          "end": 810,
+          "kind": "payload",
+          "start": 805
+        },
+        {
+          "end": 852,
+          "kind": "payload",
+          "start": 844
+        },
+        {
+          "end": 885,
+          "kind": "payload",
+          "start": 878
+        },
+        {
+          "end": 925,
+          "kind": "payload",
+          "start": 917
+        },
+        {
+          "end": 955,
+          "kind": "payload",
+          "start": 949
+        },
+        {
+          "end": 1020,
+          "kind": "payload",
+          "start": 1014
+        },
+        {
+          "end": 1069,
+          "kind": "payload",
+          "start": 1064
+        },
+        {
+          "end": 1111,
+          "kind": "payload",
+          "start": 1103
+        },
+        {
+          "end": 1153,
+          "kind": "payload",
+          "start": 1146
+        },
+        {
+          "end": 1218,
+          "kind": "payload",
+          "start": 1211
+        },
+        {
+          "end": 1262,
+          "kind": "payload",
+          "start": 1255
+        },
+        {
+          "end": 1283,
+          "kind": "payload",
+          "start": 1275
+        },
+        {
+          "end": 1336,
+          "kind": "payload",
+          "start": 1330
+        },
+        {
+          "end": 1369,
+          "kind": "payload",
+          "start": 1362
+        },
+        {
+          "end": 1397,
+          "kind": "payload",
+          "start": 1390
+        },
+        {
+          "end": 1437,
+          "kind": "payload",
+          "start": 1429
+        },
+        {
+          "end": 1467,
+          "kind": "payload",
+          "start": 1462
+        },
+        {
+          "end": 1485,
+          "kind": "payload",
+          "start": 1479
+        },
+        {
+          "end": 1535,
+          "kind": "payload",
+          "start": 1530
+        },
+        {
+          "end": 1557,
+          "kind": "payload",
+          "start": 1550
+        },
+        {
+          "end": 1621,
+          "kind": "payload",
+          "start": 1615
+        },
+        {
+          "end": 1687,
+          "kind": "payload",
+          "start": 1681
+        },
+        {
+          "end": 1723,
+          "kind": "payload",
+          "start": 1716
+        },
+        {
+          "end": 1769,
+          "kind": "payload",
+          "start": 1761
+        },
+        {
+          "end": 1785,
+          "kind": "payload",
+          "start": 1779
+        },
+        {
+          "end": 1833,
+          "kind": "payload",
+          "start": 1827
+        },
+        {
+          "end": 1865,
+          "kind": "payload",
+          "start": 1858
+        },
+        {
+          "end": 1896,
+          "kind": "payload",
+          "start": 1889
+        },
+        {
+          "end": 1951,
+          "kind": "payload",
+          "start": 1944
+        },
+        {
+          "end": 2005,
+          "kind": "payload",
+          "start": 1998
+        },
+        {
+          "end": 2030,
+          "kind": "payload",
+          "start": 2024
+        },
+        {
+          "end": 2069,
+          "kind": "payload",
+          "start": 2062
+        },
+        {
+          "end": 2104,
+          "kind": "payload",
+          "start": 2098
+        },
+        {
+          "end": 2139,
+          "kind": "payload",
+          "start": 2134
+        },
+        {
+          "end": 2177,
+          "kind": "payload",
+          "start": 2169
+        },
+        {
+          "end": 2207,
+          "kind": "payload",
+          "start": 2200
+        },
+        {
+          "end": 2279,
+          "kind": "payload",
+          "start": 2274
+        },
+        {
+          "end": 2339,
+          "kind": "payload",
+          "start": 2331
+        },
+        {
+          "end": 2368,
+          "kind": "payload",
+          "start": 2362
+        },
+        {
+          "end": 2394,
+          "kind": "payload",
+          "start": 2388
+        },
+        {
+          "end": 2463,
+          "kind": "payload",
+          "start": 2456
+        },
+        {
+          "end": 2511,
+          "kind": "payload",
+          "start": 2503
+        },
+        {
+          "end": 2558,
+          "kind": "payload",
+          "start": 2550
+        },
+        {
+          "end": 2582,
+          "kind": "payload",
+          "start": 2577
+        },
+        {
+          "end": 2629,
+          "kind": "payload",
+          "start": 2622
+        },
+        {
+          "end": 2676,
+          "kind": "payload",
+          "start": 2668
+        },
+        {
+          "end": 2706,
+          "kind": "payload",
+          "start": 2701
+        },
+        {
+          "end": 2749,
+          "kind": "payload",
+          "start": 2741
+        },
+        {
+          "end": 2805,
+          "kind": "payload",
+          "start": 2797
+        },
+        {
+          "end": 2871,
+          "kind": "payload",
+          "start": 2863
+        },
+        {
+          "end": 2930,
+          "kind": "payload",
+          "start": 2923
+        },
+        {
+          "end": 2956,
+          "kind": "payload",
+          "start": 2951
+        },
+        {
+          "end": 2993,
+          "kind": "payload",
+          "start": 2986
+        },
+        {
+          "end": 3020,
+          "kind": "payload",
+          "start": 3012
+        },
+        {
+          "end": 3047,
+          "kind": "payload",
+          "start": 3039
+        },
+        {
+          "end": 3106,
+          "kind": "payload",
+          "start": 3100
+        },
+        {
+          "end": 3160,
+          "kind": "payload",
+          "start": 3153
+        },
+        {
+          "end": 3197,
+          "kind": "payload",
+          "start": 3192
+        },
+        {
+          "end": 3234,
+          "kind": "payload",
+          "start": 3226
+        },
+        {
+          "end": 3260,
+          "kind": "payload",
+          "start": 3254
+        },
+        {
+          "end": 3280,
+          "kind": "payload",
+          "start": 3273
+        },
+        {
+          "end": 3315,
+          "kind": "payload",
+          "start": 3307
+        },
+        {
+          "end": 3336,
+          "kind": "payload",
+          "start": 3328
+        },
+        {
+          "end": 3392,
+          "kind": "payload",
+          "start": 3385
+        },
+        {
+          "end": 3431,
+          "kind": "payload",
+          "start": 3424
+        },
+        {
+          "end": 3489,
+          "kind": "payload",
+          "start": 3482
+        },
+        {
+          "end": 3522,
+          "kind": "payload",
+          "start": 3515
+        },
+        {
+          "end": 3547,
+          "kind": "payload",
+          "start": 3541
+        },
+        {
+          "end": 3589,
+          "kind": "payload",
+          "start": 3583
+        }
+      ],
+      "name": "correspondence_64_utf8",
+      "passphrase": "corr-key-1958",
+      "payload_positions": [
+        92,
+        98,
+        103,
+        108,
+        112,
+        120,
+        126,
+        132,
+        138,
+        146,
+        151,
+        154,
+        162,
+        166,
+        170,
+        176,
+        181,
+        184,
+        191,
+        194,
+        203,
+        211,
+        216,
+        222,
+        225,
+        231,
+        236,
+        241,
+        250,
+        256,
+        259,
+        266,
+        272,
+        276,
+        282,
+        286,
+        295,
+        304,
+        307,
+        310,
+        318,
+        326,
+        334,
+        338,
+        345,
+        350,
+        355,
+        362,
+        369,
+        378,
+        386,
+        390,
+        396,
+        400,
+        404,
+        413,
+        421,
+        427,
+        432,
+        436,
+        439,
+        443,
+        446,
+        454,
+        460,
+        468,
+        474,
+        478,
+        483
+      ],
+      "plaintext": "Archival note: naïve café — 記録 🔒",
+      "preamble_positions": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47,
+        53,
+        59,
+        65,
+        71,
+        77,
+        83
+      ]
+    },
+    {
+      "body_only_text": "Along the damp tidal shelf buggy compass needle, settled cleanly once aardvark away from the. Iron lantern minibike two gray herons, held their fought among the reeds until the syndrome ferry passed frost gathered. Thinly engender the brass rain, gauge well louder dawn broke over the bay hooch compass needle. Settled cleanly once pecan away from, the iron lantern watchman two gray herons held their sonata among the. Reeds until the scramble ferry passed dried seed, pods hurler pressed between sheets of unbleached chatty.\n\nPaper inside cedar boards zigzag across the, estuary improved briefly fungi evening fog dovetail the lighthouse point. Observers sketched mnemonic venation using dry graphite to, avoid smearing tempo linen pages tide pools near. Stinker granite jetty contained small night kelp, fronds cater smooth pebbles field sketches and lifetime tables. Were transcribed into throb permanent observatory journal at, dusk dried seed pods wretch.\n\nPressed between sheets of unbleached perish, paper inside cedar boards busier gray herons circuit their. Stance among the reeds steeper the harbor, ferry passed observers sketched fern barefoot using dry graphite to avoid smearing. Exist linen pages two gray herons held their, stance afforest the reeds tumble the.\n\nHarbor ferry passed lichen usage, along the basalt wall remained damp motor unusually pale after midnight rain wind. Shifted quietly priority the northwest carrying pine, resin from the upper republic frost gathered. Thinly upon the brass rain, gauge buckskin before dawn broke over the bay field retina and bearing tables were transcribed. Readable the permanent observatory journal ladle dusk the, brass barometer registered a greet decline. While salt mist maniacal the, outer breakwater the brass barometer registered a inborn decline while salt mist.\n\nFlower the outer breakwater wind shifted quietly tissue, the northwest carrying pine resin from the upper evacuate two gray herons. Held their formal among the reeds until the, harbor continue passed the compass needle settled cleanly once redouble away. From the slang lantern frame, buckskin colonies along the basalt frigid remained damp and unusually pale after.\n\nMidnight afforest frost gathered thinly upon the brass, cherubim gauge well fiercer dawn broke over. The induct a solitary kettle called twice, from the mudflats striker disappeared beyond. The skimpy pilings fresh soil samples were sealed inside.",
+      "bucket_size": 32,
+      "carrier_id": 2,
+      "dispatch_text": "V.F.D. // NATURALIST FIELD LOG\nENTRY 343.4\nSTATION: North Ridge Observatory\nCONDITIONS: Barometer steady, low coastal cloud\n\n--- BEGIN DISPATCH BODY ---\nAlong the damp tidal shelf buggy compass needle, settled cleanly once aardvark away from the. Iron lantern minibike two gray herons, held their fought among the reeds until the syndrome ferry passed frost gathered. Thinly engender the brass rain, gauge well louder dawn broke over the bay hooch compass needle. Settled cleanly once pecan away from, the iron lantern watchman two gray herons held their sonata among the. Reeds until the scramble ferry passed dried seed, pods hurler pressed between sheets of unbleached chatty.\n\nPaper inside cedar boards zigzag across the, estuary improved briefly fungi evening fog dovetail the lighthouse point. Observers sketched mnemonic venation using dry graphite to, avoid smearing tempo linen pages tide pools near. Stinker granite jetty contained small night kelp, fronds cater smooth pebbles field sketches and lifetime tables. Were transcribed into throb permanent observatory journal at, dusk dried seed pods wretch.\n\nPressed between sheets of unbleached perish, paper inside cedar boards busier gray herons circuit their. Stance among the reeds steeper the harbor, ferry passed observers sketched fern barefoot using dry graphite to avoid smearing. Exist linen pages two gray herons held their, stance afforest the reeds tumble the.\n\nHarbor ferry passed lichen usage, along the basalt wall remained damp motor unusually pale after midnight rain wind. Shifted quietly priority the northwest carrying pine, resin from the upper republic frost gathered. Thinly upon the brass rain, gauge buckskin before dawn broke over the bay field retina and bearing tables were transcribed. Readable the permanent observatory journal ladle dusk the, brass barometer registered a greet decline. While salt mist maniacal the, outer breakwater the brass barometer registered a inborn decline while salt mist.\n\nFlower the outer breakwater wind shifted quietly tissue, the northwest carrying pine resin from the upper evacuate two gray herons. Held their formal among the reeds until the, harbor continue passed the compass needle settled cleanly once redouble away. From the slang lantern frame, buckskin colonies along the basalt frigid remained damp and unusually pale after.\n\nMidnight afforest frost gathered thinly upon the brass, cherubim gauge well fiercer dawn broke over. The induct a solitary kettle called twice, from the mudflats striker disappeared beyond. The skimpy pilings fresh soil samples were sealed inside.\n--- END DISPATCH BODY ---\n\nRecorded in duplicate; brass hygrometer recalibrated before dusk.",
+      "highlight_spans": [
+        {
+          "end": 185,
+          "kind": "preamble",
+          "start": 180
+        },
+        {
+          "end": 231,
+          "kind": "preamble",
+          "start": 223
+        },
+        {
+          "end": 268,
+          "kind": "preamble",
+          "start": 260
+        },
+        {
+          "end": 303,
+          "kind": "preamble",
+          "start": 297
+        },
+        {
+          "end": 338,
+          "kind": "preamble",
+          "start": 330
+        },
+        {
+          "end": 383,
+          "kind": "preamble",
+          "start": 375
+        },
+        {
+          "end": 417,
+          "kind": "preamble",
+          "start": 411
+        },
+        {
+          "end": 447,
+          "kind": "preamble",
+          "start": 442
+        },
+        {
+          "end": 490,
+          "kind": "preamble",
+          "start": 485
+        },
+        {
+          "end": 527,
+          "kind": "preamble",
+          "start": 519
+        },
+        {
+          "end": 561,
+          "kind": "preamble",
+          "start": 555
+        },
+        {
+          "end": 597,
+          "kind": "preamble",
+          "start": 589
+        },
+        {
+          "end": 634,
+          "kind": "preamble",
+          "start": 628
+        },
+        {
+          "end": 678,
+          "kind": "preamble",
+          "start": 672
+        },
+        {
+          "end": 713,
+          "kind": "payload",
+          "start": 707
+        },
+        {
+          "end": 756,
+          "kind": "payload",
+          "start": 751
+        },
+        {
+          "end": 777,
+          "kind": "payload",
+          "start": 769
+        },
+        {
+          "end": 827,
+          "kind": "payload",
+          "start": 819
+        },
+        {
+          "end": 880,
+          "kind": "payload",
+          "start": 875
+        },
+        {
+          "end": 917,
+          "kind": "payload",
+          "start": 910
+        },
+        {
+          "end": 953,
+          "kind": "payload",
+          "start": 948
+        },
+        {
+          "end": 972,
+          "kind": "payload",
+          "start": 967
+        },
+        {
+          "end": 1015,
+          "kind": "payload",
+          "start": 1007
+        },
+        {
+          "end": 1051,
+          "kind": "payload",
+          "start": 1046
+        },
+        {
+          "end": 1113,
+          "kind": "payload",
+          "start": 1107
+        },
+        {
+          "end": 1159,
+          "kind": "payload",
+          "start": 1153
+        },
+        {
+          "end": 1193,
+          "kind": "payload",
+          "start": 1187
+        },
+        {
+          "end": 1213,
+          "kind": "payload",
+          "start": 1206
+        },
+        {
+          "end": 1251,
+          "kind": "payload",
+          "start": 1244
+        },
+        {
+          "end": 1309,
+          "kind": "payload",
+          "start": 1301
+        },
+        {
+          "end": 1353,
+          "kind": "payload",
+          "start": 1348
+        },
+        {
+          "end": 1409,
+          "kind": "payload",
+          "start": 1401
+        },
+        {
+          "end": 1426,
+          "kind": "payload",
+          "start": 1420
+        },
+        {
+          "end": 1465,
+          "kind": "payload",
+          "start": 1460
+        },
+        {
+          "end": 1508,
+          "kind": "payload",
+          "start": 1503
+        },
+        {
+          "end": 1574,
+          "kind": "payload",
+          "start": 1566
+        },
+        {
+          "end": 1633,
+          "kind": "payload",
+          "start": 1625
+        },
+        {
+          "end": 1692,
+          "kind": "payload",
+          "start": 1684
+        },
+        {
+          "end": 1736,
+          "kind": "payload",
+          "start": 1730
+        },
+        {
+          "end": 1782,
+          "kind": "payload",
+          "start": 1774
+        },
+        {
+          "end": 1822,
+          "kind": "payload",
+          "start": 1817
+        },
+        {
+          "end": 1867,
+          "kind": "payload",
+          "start": 1862
+        },
+        {
+          "end": 1901,
+          "kind": "payload",
+          "start": 1893
+        },
+        {
+          "end": 1963,
+          "kind": "payload",
+          "start": 1957
+        },
+        {
+          "end": 1996,
+          "kind": "payload",
+          "start": 1990
+        },
+        {
+          "end": 2045,
+          "kind": "payload",
+          "start": 2039
+        },
+        {
+          "end": 2104,
+          "kind": "payload",
+          "start": 2096
+        },
+        {
+          "end": 2139,
+          "kind": "payload",
+          "start": 2133
+        },
+        {
+          "end": 2182,
+          "kind": "payload",
+          "start": 2174
+        },
+        {
+          "end": 2238,
+          "kind": "payload",
+          "start": 2230
+        },
+        {
+          "end": 2259,
+          "kind": "payload",
+          "start": 2254
+        },
+        {
+          "end": 2283,
+          "kind": "payload",
+          "start": 2275
+        },
+        {
+          "end": 2316,
+          "kind": "payload",
+          "start": 2310
+        },
+        {
+          "end": 2375,
+          "kind": "payload",
+          "start": 2367
+        },
+        {
+          "end": 2422,
+          "kind": "payload",
+          "start": 2414
+        },
+        {
+          "end": 2441,
+          "kind": "payload",
+          "start": 2434
+        },
+        {
+          "end": 2469,
+          "kind": "payload",
+          "start": 2463
+        },
+        {
+          "end": 2487,
+          "kind": "payload",
+          "start": 2481
+        },
+        {
+          "end": 2527,
+          "kind": "payload",
+          "start": 2520
+        },
+        {
+          "end": 2558,
+          "kind": "payload",
+          "start": 2552
+        }
+      ],
+      "name": "field_log_32",
+      "passphrase": "field-key-1959",
+      "payload_positions": [
+        88,
+        94,
+        97,
+        103,
+        111,
+        117,
+        122,
+        125,
+        131,
+        136,
+        145,
+        151,
+        156,
+        159,
+        165,
+        173,
+        180,
+        189,
+        192,
+        198,
+        205,
+        214,
+        223,
+        232,
+        240,
+        246,
+        251,
+        258,
+        263,
+        272,
+        277,
+        284,
+        293,
+        299,
+        306,
+        314,
+        318,
+        321,
+        326,
+        334,
+        341,
+        344,
+        349,
+        352,
+        358,
+        362
+      ],
+      "plaintext": "Barometer falling steadily.",
+      "preamble_positions": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47,
+        53,
+        59,
+        65,
+        71,
+        77,
+        83
+      ]
+    },
+    {
+      "body_only_text": "Curtain rose precisely six minutes, buggy encore was offered and the avarice queue dispersed into damp. Evening syringe the printed errata insert corrected antacid, misspelled surnames among the ensemble. Fetter painted canvas backdrops depicted an, iridium harbor with more thrift than hunger wardrobe staff favored wool coats rugrat muted.\n\nCharcoal hats suitable for dividend overcast, matinee ushers reminded late urgent to wait beside the marble. Swear until the scene change the, screechy manager adjusted the amber footlights intrepid patrons folded. Their creased playbills pristine encore was dairyman and, the cloakroom queue dispersed into.\n\nPurport evening drizzle sunfish lone cellist, maintained salient restraint throughout an otherwise ambitious. Overture the printed raincoat insert corrected, two misspelled surnames among the noisy credits despite a minor burdock delay during act. Three the company concluded taint tidy precision the, stage manager valuable the amber footlights canto patrons. Folded their creased playbills a, lone fatter maintained admirable restraint except an otherwise ambitious. Declare acoustic damping along the, girder boxes softened every aside spoken near the proscenium yellow.\n\nA lone cellist maintained admirable restraint, throughout an despite ambitious overture acoustic friend. Along the velvet boxes softened, every aside hoarder near the squawk arch acoustic damping along vacancy. Velvet boxes softened every bettor spoken near the, proscenium arch casket in row snatch. Compared penciled notes while stagehands rolled timber pillars, baggage the printed errata insert corrected two misspelled surnames rebuild the.\n\nEnsemble credits shrive reminded late arrivals to wait, chafe the marble lobby until the scene incubate. Ushers reminded late arrivals to, wait beside starch marble lobby shadow the scene change clone in row. Four compared penciled notes while stagehands inflect timber, pillars offstage the exist manager. Adjusted the amber footlights while, patrons praise their creased alarmist despite a advise.\n\nProp delay during act three, the company concluded restrict tidy precision painted syringe backdrops depicted an autumn. Harbor with more while than persuasion the lighting, plot relied sinew upon cool slate parasol suspended. Behind washout scrims the principal, performer whatnot each line with measured gravity and almost laureate visible hurry wardrobe staff favored.\n\nWool elevator and muted charcoal simmer, suitable for an overcast matinee ushers reminded withal. Arrivals to wait beside the, marble filial until the scene change the lighting offstage relied heavily. Upon cool slate apposite suspended, behind gauze scrims a lone rickety maintained admirable restraint throughout an cowhide. Ambitious overture critics library row, four compared penciled notes while beanbag rolled timber pillars offstage.\n\nThe advance performer delivered sterile line with measured, gravity and rower no visible. Hurry climate staff favored wool coats, inquiry muted charcoal hats suitable for an overcast growl the. Stage manager adjusted the amber orchid while, patrons folded annoy creased playbills applause remained polite yet brief suggesting especial. Evening review trailer adopt a measured, tone applause remained polite yet skirt suggesting the evening.\n\nReview would adopt a measured tinnier, brass chimes sounded thrice inside the shudder before. The heavy crimson curtain parted again, painted murmur backdrops depicted an autumn harbor with more thrift. Grabber persuasion the principal performer, delivered each line gherkin measured gravity and almost upsurge visible hurry. A locality cellist maintained admirable, restraint throughout an otherwise wisher overture despite readable minor prop delay. During degree three the company concluded, grandson tidy precision the lighting plot relied heavily ordinary cool slate lanterns suspended.\n\nLessee gauze scrims the stage inquiry adjusted the, amber footlights while patrons folded their frigid playbills. Acoustic damping along the velvet boxes softened quash, aside spoken near sedan proscenium arch the suckle. Manager adjusted the gluey footlights, while patrons folded their creased innuendo the lighting. Plot relied rheostat upon cool, evacuate lanterns suspended behind gauze alibi the printed errata insert corrected two.\n\nMisspelled bonito among the ensemble credits, accrue printed errata imitate corrected two misspelled surnames overlord the ensemble credits acoustic. Damping adept the velvet boxes, softened every kernel spoken near the proscenium arch despite. A minor enlarge delay during, act emirate the company instep with tidy precision thrust lone cellist maintained piddle restraint throughout.\n\nGenitive otherwise ambitious overture the principal, performer layette each line purview measured gravity and almost no panorama hurry brass. Chimes sounded thrice promise the foyer before the, heavy crimson curtain parted mythic wardrobe staff favored wool coats and. Muted saddle hats suitable for, an network matinee ushers reminded late arrivals trodden wait beside the marble. Lobby until the scene sedan acoustic damping, magnetic the velvet boxes softened every aside spoken. Imminent the proscenium arch ushers reminded, late arrivals pasture wait beside sedan marble.\n\nLobby until the scene change the crucify plot, relied heavily upon cool slate phyla suspended behind gauze scrims.",
+      "bucket_size": 128,
+      "carrier_id": 3,
+      "dispatch_text": "V.F.D. // OPENING NIGHT NOTICE\nEDITION: Gallery Notice No. 33\nHOUSE: Municipal Lyceum\nPROGRAMME: Matinee & Evening Performance\n\n--- BEGIN DISPATCH BODY ---\nCurtain rose precisely six minutes, buggy encore was offered and the avarice queue dispersed into damp. Evening syringe the printed errata insert corrected antacid, misspelled surnames among the ensemble. Fetter painted canvas backdrops depicted an, iridium harbor with more thrift than hunger wardrobe staff favored wool coats rugrat muted.\n\nCharcoal hats suitable for dividend overcast, matinee ushers reminded late urgent to wait beside the marble. Swear until the scene change the, screechy manager adjusted the amber footlights intrepid patrons folded. Their creased playbills pristine encore was dairyman and, the cloakroom queue dispersed into.\n\nPurport evening drizzle sunfish lone cellist, maintained salient restraint throughout an otherwise ambitious. Overture the printed raincoat insert corrected, two misspelled surnames among the noisy credits despite a minor burdock delay during act. Three the company concluded taint tidy precision the, stage manager valuable the amber footlights canto patrons. Folded their creased playbills a, lone fatter maintained admirable restraint except an otherwise ambitious. Declare acoustic damping along the, girder boxes softened every aside spoken near the proscenium yellow.\n\nA lone cellist maintained admirable restraint, throughout an despite ambitious overture acoustic friend. Along the velvet boxes softened, every aside hoarder near the squawk arch acoustic damping along vacancy. Velvet boxes softened every bettor spoken near the, proscenium arch casket in row snatch. Compared penciled notes while stagehands rolled timber pillars, baggage the printed errata insert corrected two misspelled surnames rebuild the.\n\nEnsemble credits shrive reminded late arrivals to wait, chafe the marble lobby until the scene incubate. Ushers reminded late arrivals to, wait beside starch marble lobby shadow the scene change clone in row. Four compared penciled notes while stagehands inflect timber, pillars offstage the exist manager. Adjusted the amber footlights while, patrons praise their creased alarmist despite a advise.\n\nProp delay during act three, the company concluded restrict tidy precision painted syringe backdrops depicted an autumn. Harbor with more while than persuasion the lighting, plot relied sinew upon cool slate parasol suspended. Behind washout scrims the principal, performer whatnot each line with measured gravity and almost laureate visible hurry wardrobe staff favored.\n\nWool elevator and muted charcoal simmer, suitable for an overcast matinee ushers reminded withal. Arrivals to wait beside the, marble filial until the scene change the lighting offstage relied heavily. Upon cool slate apposite suspended, behind gauze scrims a lone rickety maintained admirable restraint throughout an cowhide. Ambitious overture critics library row, four compared penciled notes while beanbag rolled timber pillars offstage.\n\nThe advance performer delivered sterile line with measured, gravity and rower no visible. Hurry climate staff favored wool coats, inquiry muted charcoal hats suitable for an overcast growl the. Stage manager adjusted the amber orchid while, patrons folded annoy creased playbills applause remained polite yet brief suggesting especial. Evening review trailer adopt a measured, tone applause remained polite yet skirt suggesting the evening.\n\nReview would adopt a measured tinnier, brass chimes sounded thrice inside the shudder before. The heavy crimson curtain parted again, painted murmur backdrops depicted an autumn harbor with more thrift. Grabber persuasion the principal performer, delivered each line gherkin measured gravity and almost upsurge visible hurry. A locality cellist maintained admirable, restraint throughout an otherwise wisher overture despite readable minor prop delay. During degree three the company concluded, grandson tidy precision the lighting plot relied heavily ordinary cool slate lanterns suspended.\n\nLessee gauze scrims the stage inquiry adjusted the, amber footlights while patrons folded their frigid playbills. Acoustic damping along the velvet boxes softened quash, aside spoken near sedan proscenium arch the suckle. Manager adjusted the gluey footlights, while patrons folded their creased innuendo the lighting. Plot relied rheostat upon cool, evacuate lanterns suspended behind gauze alibi the printed errata insert corrected two.\n\nMisspelled bonito among the ensemble credits, accrue printed errata imitate corrected two misspelled surnames overlord the ensemble credits acoustic. Damping adept the velvet boxes, softened every kernel spoken near the proscenium arch despite. A minor enlarge delay during, act emirate the company instep with tidy precision thrust lone cellist maintained piddle restraint throughout.\n\nGenitive otherwise ambitious overture the principal, performer layette each line purview measured gravity and almost no panorama hurry brass. Chimes sounded thrice promise the foyer before the, heavy crimson curtain parted mythic wardrobe staff favored wool coats and. Muted saddle hats suitable for, an network matinee ushers reminded late arrivals trodden wait beside the marble. Lobby until the scene sedan acoustic damping, magnetic the velvet boxes softened every aside spoken. Imminent the proscenium arch ushers reminded, late arrivals pasture wait beside sedan marble.\n\nLobby until the scene change the crucify plot, relied heavily upon cool slate phyla suspended behind gauze scrims.\n--- END DISPATCH BODY ---\n\nIntermission chimes sound thrice; late arrivals seated in the rear gallery.",
+      "highlight_spans": [
+        {
+          "end": 197,
+          "kind": "preamble",
+          "start": 192
+        },
+        {
+          "end": 232,
+          "kind": "preamble",
+          "start": 225
+        },
+        {
+          "end": 275,
+          "kind": "preamble",
+          "start": 268
+        },
+        {
+          "end": 319,
+          "kind": "preamble",
+          "start": 312
+        },
+        {
+          "end": 367,
+          "kind": "preamble",
+          "start": 361
+        },
+        {
+          "end": 413,
+          "kind": "preamble",
+          "start": 406
+        },
+        {
+          "end": 449,
+          "kind": "preamble",
+          "start": 443
+        },
+        {
+          "end": 490,
+          "kind": "preamble",
+          "start": 484
+        },
+        {
+          "end": 534,
+          "kind": "preamble",
+          "start": 526
+        },
+        {
+          "end": 580,
+          "kind": "preamble",
+          "start": 574
+        },
+        {
+          "end": 613,
+          "kind": "preamble",
+          "start": 608
+        },
+        {
+          "end": 650,
+          "kind": "preamble",
+          "start": 642
+        },
+        {
+          "end": 697,
+          "kind": "preamble",
+          "start": 689
+        },
+        {
+          "end": 746,
+          "kind": "preamble",
+          "start": 738
+        },
+        {
+          "end": 766,
+          "kind": "payload",
+          "start": 758
+        },
+        {
+          "end": 816,
+          "kind": "payload",
+          "start": 809
+        },
+        {
+          "end": 840,
+          "kind": "payload",
+          "start": 833
+        },
+        {
+          "end": 873,
+          "kind": "payload",
+          "start": 866
+        },
+        {
+          "end": 948,
+          "kind": "payload",
+          "start": 940
+        },
+        {
+          "end": 1006,
+          "kind": "payload",
+          "start": 1001
+        },
+        {
+          "end": 1038,
+          "kind": "payload",
+          "start": 1031
+        },
+        {
+          "end": 1090,
+          "kind": "payload",
+          "start": 1085
+        },
+        {
+          "end": 1133,
+          "kind": "payload",
+          "start": 1125
+        },
+        {
+          "end": 1160,
+          "kind": "payload",
+          "start": 1155
+        },
+        {
+          "end": 1215,
+          "kind": "payload",
+          "start": 1209
+        },
+        {
+          "end": 1253,
+          "kind": "payload",
+          "start": 1247
+        },
+        {
+          "end": 1285,
+          "kind": "payload",
+          "start": 1278
+        },
+        {
+          "end": 1320,
+          "kind": "payload",
+          "start": 1314
+        },
+        {
+          "end": 1381,
+          "kind": "payload",
+          "start": 1375
+        },
+        {
+          "end": 1452,
+          "kind": "payload",
+          "start": 1445
+        },
+        {
+          "end": 1487,
+          "kind": "payload",
+          "start": 1481
+        },
+        {
+          "end": 1541,
+          "kind": "payload",
+          "start": 1534
+        },
+        {
+          "end": 1557,
+          "kind": "payload",
+          "start": 1551
+        },
+        {
+          "end": 1593,
+          "kind": "payload",
+          "start": 1586
+        },
+        {
+          "end": 1629,
+          "kind": "payload",
+          "start": 1623
+        },
+        {
+          "end": 1669,
+          "kind": "payload",
+          "start": 1663
+        },
+        {
+          "end": 1683,
+          "kind": "payload",
+          "start": 1677
+        },
+        {
+          "end": 1756,
+          "kind": "payload",
+          "start": 1749
+        },
+        {
+          "end": 1824,
+          "kind": "payload",
+          "start": 1817
+        },
+        {
+          "end": 1854,
+          "kind": "payload",
+          "start": 1848
+        },
+        {
+          "end": 1892,
+          "kind": "payload",
+          "start": 1887
+        },
+        {
+          "end": 1934,
+          "kind": "payload",
+          "start": 1926
+        },
+        {
+          "end": 1988,
+          "kind": "payload",
+          "start": 1982
+        },
+        {
+          "end": 2008,
+          "kind": "payload",
+          "start": 2002
+        },
+        {
+          "end": 2031,
+          "kind": "payload",
+          "start": 2026
+        },
+        {
+          "end": 2093,
+          "kind": "payload",
+          "start": 2086
+        },
+        {
+          "end": 2128,
+          "kind": "payload",
+          "start": 2123
+        },
+        {
+          "end": 2189,
+          "kind": "payload",
+          "start": 2183
+        },
+        {
+          "end": 2212,
+          "kind": "payload",
+          "start": 2204
+        },
+        {
+          "end": 2229,
+          "kind": "payload",
+          "start": 2223
+        },
+        {
+          "end": 2291,
+          "kind": "payload",
+          "start": 2283
+        },
+        {
+          "end": 2322,
+          "kind": "payload",
+          "start": 2315
+        },
+        {
+          "end": 2375,
+          "kind": "payload",
+          "start": 2370
+        },
+        {
+          "end": 2423,
+          "kind": "payload",
+          "start": 2418
+        },
+        {
+          "end": 2447,
+          "kind": "payload",
+          "start": 2440
+        },
+        {
+          "end": 2473,
+          "kind": "payload",
+          "start": 2466
+        },
+        {
+          "end": 2513,
+          "kind": "payload",
+          "start": 2506
+        },
+        {
+          "end": 2565,
+          "kind": "payload",
+          "start": 2557
+        },
+        {
+          "end": 2618,
+          "kind": "payload",
+          "start": 2610
+        },
+        {
+          "end": 2644,
+          "kind": "payload",
+          "start": 2638
+        },
+        {
+          "end": 2701,
+          "kind": "payload",
+          "start": 2695
+        },
+        {
+          "end": 2745,
+          "kind": "payload",
+          "start": 2739
+        },
+        {
+          "end": 2790,
+          "kind": "payload",
+          "start": 2782
+        },
+        {
+          "end": 2831,
+          "kind": "payload",
+          "start": 2823
+        },
+        {
+          "end": 2877,
+          "kind": "payload",
+          "start": 2870
+        },
+        {
+          "end": 2930,
+          "kind": "payload",
+          "start": 2923
+        },
+        {
+          "end": 2966,
+          "kind": "payload",
+          "start": 2959
+        },
+        {
+          "end": 3014,
+          "kind": "payload",
+          "start": 3007
+        },
+        {
+          "end": 3059,
+          "kind": "payload",
+          "start": 3052
+        },
+        {
+          "end": 3087,
+          "kind": "payload",
+          "start": 3080
+        },
+        {
+          "end": 3125,
+          "kind": "payload",
+          "start": 3120
+        },
+        {
+          "end": 3151,
+          "kind": "payload",
+          "start": 3144
+        },
+        {
+          "end": 3185,
+          "kind": "payload",
+          "start": 3178
+        },
+        {
+          "end": 3236,
+          "kind": "payload",
+          "start": 3231
+        },
+        {
+          "end": 3281,
+          "kind": "payload",
+          "start": 3275
+        },
+        {
+          "end": 3309,
+          "kind": "payload",
+          "start": 3304
+        },
+        {
+          "end": 3382,
+          "kind": "payload",
+          "start": 3374
+        },
+        {
+          "end": 3406,
+          "kind": "payload",
+          "start": 3399
+        },
+        {
+          "end": 3464,
+          "kind": "payload",
+          "start": 3459
+        },
+        {
+          "end": 3527,
+          "kind": "payload",
+          "start": 3520
+        },
+        {
+          "end": 3575,
+          "kind": "payload",
+          "start": 3568
+        },
+        {
+          "end": 3638,
+          "kind": "payload",
+          "start": 3632
+        },
+        {
+          "end": 3700,
+          "kind": "payload",
+          "start": 3693
+        },
+        {
+          "end": 3764,
+          "kind": "payload",
+          "start": 3757
+        },
+        {
+          "end": 3800,
+          "kind": "payload",
+          "start": 3793
+        },
+        {
+          "end": 3826,
+          "kind": "payload",
+          "start": 3818
+        },
+        {
+          "end": 3897,
+          "kind": "payload",
+          "start": 3891
+        },
+        {
+          "end": 3923,
+          "kind": "payload",
+          "start": 3915
+        },
+        {
+          "end": 3955,
+          "kind": "payload",
+          "start": 3949
+        },
+        {
+          "end": 3993,
+          "kind": "payload",
+          "start": 3985
+        },
+        {
+          "end": 4050,
+          "kind": "payload",
+          "start": 4042
+        },
+        {
+          "end": 4089,
+          "kind": "payload",
+          "start": 4083
+        },
+        {
+          "end": 4120,
+          "kind": "payload",
+          "start": 4113
+        },
+        {
+          "end": 4185,
+          "kind": "payload",
+          "start": 4179
+        },
+        {
+          "end": 4251,
+          "kind": "payload",
+          "start": 4246
+        },
+        {
+          "end": 4276,
+          "kind": "payload",
+          "start": 4271
+        },
+        {
+          "end": 4303,
+          "kind": "payload",
+          "start": 4297
+        },
+        {
+          "end": 4331,
+          "kind": "payload",
+          "start": 4326
+        },
+        {
+          "end": 4387,
+          "kind": "payload",
+          "start": 4379
+        },
+        {
+          "end": 4422,
+          "kind": "payload",
+          "start": 4414
+        },
+        {
+          "end": 4442,
+          "kind": "payload",
+          "start": 4434
+        },
+        {
+          "end": 4480,
+          "kind": "payload",
+          "start": 4475
+        },
+        {
+          "end": 4540,
+          "kind": "payload",
+          "start": 4534
+        },
+        {
+          "end": 4575,
+          "kind": "payload",
+          "start": 4569
+        },
+        {
+          "end": 4598,
+          "kind": "payload",
+          "start": 4591
+        },
+        {
+          "end": 4641,
+          "kind": "payload",
+          "start": 4633
+        },
+        {
+          "end": 4686,
+          "kind": "payload",
+          "start": 4681
+        },
+        {
+          "end": 4726,
+          "kind": "payload",
+          "start": 4720
+        },
+        {
+          "end": 4783,
+          "kind": "payload",
+          "start": 4776
+        },
+        {
+          "end": 4809,
+          "kind": "payload",
+          "start": 4802
+        },
+        {
+          "end": 4828,
+          "kind": "payload",
+          "start": 4822
+        },
+        {
+          "end": 4855,
+          "kind": "payload",
+          "start": 4849
+        },
+        {
+          "end": 4886,
+          "kind": "payload",
+          "start": 4880
+        },
+        {
+          "end": 4918,
+          "kind": "payload",
+          "start": 4910
+        },
+        {
+          "end": 4980,
+          "kind": "payload",
+          "start": 4973
+        },
+        {
+          "end": 4998,
+          "kind": "payload",
+          "start": 4991
+        },
+        {
+          "end": 5038,
+          "kind": "payload",
+          "start": 5030
+        },
+        {
+          "end": 5081,
+          "kind": "payload",
+          "start": 5074
+        },
+        {
+          "end": 5139,
+          "kind": "payload",
+          "start": 5133
+        },
+        {
+          "end": 5191,
+          "kind": "payload",
+          "start": 5185
+        },
+        {
+          "end": 5221,
+          "kind": "payload",
+          "start": 5214
+        },
+        {
+          "end": 5267,
+          "kind": "payload",
+          "start": 5260
+        },
+        {
+          "end": 5319,
+          "kind": "payload",
+          "start": 5314
+        },
+        {
+          "end": 5346,
+          "kind": "payload",
+          "start": 5338
+        },
+        {
+          "end": 5401,
+          "kind": "payload",
+          "start": 5393
+        },
+        {
+          "end": 5460,
+          "kind": "payload",
+          "start": 5453
+        },
+        {
+          "end": 5478,
+          "kind": "payload",
+          "start": 5473
+        },
+        {
+          "end": 5528,
+          "kind": "payload",
+          "start": 5521
+        },
+        {
+          "end": 5571,
+          "kind": "payload",
+          "start": 5566
+        }
+      ],
+      "name": "playbill_128",
+      "passphrase": "playbill-key-1960",
+      "payload_positions": [
+        86,
+        93,
+        96,
+        100,
+        109,
+        117,
+        122,
+        130,
+        136,
+        140,
+        148,
+        152,
+        156,
+        161,
+        170,
+        179,
+        183,
+        191,
+        194,
+        199,
+        204,
+        210,
+        213,
+        222,
+        231,
+        235,
+        241,
+        248,
+        256,
+        259,
+        263,
+        272,
+        277,
+        285,
+        288,
+        291,
+        300,
+        304,
+        312,
+        319,
+        323,
+        326,
+        331,
+        339,
+        346,
+        350,
+        358,
+        365,
+        372,
+        378,
+        385,
+        391,
+        395,
+        402,
+        408,
+        411,
+        417,
+        421,
+        426,
+        434,
+        441,
+        445,
+        454,
+        457,
+        466,
+        475,
+        482,
+        491,
+        500,
+        508,
+        513,
+        517,
+        525,
+        528,
+        533,
+        538,
+        546,
+        551,
+        556,
+        565,
+        574,
+        578,
+        582,
+        586,
+        593,
+        598,
+        601,
+        606,
+        614,
+        619,
+        622,
+        627,
+        633,
+        639,
+        648,
+        652,
+        655,
+        659,
+        663,
+        666,
+        673,
+        676,
+        682,
+        688,
+        697,
+        705,
+        710,
+        716,
+        725,
+        728,
+        736,
+        744,
+        747,
+        755,
+        762
+      ],
+      "plaintext": "Observatory dispatch ledger note: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "preamble_positions": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47,
+        53,
+        59,
+        65,
+        71,
+        77,
+        83
+      ]
+    },
+    {
+      "body_only_text": "Using clean linen towels dry buggy the whipped, cream deliberately until abandon streak remains inside the ceramic blustery bowl wipe. Down the walnut alimony board with, warm vinegar and relax it upright overnight bruise fresh flight. Sprigs with the flat blade epicure steep, them inside covered earthenware output the stoneware platter beside the. Worse door while the clear broth parasol, gently store unbleached flour and dactyl. Bay leaves away from direct around light, and damp label every soggy jar in.\n\nNeat ink recording glossary orchard lot and cellar, hatter wipe down the perform chopping board. With warm vinegar acolyte store it upright overnight, fold the whipped smitten deliberately until no streak remains inside the ceramic. Whirr bowl allow godsend shallots, to makeup slowly in pale butter donkey browning along the outer edges. Store evasive flour and dried blister leaves, away from chrome window light and damp coarse gray salt acute whole.\n\nPeppercorns should be dormant only moments prior, to service return this phone card to the enamel tin. Box upon completing grudge evening, service allow the shallots pianist soften slowly in bipolar butter. Without browning along the outer defray coarse gray, salt and whole benzene should be ground only library prior to trodden. Wipe down residue walnut chopping, becalm with warm vinegar and store it upright slimy coarse gray salt and.\n\nWhole peppercorns should be forge only, moments prior to lagoon bruise fresh story sprigs with the. Flat blade thread steep them inside, covered earthenware do not upsurge the roasting. Pan lest steam spoil the crispness expire the, root vegetables buildup the tart crust upon a wire waken. Before brushing the rim with beaten, fluke allow the shallots to toggle slowly in pale butter beanbag browning along the.\n\nOuter edges broadest gray salt, touchy whole peppercorns should be ground only moments. Toolbox to service return referent instruction card, to the enamel tin box upon soldier. The evening service cool the tart dilemma, upon a output rack before brushing the genetic with beaten.\n\nEgg escapee the whipped cream respite, until no streak remains inside the briny mixing bowl cool the tart crust upon a.",
+      "bucket_size": 32,
+      "carrier_id": 4,
+      "dispatch_text": "V.F.D. // PANTRY & CULINARY NOTICE\nCARD NO.: P-23/603\nCARD: Household Provisioning Sheet\nSTORAGE: Cool stone cellar, upper rack\n\n--- BEGIN DISPATCH BODY ---\nUsing clean linen towels dry buggy the whipped, cream deliberately until abandon streak remains inside the ceramic blustery bowl wipe. Down the walnut alimony board with, warm vinegar and relax it upright overnight bruise fresh flight. Sprigs with the flat blade epicure steep, them inside covered earthenware output the stoneware platter beside the. Worse door while the clear broth parasol, gently store unbleached flour and dactyl. Bay leaves away from direct around light, and damp label every soggy jar in.\n\nNeat ink recording glossary orchard lot and cellar, hatter wipe down the perform chopping board. With warm vinegar acolyte store it upright overnight, fold the whipped smitten deliberately until no streak remains inside the ceramic. Whirr bowl allow godsend shallots, to makeup slowly in pale butter donkey browning along the outer edges. Store evasive flour and dried blister leaves, away from chrome window light and damp coarse gray salt acute whole.\n\nPeppercorns should be dormant only moments prior, to service return this phone card to the enamel tin. Box upon completing grudge evening, service allow the shallots pianist soften slowly in bipolar butter. Without browning along the outer defray coarse gray, salt and whole benzene should be ground only library prior to trodden. Wipe down residue walnut chopping, becalm with warm vinegar and store it upright slimy coarse gray salt and.\n\nWhole peppercorns should be forge only, moments prior to lagoon bruise fresh story sprigs with the. Flat blade thread steep them inside, covered earthenware do not upsurge the roasting. Pan lest steam spoil the crispness expire the, root vegetables buildup the tart crust upon a wire waken. Before brushing the rim with beaten, fluke allow the shallots to toggle slowly in pale butter beanbag browning along the.\n\nOuter edges broadest gray salt, touchy whole peppercorns should be ground only moments. Toolbox to service return referent instruction card, to the enamel tin box upon soldier. The evening service cool the tart dilemma, upon a output rack before brushing the genetic with beaten.\n\nEgg escapee the whipped cream respite, until no streak remains inside the briny mixing bowl cool the tart crust upon a.\n--- END DISPATCH BODY ---\n\nServe promptly on warmed stoneware; retain card inside tin box.",
+      "highlight_spans": [
+        {
+          "end": 191,
+          "kind": "preamble",
+          "start": 186
+        },
+        {
+          "end": 237,
+          "kind": "preamble",
+          "start": 230
+        },
+        {
+          "end": 280,
+          "kind": "preamble",
+          "start": 272
+        },
+        {
+          "end": 315,
+          "kind": "preamble",
+          "start": 308
+        },
+        {
+          "end": 350,
+          "kind": "preamble",
+          "start": 345
+        },
+        {
+          "end": 391,
+          "kind": "preamble",
+          "start": 385
+        },
+        {
+          "end": 427,
+          "kind": "preamble",
+          "start": 420
+        },
+        {
+          "end": 473,
+          "kind": "preamble",
+          "start": 467
+        },
+        {
+          "end": 513,
+          "kind": "preamble",
+          "start": 508
+        },
+        {
+          "end": 548,
+          "kind": "preamble",
+          "start": 541
+        },
+        {
+          "end": 590,
+          "kind": "preamble",
+          "start": 584
+        },
+        {
+          "end": 626,
+          "kind": "preamble",
+          "start": 620
+        },
+        {
+          "end": 660,
+          "kind": "preamble",
+          "start": 655
+        },
+        {
+          "end": 697,
+          "kind": "preamble",
+          "start": 689
+        },
+        {
+          "end": 728,
+          "kind": "payload",
+          "start": 722
+        },
+        {
+          "end": 750,
+          "kind": "payload",
+          "start": 743
+        },
+        {
+          "end": 792,
+          "kind": "payload",
+          "start": 785
+        },
+        {
+          "end": 845,
+          "kind": "payload",
+          "start": 838
+        },
+        {
+          "end": 908,
+          "kind": "payload",
+          "start": 903
+        },
+        {
+          "end": 927,
+          "kind": "payload",
+          "start": 920
+        },
+        {
+          "end": 947,
+          "kind": "payload",
+          "start": 941
+        },
+        {
+          "end": 976,
+          "kind": "payload",
+          "start": 970
+        },
+        {
+          "end": 1022,
+          "kind": "payload",
+          "start": 1015
+        },
+        {
+          "end": 1046,
+          "kind": "payload",
+          "start": 1039
+        },
+        {
+          "end": 1071,
+          "kind": "payload",
+          "start": 1065
+        },
+        {
+          "end": 1116,
+          "kind": "payload",
+          "start": 1111
+        },
+        {
+          "end": 1154,
+          "kind": "payload",
+          "start": 1147
+        },
+        {
+          "end": 1203,
+          "kind": "payload",
+          "start": 1198
+        },
+        {
+          "end": 1254,
+          "kind": "payload",
+          "start": 1248
+        },
+        {
+          "end": 1298,
+          "kind": "payload",
+          "start": 1291
+        },
+        {
+          "end": 1323,
+          "kind": "payload",
+          "start": 1316
+        },
+        {
+          "end": 1371,
+          "kind": "payload",
+          "start": 1365
+        },
+        {
+          "end": 1407,
+          "kind": "payload",
+          "start": 1400
+        },
+        {
+          "end": 1437,
+          "kind": "payload",
+          "start": 1430
+        },
+        {
+          "end": 1454,
+          "kind": "payload",
+          "start": 1447
+        },
+        {
+          "end": 1473,
+          "kind": "payload",
+          "start": 1466
+        },
+        {
+          "end": 1497,
+          "kind": "payload",
+          "start": 1491
+        },
+        {
+          "end": 1542,
+          "kind": "payload",
+          "start": 1537
+        },
+        {
+          "end": 1599,
+          "kind": "payload",
+          "start": 1594
+        },
+        {
+          "end": 1629,
+          "kind": "payload",
+          "start": 1623
+        },
+        {
+          "end": 1648,
+          "kind": "payload",
+          "start": 1643
+        },
+        {
+          "end": 1683,
+          "kind": "payload",
+          "start": 1677
+        },
+        {
+          "end": 1737,
+          "kind": "payload",
+          "start": 1730
+        },
+        {
+          "end": 1793,
+          "kind": "payload",
+          "start": 1787
+        },
+        {
+          "end": 1822,
+          "kind": "payload",
+          "start": 1815
+        },
+        {
+          "end": 1855,
+          "kind": "payload",
+          "start": 1850
+        },
+        {
+          "end": 1899,
+          "kind": "payload",
+          "start": 1894
+        },
+        {
+          "end": 1928,
+          "kind": "payload",
+          "start": 1922
+        },
+        {
+          "end": 1958,
+          "kind": "payload",
+          "start": 1951
+        },
+        {
+          "end": 2000,
+          "kind": "payload",
+          "start": 1992
+        },
+        {
+          "end": 2018,
+          "kind": "payload",
+          "start": 2012
+        },
+        {
+          "end": 2075,
+          "kind": "payload",
+          "start": 2068
+        },
+        {
+          "end": 2102,
+          "kind": "payload",
+          "start": 2094
+        },
+        {
+          "end": 2155,
+          "kind": "payload",
+          "start": 2148
+        },
+        {
+          "end": 2198,
+          "kind": "payload",
+          "start": 2191
+        },
+        {
+          "end": 2213,
+          "kind": "payload",
+          "start": 2207
+        },
+        {
+          "end": 2246,
+          "kind": "payload",
+          "start": 2239
+        },
+        {
+          "end": 2272,
+          "kind": "payload",
+          "start": 2265
+        },
+        {
+          "end": 2298,
+          "kind": "payload",
+          "start": 2291
+        },
+        {
+          "end": 2340,
+          "kind": "payload",
+          "start": 2335
+        }
+      ],
+      "name": "culinary_32",
+      "passphrase": "culinary-key-1961",
+      "payload_positions": [
+        88,
+        92,
+        98,
+        106,
+        115,
+        118,
+        121,
+        126,
+        133,
+        137,
+        141,
+        149,
+        154,
+        162,
+        171,
+        177,
+        181,
+        188,
+        194,
+        199,
+        202,
+        205,
+        208,
+        216,
+        225,
+        230,
+        233,
+        239,
+        247,
+        256,
+        260,
+        267,
+        274,
+        279,
+        284,
+        290,
+        293,
+        301,
+        305,
+        314,
+        321,
+        324,
+        329,
+        333,
+        337,
+        344
+      ],
+      "plaintext": "Steep rosemary gently.",
+      "preamble_positions": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47,
+        53,
+        59,
+        65,
+        71,
+        77,
+        83
+      ]
+    },
+    {
+      "body_only_text": "Upon opening the north warehouse buggy, clerks stamped the outer folio birth checking the copper seals against erosive register. Customs clerks stamped the flagrant, folio after checking the copper convex against our register the. Final starch sheet awaits countersignature, from the shave auditor before archival binding one poetic tin trunk was placed. Under heaven custody pending verification of its lamprey, three pine crates containing brass henchmen. Arrived intact beneath tarred canvas stank, at pier two crates bound pagoda the inland depot were weighed exist to confirm.\n\nAlimony carriage balance the tally pinwheel, recorded twelve bundles of waxed extrude awaiting. Transfer to building shrug crates bound trustful the, inland depot reawaken weighed twice to. Bettor proper carriage balance an errata slip, flood the prior weight quantity for coiled. Hemp relax and iron anchors spare lantern, chimneys kahuna packed in wood shavings and paunch to.\n\nThe dry menace crates bound for, worthy inland depot were weighed twice to confirm proper trustful. Balance one unmarked tin trunk, was placed under lipid custody pending verification of. Its bill raise cedar slats on pallet, nine prefab photographed and repaired odometer noon inspection warehouse friend.\n\nLogged zero breakage among the teamwork carboys, stored along the concrete aisle caddy unmarked. Tin trunk was placed clash, temporary custody pending verification of its epicure all corrected figures logic bear both clerk initials. Slither the date of dock delivery, surplus crush sacks and folded rebuild now occupy windsurf four beside the freight. Scale the tally sheet nodal twelve bundles, point waxed twine awaiting transfer to decry. West all corrected figures tolerant, bear both receipt initials and the date of dock delivery sunfish lantern.\n\nChimneys were packed upbeat wood, shavings and moved to the dry mezzanine parity corrected figures must bear. Both clerk initials chemise the date, of dock delivery praise unmarked tin trunk glare placed under temporary custody pending scenery. Of its bill the tally sheet, recorded devilish bundles of waxed twine awaiting transfer to raincoat west.\n\nAll abolish figures must bear both clerk, overcome and the date of dock. Delivery one unmarked vague trunk was, placed under satanic custody pending verification of. Quart bill surplus canvas sacks papal folded, tarpaulins now occupy bay four beside bogey freight scale numbered stencil.\n\nTags matched the carbon grouse, except where salt spray blurred the lower ink snuffle. Stencil tags matched the carbon, manifest syringe where salt sleeve blurred the lower ink buggy tally sheet. Recorded twelve label of waxed twine, awaiting transfer to diocese west damaged cedar slats. Fiscal pallet nine were photographed and trinket before, noon inspection one unmarked tin trait was placed under temporary. Truant pending verification of airdrop bill damaged, cedar slats on pallet imprison were.\n\nPhotographed and repaired reporter noon inspection, an errata slip amended pinker prior weight entry for coiled hemp rope. Spooky iron anchors the tally rambler, recorded twelve bundles of waxed twine awaiting gusset to building west damaged emblem slats. On populism nine were photographed and repaired, before noon mental damaged cedar slats on pallet nine flattest photographed. And repaired before noon inspection, the alumnae reconciliation sheet awaits countersignature conclave the senior auditor before archival leftmost the. Final reconciliation sheet awaits rickety from the, provide auditor before clung binding numbered stencil waddle matched the catch manifest.\n\nExcept coolie salt spray blurred, the lower ink numbered stencil perish matched the carbon amatory except where salt ancestry. Blurred the lower ink warehouse abolish, logged zero engender among the glass carboys stored along the concrete. Label an errata slip amended the prior weight, entry remit coiled hemp rope and iron anchors anarchy pine crates containing.\n\nBrass handbook arrived intact beneath, hoarder canvas covers at pier two an errata baptism amended the prior. Minion entry for coiled hemp rope, and searcher anchors all corrected figures must deprive both clerk initials. Tolerant the date of dock quahog damaged, cedar method on pallet nine were photographed and repaired before initial. Inspection an errata slip amended the anecdote, weight entry for coiled hemp rope. And iron liner all corrected figures must, bear both dingo initials and the prophesy of.\n\nDock blamer numbered stencil tags, hectic the carbon manifest except where reload spray blurred the. Lower ink crates temerity for the inland depot, were weighed twice to sunburnt proper carriage balance all corrected figures must. Bear leisure clerk initials and the, date antimony dock delivery damaged elide slats on episodic nine were photographed and repaired. Before noon bereft one unmarked tin trunk was, meteor under temporary custody pending verification of.\n\nVerdure bill all corrected figures, must bear stolid clerk initials and the stair of. Dock delivery customs selenium stamped the outer folio, after checking the copper throw against. Our register the tally storey, recorded twelve bundles of waxed table awaiting transfer to building west chalk tallies along bombard.\n\nSliding timber door night copied into permanent, ink at searcher the tally sheet recorded. Twelve bundles of titular twine awaiting, transfer to building quash one unmarked tin trunk was placed command temporary custody. Pending verification of swampy bill, one unmarked tin trunk hazard placed under temporary custody pending verification. Of its animator warehouse staff, logged zero breakage among verdure glass carboys stored sickest the concrete.\n\nAisle spare rollback chimneys were packed in wood, shavings cowhide moved to the dry mezzanine numbered stencil. Tags yardage the carbon manifest, lockup where salt spray blurred the lower ink. Spasm stencil tags matched the carbon flask, except where salt spray blurred the lower shorter one unmarked tin. Roadway was placed under temporary, stricter pending verification of bullion bill spare lantern chimneys were packed in wood accustom and. Moved to the dry caveat, numbered stencil tags matched the carbon manifest except.\n\nActual salt spray blurred the lower ink spumoni, lantern chimneys were packed pulse wood. Shavings and intuit to the sleeve mezzanine, spare lantern chimneys smallish packed in wood shavings and moved. Evasive the dry cinnamon damaged cedar, slats on pallet nine were photographed persuade repaired before noon inspection chalk tallies along.\n\nThe foothill timber door were custard into, permanent ink ignore closing customs clerks stamped the outer endanger after checking the. Copper seals dairyman our register spare, lantern chimneys were packed borne wood shavings and moved venal. The dry mezzanine numbered stencil tags, matched the skewer manifest except eyelid salt. Spray blurred the lower ink kohlrabi cedar, slats on pallet nine were porphyry and repaired.\n\nBefore noon inspection the tally, sheet downturn twelve bundles of waxed twine awaiting transfer to secede west numbered stencil tags. Touchy the carbon manifest saddle where, salt spray blurred the lower ink chalk. Oratorio along the sliding timber door buzzard, copied into permanent ink stooge closing the.\n\nFinal reconciliation sheet awaits countersignature from upshot, senior auditor before archival binding hearsay final reconciliation sheet awaits. Countersignature from bedazzle senior auditor, polyglot archival binding crates bound for the inland watchman were weighed twice morose confirm. Proper carriage renal surplus canvas, sacks and folded tarpaulins rugrat occupy bay four. Beside the freight scale riflemen cedar slats mirror, pallet nine were photographed council repaired. Before noon inspection caught clerks stamped footpath, outer folio after shore the copper.\n\nSeals climate our register one unmarked tin trunk, was placed compel temporary custody pending verification of its bill. Blurb clerks stamped the outer, teamwork after checking the copper geometer against our register. Warehouse reverent logged zero breakage hirsute the glass, carboys stored purity the concrete aisle spare lantern chimneys were packed breath.\n\nWood shavings ambrosia moved to lunch, dry mezzanine surplus canvas sacks and folded rhythmic now occupy bay four beside the. Occupy scale warehouse staff aberrant zero, breakage among the glass carboys stored mongoose the concrete aisle spare lantern chimneys were. Packed escapee wood shavings and moved askance the, dry mezzanine surplus canvas sacks taint folded. Tarpaulins now occupy rankle four beside the, freight scale customs behold stamped the outer folio after checking the copper voluble. Against our vessel damaged cedar slats on, pallet nine were photographed diagnose repaired before noon inspection warehouse staff logged.",
+      "bucket_size": 256,
+      "carrier_id": 5,
+      "dispatch_text": "V.F.D. // INVENTORY MANIFEST\nDOCKET: W-2405\nLEDGER: Wharf & Warehouse Audit\nSTATUS: Pending final reconciliation\n\n--- BEGIN DISPATCH BODY ---\nUpon opening the north warehouse buggy, clerks stamped the outer folio birth checking the copper seals against erosive register. Customs clerks stamped the flagrant, folio after checking the copper convex against our register the. Final starch sheet awaits countersignature, from the shave auditor before archival binding one poetic tin trunk was placed. Under heaven custody pending verification of its lamprey, three pine crates containing brass henchmen. Arrived intact beneath tarred canvas stank, at pier two crates bound pagoda the inland depot were weighed exist to confirm.\n\nAlimony carriage balance the tally pinwheel, recorded twelve bundles of waxed extrude awaiting. Transfer to building shrug crates bound trustful the, inland depot reawaken weighed twice to. Bettor proper carriage balance an errata slip, flood the prior weight quantity for coiled. Hemp relax and iron anchors spare lantern, chimneys kahuna packed in wood shavings and paunch to.\n\nThe dry menace crates bound for, worthy inland depot were weighed twice to confirm proper trustful. Balance one unmarked tin trunk, was placed under lipid custody pending verification of. Its bill raise cedar slats on pallet, nine prefab photographed and repaired odometer noon inspection warehouse friend.\n\nLogged zero breakage among the teamwork carboys, stored along the concrete aisle caddy unmarked. Tin trunk was placed clash, temporary custody pending verification of its epicure all corrected figures logic bear both clerk initials. Slither the date of dock delivery, surplus crush sacks and folded rebuild now occupy windsurf four beside the freight. Scale the tally sheet nodal twelve bundles, point waxed twine awaiting transfer to decry. West all corrected figures tolerant, bear both receipt initials and the date of dock delivery sunfish lantern.\n\nChimneys were packed upbeat wood, shavings and moved to the dry mezzanine parity corrected figures must bear. Both clerk initials chemise the date, of dock delivery praise unmarked tin trunk glare placed under temporary custody pending scenery. Of its bill the tally sheet, recorded devilish bundles of waxed twine awaiting transfer to raincoat west.\n\nAll abolish figures must bear both clerk, overcome and the date of dock. Delivery one unmarked vague trunk was, placed under satanic custody pending verification of. Quart bill surplus canvas sacks papal folded, tarpaulins now occupy bay four beside bogey freight scale numbered stencil.\n\nTags matched the carbon grouse, except where salt spray blurred the lower ink snuffle. Stencil tags matched the carbon, manifest syringe where salt sleeve blurred the lower ink buggy tally sheet. Recorded twelve label of waxed twine, awaiting transfer to diocese west damaged cedar slats. Fiscal pallet nine were photographed and trinket before, noon inspection one unmarked tin trait was placed under temporary. Truant pending verification of airdrop bill damaged, cedar slats on pallet imprison were.\n\nPhotographed and repaired reporter noon inspection, an errata slip amended pinker prior weight entry for coiled hemp rope. Spooky iron anchors the tally rambler, recorded twelve bundles of waxed twine awaiting gusset to building west damaged emblem slats. On populism nine were photographed and repaired, before noon mental damaged cedar slats on pallet nine flattest photographed. And repaired before noon inspection, the alumnae reconciliation sheet awaits countersignature conclave the senior auditor before archival leftmost the. Final reconciliation sheet awaits rickety from the, provide auditor before clung binding numbered stencil waddle matched the catch manifest.\n\nExcept coolie salt spray blurred, the lower ink numbered stencil perish matched the carbon amatory except where salt ancestry. Blurred the lower ink warehouse abolish, logged zero engender among the glass carboys stored along the concrete. Label an errata slip amended the prior weight, entry remit coiled hemp rope and iron anchors anarchy pine crates containing.\n\nBrass handbook arrived intact beneath, hoarder canvas covers at pier two an errata baptism amended the prior. Minion entry for coiled hemp rope, and searcher anchors all corrected figures must deprive both clerk initials. Tolerant the date of dock quahog damaged, cedar method on pallet nine were photographed and repaired before initial. Inspection an errata slip amended the anecdote, weight entry for coiled hemp rope. And iron liner all corrected figures must, bear both dingo initials and the prophesy of.\n\nDock blamer numbered stencil tags, hectic the carbon manifest except where reload spray blurred the. Lower ink crates temerity for the inland depot, were weighed twice to sunburnt proper carriage balance all corrected figures must. Bear leisure clerk initials and the, date antimony dock delivery damaged elide slats on episodic nine were photographed and repaired. Before noon bereft one unmarked tin trunk was, meteor under temporary custody pending verification of.\n\nVerdure bill all corrected figures, must bear stolid clerk initials and the stair of. Dock delivery customs selenium stamped the outer folio, after checking the copper throw against. Our register the tally storey, recorded twelve bundles of waxed table awaiting transfer to building west chalk tallies along bombard.\n\nSliding timber door night copied into permanent, ink at searcher the tally sheet recorded. Twelve bundles of titular twine awaiting, transfer to building quash one unmarked tin trunk was placed command temporary custody. Pending verification of swampy bill, one unmarked tin trunk hazard placed under temporary custody pending verification. Of its animator warehouse staff, logged zero breakage among verdure glass carboys stored sickest the concrete.\n\nAisle spare rollback chimneys were packed in wood, shavings cowhide moved to the dry mezzanine numbered stencil. Tags yardage the carbon manifest, lockup where salt spray blurred the lower ink. Spasm stencil tags matched the carbon flask, except where salt spray blurred the lower shorter one unmarked tin. Roadway was placed under temporary, stricter pending verification of bullion bill spare lantern chimneys were packed in wood accustom and. Moved to the dry caveat, numbered stencil tags matched the carbon manifest except.\n\nActual salt spray blurred the lower ink spumoni, lantern chimneys were packed pulse wood. Shavings and intuit to the sleeve mezzanine, spare lantern chimneys smallish packed in wood shavings and moved. Evasive the dry cinnamon damaged cedar, slats on pallet nine were photographed persuade repaired before noon inspection chalk tallies along.\n\nThe foothill timber door were custard into, permanent ink ignore closing customs clerks stamped the outer endanger after checking the. Copper seals dairyman our register spare, lantern chimneys were packed borne wood shavings and moved venal. The dry mezzanine numbered stencil tags, matched the skewer manifest except eyelid salt. Spray blurred the lower ink kohlrabi cedar, slats on pallet nine were porphyry and repaired.\n\nBefore noon inspection the tally, sheet downturn twelve bundles of waxed twine awaiting transfer to secede west numbered stencil tags. Touchy the carbon manifest saddle where, salt spray blurred the lower ink chalk. Oratorio along the sliding timber door buzzard, copied into permanent ink stooge closing the.\n\nFinal reconciliation sheet awaits countersignature from upshot, senior auditor before archival binding hearsay final reconciliation sheet awaits. Countersignature from bedazzle senior auditor, polyglot archival binding crates bound for the inland watchman were weighed twice morose confirm. Proper carriage renal surplus canvas, sacks and folded tarpaulins rugrat occupy bay four. Beside the freight scale riflemen cedar slats mirror, pallet nine were photographed council repaired. Before noon inspection caught clerks stamped footpath, outer folio after shore the copper.\n\nSeals climate our register one unmarked tin trunk, was placed compel temporary custody pending verification of its bill. Blurb clerks stamped the outer, teamwork after checking the copper geometer against our register. Warehouse reverent logged zero breakage hirsute the glass, carboys stored purity the concrete aisle spare lantern chimneys were packed breath.\n\nWood shavings ambrosia moved to lunch, dry mezzanine surplus canvas sacks and folded rhythmic now occupy bay four beside the. Occupy scale warehouse staff aberrant zero, breakage among the glass carboys stored mongoose the concrete aisle spare lantern chimneys were. Packed escapee wood shavings and moved askance the, dry mezzanine surplus canvas sacks taint folded. Tarpaulins now occupy rankle four beside the, freight scale customs behold stamped the outer folio after checking the copper voluble. Against our vessel damaged cedar slats on, pallet nine were photographed diagnose repaired before noon inspection warehouse staff logged.\n--- END DISPATCH BODY ---\n\nAny discrepancy requires written errata initialed by the warehouse clerk.",
+      "highlight_spans": [
+        {
+          "end": 180,
+          "kind": "preamble",
+          "start": 175
+        },
+        {
+          "end": 218,
+          "kind": "preamble",
+          "start": 213
+        },
+        {
+          "end": 260,
+          "kind": "preamble",
+          "start": 253
+        },
+        {
+          "end": 306,
+          "kind": "preamble",
+          "start": 298
+        },
+        {
+          "end": 346,
+          "kind": "preamble",
+          "start": 340
+        },
+        {
+          "end": 385,
+          "kind": "preamble",
+          "start": 379
+        },
+        {
+          "end": 431,
+          "kind": "preamble",
+          "start": 426
+        },
+        {
+          "end": 474,
+          "kind": "preamble",
+          "start": 468
+        },
+        {
+          "end": 509,
+          "kind": "preamble",
+          "start": 503
+        },
+        {
+          "end": 553,
+          "kind": "preamble",
+          "start": 546
+        },
+        {
+          "end": 598,
+          "kind": "preamble",
+          "start": 590
+        },
+        {
+          "end": 642,
+          "kind": "preamble",
+          "start": 637
+        },
+        {
+          "end": 675,
+          "kind": "preamble",
+          "start": 669
+        },
+        {
+          "end": 711,
+          "kind": "preamble",
+          "start": 706
+        },
+        {
+          "end": 732,
+          "kind": "payload",
+          "start": 725
+        },
+        {
+          "end": 768,
+          "kind": "payload",
+          "start": 760
+        },
+        {
+          "end": 810,
+          "kind": "payload",
+          "start": 803
+        },
+        {
+          "end": 847,
+          "kind": "payload",
+          "start": 842
+        },
+        {
+          "end": 869,
+          "kind": "payload",
+          "start": 861
+        },
+        {
+          "end": 896,
+          "kind": "payload",
+          "start": 888
+        },
+        {
+          "end": 921,
+          "kind": "payload",
+          "start": 915
+        },
+        {
+          "end": 967,
+          "kind": "payload",
+          "start": 962
+        },
+        {
+          "end": 993,
+          "kind": "payload",
+          "start": 985
+        },
+        {
+          "end": 1016,
+          "kind": "payload",
+          "start": 1011
+        },
+        {
+          "end": 1064,
+          "kind": "payload",
+          "start": 1058
+        },
+        {
+          "end": 1099,
+          "kind": "payload",
+          "start": 1093
+        },
+        {
+          "end": 1119,
+          "kind": "payload",
+          "start": 1113
+        },
+        {
+          "end": 1144,
+          "kind": "payload",
+          "start": 1138
+        },
+        {
+          "end": 1203,
+          "kind": "payload",
+          "start": 1195
+        },
+        {
+          "end": 1259,
+          "kind": "payload",
+          "start": 1254
+        },
+        {
+          "end": 1307,
+          "kind": "payload",
+          "start": 1302
+        },
+        {
+          "end": 1342,
+          "kind": "payload",
+          "start": 1336
+        },
+        {
+          "end": 1377,
+          "kind": "payload",
+          "start": 1369
+        },
+        {
+          "end": 1410,
+          "kind": "payload",
+          "start": 1404
+        },
+        {
+          "end": 1452,
+          "kind": "payload",
+          "start": 1444
+        },
+        {
+          "end": 1499,
+          "kind": "payload",
+          "start": 1494
+        },
+        {
+          "end": 1536,
+          "kind": "payload",
+          "start": 1531
+        },
+        {
+          "end": 1591,
+          "kind": "payload",
+          "start": 1584
+        },
+        {
+          "end": 1619,
+          "kind": "payload",
+          "start": 1614
+        },
+        {
+          "end": 1653,
+          "kind": "payload",
+          "start": 1646
+        },
+        {
+          "end": 1694,
+          "kind": "payload",
+          "start": 1689
+        },
+        {
+          "end": 1719,
+          "kind": "payload",
+          "start": 1712
+        },
+        {
+          "end": 1739,
+          "kind": "payload",
+          "start": 1731
+        },
+        {
+          "end": 1792,
+          "kind": "payload",
+          "start": 1787
+        },
+        {
+          "end": 1814,
+          "kind": "payload",
+          "start": 1809
+        },
+        {
+          "end": 1853,
+          "kind": "payload",
+          "start": 1848
+        },
+        {
+          "end": 1890,
+          "kind": "payload",
+          "start": 1882
+        },
+        {
+          "end": 1909,
+          "kind": "payload",
+          "start": 1902
+        },
+        {
+          "end": 1956,
+          "kind": "payload",
+          "start": 1949
+        },
+        {
+          "end": 1994,
+          "kind": "payload",
+          "start": 1988
+        },
+        {
+          "end": 2047,
+          "kind": "payload",
+          "start": 2041
+        },
+        {
+          "end": 2104,
+          "kind": "payload",
+          "start": 2097
+        },
+        {
+          "end": 2138,
+          "kind": "payload",
+          "start": 2132
+        },
+        {
+          "end": 2163,
+          "kind": "payload",
+          "start": 2158
+        },
+        {
+          "end": 2210,
+          "kind": "payload",
+          "start": 2203
+        },
+        {
+          "end": 2258,
+          "kind": "payload",
+          "start": 2250
+        },
+        {
+          "end": 2311,
+          "kind": "payload",
+          "start": 2303
+        },
+        {
+          "end": 2330,
+          "kind": "payload",
+          "start": 2323
+        },
+        {
+          "end": 2369,
+          "kind": "payload",
+          "start": 2361
+        },
+        {
+          "end": 2419,
+          "kind": "payload",
+          "start": 2414
+        },
+        {
+          "end": 2451,
+          "kind": "payload",
+          "start": 2444
+        },
+        {
+          "end": 2490,
+          "kind": "payload",
+          "start": 2485
+        },
+        {
+          "end": 2522,
+          "kind": "payload",
+          "start": 2517
+        },
+        {
+          "end": 2574,
+          "kind": "payload",
+          "start": 2569
+        },
+        {
+          "end": 2638,
+          "kind": "payload",
+          "start": 2632
+        },
+        {
+          "end": 2693,
+          "kind": "payload",
+          "start": 2686
+        },
+        {
+          "end": 2744,
+          "kind": "payload",
+          "start": 2737
+        },
+        {
+          "end": 2762,
+          "kind": "payload",
+          "start": 2756
+        },
+        {
+          "end": 2790,
+          "kind": "payload",
+          "start": 2785
+        },
+        {
+          "end": 2825,
+          "kind": "payload",
+          "start": 2820
+        },
+        {
+          "end": 2870,
+          "kind": "payload",
+          "start": 2863
+        },
+        {
+          "end": 2903,
+          "kind": "payload",
+          "start": 2897
+        },
+        {
+          "end": 2945,
+          "kind": "payload",
+          "start": 2938
+        },
+        {
+          "end": 2992,
+          "kind": "payload",
+          "start": 2987
+        },
+        {
+          "end": 3027,
+          "kind": "payload",
+          "start": 3021
+        },
+        {
+          "end": 3059,
+          "kind": "payload",
+          "start": 3052
+        },
+        {
+          "end": 3104,
+          "kind": "payload",
+          "start": 3096
+        },
+        {
+          "end": 3146,
+          "kind": "payload",
+          "start": 3138
+        },
+        {
+          "end": 3193,
+          "kind": "payload",
+          "start": 3187
+        },
+        {
+          "end": 3241,
+          "kind": "payload",
+          "start": 3235
+        },
+        {
+          "end": 3272,
+          "kind": "payload",
+          "start": 3265
+        },
+        {
+          "end": 3328,
+          "kind": "payload",
+          "start": 3322
+        },
+        {
+          "end": 3360,
+          "kind": "payload",
+          "start": 3354
+        },
+        {
+          "end": 3379,
+          "kind": "payload",
+          "start": 3371
+        },
+        {
+          "end": 3435,
+          "kind": "payload",
+          "start": 3429
+        },
+        {
+          "end": 3479,
+          "kind": "payload",
+          "start": 3471
+        },
+        {
+          "end": 3542,
+          "kind": "payload",
+          "start": 3535
+        },
+        {
+          "end": 3596,
+          "kind": "payload",
+          "start": 3588
+        },
+        {
+          "end": 3640,
+          "kind": "payload",
+          "start": 3632
+        },
+        {
+          "end": 3687,
+          "kind": "payload",
+          "start": 3680
+        },
+        {
+          "end": 3705,
+          "kind": "payload",
+          "start": 3698
+        },
+        {
+          "end": 3726,
+          "kind": "payload",
+          "start": 3721
+        },
+        {
+          "end": 3758,
+          "kind": "payload",
+          "start": 3752
+        },
+        {
+          "end": 3776,
+          "kind": "payload",
+          "start": 3771
+        },
+        {
+          "end": 3801,
+          "kind": "payload",
+          "start": 3795
+        },
+        {
+          "end": 3859,
+          "kind": "payload",
+          "start": 3853
+        },
+        {
+          "end": 3886,
+          "kind": "payload",
+          "start": 3879
+        },
+        {
+          "end": 3913,
+          "kind": "payload",
+          "start": 3905
+        },
+        {
+          "end": 3954,
+          "kind": "payload",
+          "start": 3947
+        },
+        {
+          "end": 3976,
+          "kind": "payload",
+          "start": 3968
+        },
+        {
+          "end": 4033,
+          "kind": "payload",
+          "start": 4028
+        },
+        {
+          "end": 4086,
+          "kind": "payload",
+          "start": 4081
+        },
+        {
+          "end": 4128,
+          "kind": "payload",
+          "start": 4121
+        },
+        {
+          "end": 4168,
+          "kind": "payload",
+          "start": 4160
+        },
+        {
+          "end": 4200,
+          "kind": "payload",
+          "start": 4193
+        },
+        {
+          "end": 4244,
+          "kind": "payload",
+          "start": 4237
+        },
+        {
+          "end": 4270,
+          "kind": "payload",
+          "start": 4264
+        },
+        {
+          "end": 4311,
+          "kind": "payload",
+          "start": 4303
+        },
+        {
+          "end": 4354,
+          "kind": "payload",
+          "start": 4347
+        },
+        {
+          "end": 4384,
+          "kind": "payload",
+          "start": 4376
+        },
+        {
+          "end": 4408,
+          "kind": "payload",
+          "start": 4402
+        },
+        {
+          "end": 4430,
+          "kind": "payload",
+          "start": 4424
+        },
+        {
+          "end": 4491,
+          "kind": "payload",
+          "start": 4484
+        },
+        {
+          "end": 4539,
+          "kind": "payload",
+          "start": 4531
+        },
+        {
+          "end": 4590,
+          "kind": "payload",
+          "start": 4585
+        },
+        {
+          "end": 4634,
+          "kind": "payload",
+          "start": 4629
+        },
+        {
+          "end": 4660,
+          "kind": "payload",
+          "start": 4652
+        },
+        {
+          "end": 4677,
+          "kind": "payload",
+          "start": 4671
+        },
+        {
+          "end": 4707,
+          "kind": "payload",
+          "start": 4701
+        },
+        {
+          "end": 4747,
+          "kind": "payload",
+          "start": 4741
+        },
+        {
+          "end": 4792,
+          "kind": "payload",
+          "start": 4784
+        },
+        {
+          "end": 4845,
+          "kind": "payload",
+          "start": 4837
+        },
+        {
+          "end": 4910,
+          "kind": "payload",
+          "start": 4903
+        },
+        {
+          "end": 4948,
+          "kind": "payload",
+          "start": 4940
+        },
+        {
+          "end": 4976,
+          "kind": "payload",
+          "start": 4971
+        },
+        {
+          "end": 4994,
+          "kind": "payload",
+          "start": 4986
+        },
+        {
+          "end": 5050,
+          "kind": "payload",
+          "start": 5044
+        },
+        {
+          "end": 5085,
+          "kind": "payload",
+          "start": 5079
+        },
+        {
+          "end": 5143,
+          "kind": "payload",
+          "start": 5136
+        },
+        {
+          "end": 5188,
+          "kind": "payload",
+          "start": 5182
+        },
+        {
+          "end": 5217,
+          "kind": "payload",
+          "start": 5212
+        },
+        {
+          "end": 5252,
+          "kind": "payload",
+          "start": 5244
+        },
+        {
+          "end": 5309,
+          "kind": "payload",
+          "start": 5304
+        },
+        {
+          "end": 5348,
+          "kind": "payload",
+          "start": 5342
+        },
+        {
+          "end": 5388,
+          "kind": "payload",
+          "start": 5383
+        },
+        {
+          "end": 5451,
+          "kind": "payload",
+          "start": 5444
+        },
+        {
+          "end": 5479,
+          "kind": "payload",
+          "start": 5474
+        },
+        {
+          "end": 5518,
+          "kind": "payload",
+          "start": 5510
+        },
+        {
+          "end": 5570,
+          "kind": "payload",
+          "start": 5563
+        },
+        {
+          "end": 5613,
+          "kind": "payload",
+          "start": 5608
+        },
+        {
+          "end": 5655,
+          "kind": "payload",
+          "start": 5648
+        },
+        {
+          "end": 5705,
+          "kind": "payload",
+          "start": 5699
+        },
+        {
+          "end": 5741,
+          "kind": "payload",
+          "start": 5735
+        },
+        {
+          "end": 5810,
+          "kind": "payload",
+          "start": 5802
+        },
+        {
+          "end": 5862,
+          "kind": "payload",
+          "start": 5855
+        },
+        {
+          "end": 5891,
+          "kind": "payload",
+          "start": 5884
+        },
+        {
+          "end": 5927,
+          "kind": "payload",
+          "start": 5919
+        },
+        {
+          "end": 5974,
+          "kind": "payload",
+          "start": 5967
+        },
+        {
+          "end": 6032,
+          "kind": "payload",
+          "start": 6025
+        },
+        {
+          "end": 6060,
+          "kind": "payload",
+          "start": 6054
+        },
+        {
+          "end": 6106,
+          "kind": "payload",
+          "start": 6101
+        },
+        {
+          "end": 6144,
+          "kind": "payload",
+          "start": 6139
+        },
+        {
+          "end": 6195,
+          "kind": "payload",
+          "start": 6188
+        },
+        {
+          "end": 6221,
+          "kind": "payload",
+          "start": 6214
+        },
+        {
+          "end": 6258,
+          "kind": "payload",
+          "start": 6250
+        },
+        {
+          "end": 6290,
+          "kind": "payload",
+          "start": 6283
+        },
+        {
+          "end": 6347,
+          "kind": "payload",
+          "start": 6339
+        },
+        {
+          "end": 6376,
+          "kind": "payload",
+          "start": 6370
+        },
+        {
+          "end": 6443,
+          "kind": "payload",
+          "start": 6437
+        },
+        {
+          "end": 6484,
+          "kind": "payload",
+          "start": 6477
+        },
+        {
+          "end": 6520,
+          "kind": "payload",
+          "start": 6515
+        },
+        {
+          "end": 6546,
+          "kind": "payload",
+          "start": 6540
+        },
+        {
+          "end": 6560,
+          "kind": "payload",
+          "start": 6554
+        },
+        {
+          "end": 6603,
+          "kind": "payload",
+          "start": 6595
+        },
+        {
+          "end": 6646,
+          "kind": "payload",
+          "start": 6639
+        },
+        {
+          "end": 6663,
+          "kind": "payload",
+          "start": 6655
+        },
+        {
+          "end": 6726,
+          "kind": "payload",
+          "start": 6718
+        },
+        {
+          "end": 6793,
+          "kind": "payload",
+          "start": 6785
+        },
+        {
+          "end": 6818,
+          "kind": "payload",
+          "start": 6811
+        },
+        {
+          "end": 6845,
+          "kind": "payload",
+          "start": 6839
+        },
+        {
+          "end": 6895,
+          "kind": "payload",
+          "start": 6887
+        },
+        {
+          "end": 6937,
+          "kind": "payload",
+          "start": 6929
+        },
+        {
+          "end": 6992,
+          "kind": "payload",
+          "start": 6987
+        },
+        {
+          "end": 7022,
+          "kind": "payload",
+          "start": 7017
+        },
+        {
+          "end": 7083,
+          "kind": "payload",
+          "start": 7077
+        },
+        {
+          "end": 7106,
+          "kind": "payload",
+          "start": 7100
+        },
+        {
+          "end": 7149,
+          "kind": "payload",
+          "start": 7141
+        },
+        {
+          "end": 7191,
+          "kind": "payload",
+          "start": 7183
+        },
+        {
+          "end": 7255,
+          "kind": "payload",
+          "start": 7247
+        },
+        {
+          "end": 7313,
+          "kind": "payload",
+          "start": 7307
+        },
+        {
+          "end": 7348,
+          "kind": "payload",
+          "start": 7342
+        },
+        {
+          "end": 7375,
+          "kind": "payload",
+          "start": 7369
+        },
+        {
+          "end": 7431,
+          "kind": "payload",
+          "start": 7423
+        },
+        {
+          "end": 7469,
+          "kind": "payload",
+          "start": 7462
+        },
+        {
+          "end": 7503,
+          "kind": "payload",
+          "start": 7497
+        },
+        {
+          "end": 7580,
+          "kind": "payload",
+          "start": 7574
+        },
+        {
+          "end": 7628,
+          "kind": "payload",
+          "start": 7621
+        },
+        {
+          "end": 7694,
+          "kind": "payload",
+          "start": 7686
+        },
+        {
+          "end": 7719,
+          "kind": "payload",
+          "start": 7711
+        },
+        {
+          "end": 7773,
+          "kind": "payload",
+          "start": 7765
+        },
+        {
+          "end": 7799,
+          "kind": "payload",
+          "start": 7793
+        },
+        {
+          "end": 7830,
+          "kind": "payload",
+          "start": 7825
+        },
+        {
+          "end": 7881,
+          "kind": "payload",
+          "start": 7875
+        },
+        {
+          "end": 7932,
+          "kind": "payload",
+          "start": 7924
+        },
+        {
+          "end": 7951,
+          "kind": "payload",
+          "start": 7945
+        },
+        {
+          "end": 7990,
+          "kind": "payload",
+          "start": 7983
+        },
+        {
+          "end": 8030,
+          "kind": "payload",
+          "start": 8024
+        },
+        {
+          "end": 8054,
+          "kind": "payload",
+          "start": 8046
+        },
+        {
+          "end": 8079,
+          "kind": "payload",
+          "start": 8074
+        },
+        {
+          "end": 8106,
+          "kind": "payload",
+          "start": 8099
+        },
+        {
+          "end": 8161,
+          "kind": "payload",
+          "start": 8155
+        },
+        {
+          "end": 8219,
+          "kind": "payload",
+          "start": 8214
+        },
+        {
+          "end": 8254,
+          "kind": "payload",
+          "start": 8246
+        },
+        {
+          "end": 8289,
+          "kind": "payload",
+          "start": 8281
+        },
+        {
+          "end": 8330,
+          "kind": "payload",
+          "start": 8322
+        },
+        {
+          "end": 8359,
+          "kind": "payload",
+          "start": 8352
+        },
+        {
+          "end": 8392,
+          "kind": "payload",
+          "start": 8386
+        },
+        {
+          "end": 8453,
+          "kind": "payload",
+          "start": 8447
+        },
+        {
+          "end": 8478,
+          "kind": "payload",
+          "start": 8470
+        },
+        {
+          "end": 8493,
+          "kind": "payload",
+          "start": 8488
+        },
+        {
+          "end": 8549,
+          "kind": "payload",
+          "start": 8541
+        },
+        {
+          "end": 8588,
+          "kind": "payload",
+          "start": 8582
+        },
+        {
+          "end": 8619,
+          "kind": "payload",
+          "start": 8611
+        },
+        {
+          "end": 8674,
+          "kind": "payload",
+          "start": 8666
+        },
+        {
+          "end": 8737,
+          "kind": "payload",
+          "start": 8730
+        },
+        {
+          "end": 8769,
+          "kind": "payload",
+          "start": 8762
+        },
+        {
+          "end": 8815,
+          "kind": "payload",
+          "start": 8810
+        },
+        {
+          "end": 8852,
+          "kind": "payload",
+          "start": 8846
+        },
+        {
+          "end": 8898,
+          "kind": "payload",
+          "start": 8892
+        },
+        {
+          "end": 8956,
+          "kind": "payload",
+          "start": 8949
+        },
+        {
+          "end": 8976,
+          "kind": "payload",
+          "start": 8970
+        },
+        {
+          "end": 9039,
+          "kind": "payload",
+          "start": 9031
+        }
+      ],
+      "name": "manifest_256",
+      "passphrase": "manifest-key-1962",
+      "payload_positions": [
+        86,
+        91,
+        97,
+        102,
+        105,
+        109,
+        113,
+        120,
+        124,
+        128,
+        135,
+        141,
+        145,
+        149,
+        158,
+        167,
+        174,
+        180,
+        184,
+        188,
+        194,
+        201,
+        207,
+        214,
+        218,
+        223,
+        230,
+        234,
+        237,
+        246,
+        249,
+        255,
+        260,
+        263,
+        271,
+        276,
+        285,
+        293,
+        299,
+        303,
+        309,
+        317,
+        325,
+        328,
+        334,
+        343,
+        348,
+        353,
+        358,
+        366,
+        375,
+        384,
+        391,
+        394,
+        399,
+        404,
+        411,
+        416,
+        422,
+        429,
+        434,
+        438,
+        445,
+        450,
+        457,
+        465,
+        470,
+        478,
+        483,
+        486,
+        494,
+        501,
+        509,
+        514,
+        520,
+        526,
+        529,
+        532,
+        536,
+        539,
+        542,
+        551,
+        555,
+        559,
+        565,
+        568,
+        577,
+        586,
+        593,
+        598,
+        602,
+        610,
+        614,
+        621,
+        627,
+        631,
+        636,
+        639,
+        648,
+        655,
+        664,
+        671,
+        675,
+        678,
+        682,
+        688,
+        695,
+        704,
+        713,
+        719,
+        723,
+        726,
+        734,
+        740,
+        747,
+        754,
+        759,
+        764,
+        773,
+        779,
+        785,
+        794,
+        798,
+        804,
+        812,
+        818,
+        825,
+        831,
+        837,
+        846,
+        853,
+        857,
+        862,
+        869,
+        878,
+        882,
+        890,
+        896,
+        904,
+        908,
+        913,
+        917,
+        926,
+        932,
+        941,
+        948,
+        953,
+        957,
+        960,
+        965,
+        972,
+        975,
+        984,
+        993,
+        997,
+        1001,
+        1008,
+        1014,
+        1022,
+        1027,
+        1036,
+        1039,
+        1046,
+        1053,
+        1062,
+        1071,
+        1076,
+        1080,
+        1089,
+        1095,
+        1100,
+        1109,
+        1115,
+        1122,
+        1125,
+        1133,
+        1137,
+        1141,
+        1148,
+        1156,
+        1159,
+        1164,
+        1169,
+        1172,
+        1176,
+        1180,
+        1189,
+        1197,
+        1202,
+        1207,
+        1212,
+        1216,
+        1221,
+        1230,
+        1233,
+        1236,
+        1244,
+        1251,
+        1255,
+        1263,
+        1272,
+        1277,
+        1284,
+        1289,
+        1296,
+        1305,
+        1308,
+        1317
+      ],
+      "plaintext": "V.F.D. archival wire record: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "preamble_positions": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47,
+        53,
+        59,
+        65,
+        71,
+        77,
+        83
+      ]
+    },
+    {
+      "body_only_text": null,
+      "bucket_size": 32,
+      "carrier_id": 254,
+      "dispatch_text": "🔒 \"Archive\" clerk noted the ledger buggy quiet beside the east window.\n\nAMATORY lanterns burned steadily along the maestro gallery throughout dusk.\n\nObservers sketched script tides inside unbleached linen notebooks.\n\nBallad receipts awaited formal stamping near surrey oak cabinet.\n\nCool harbor air enervate past the courtyard transom until radiant.\n\nCaretakers swept the granite steps cargo checked every iron latch.\n\nSurvey helmet rested flat beneath heavy glass titular.\n\nSpare pencils, twine, and gummed anthrax filled the utility drawer.\n\nRainwater smallish softly against the skylight while antimony were sorted.\n\nWooden drawers swelled slightly during article November evenings.\n\n🔒 \"Archive\" clerk tunnel the ledger remained quiet beside the discrete window.\n\nBRASS lanterns burned steadily along casein north gallery throughout dusk.\n\nObservers sketched coastal tides grippe unbleached linen notebooks.\n\nDuplicate receipts awaited formal stamping upshot the oak cabinet.\n\nCool harbor air drifted past relevant courtyard transom until midnight.\n\nCaretakers swept the granite jester and checked every while latch.\n\nSurvey charts rested flat pleurisy heavy glass paperweights.\n\nSpare pencils, twine, and dwindle labels filled the utility drawer.\n\nRainwater saguaro softly against the skylight while secrete were sorted.\n\nWooden drawers swelled slightly during incite November evenings.\n\n🔒 \"Archive\" clerk noted outside ledger remained quiet beside the east window.\n\nBRASS churn burned steadily along the north gallery throughout dusk.\n\nSolitude sketched coastal tides inside unbleached linen bookcase.\n\nDuplicate receipts rotten formal stamping near the oak cabinet.\n\nCool grippe air drifted past the courtyard transom until midnight.\n\nYardage swept the granite steps saucepan checked every iron latch.\n\nThread charts rested tensor beneath heavy glass paperweights.\n\nSpare pencils, twine, and barrow labels filled the utility drawer.\n\nTravesty tapped softly against the skylight while squash were sorted.\n\nWooden drawers swelled fungi during damp November blurb.\n\n🔒 \"Archive\" clerk noted rudder ledger remained quiet beside the plotter window.\n\nBRASS lanterns burned steadily along zealot north gallery throughout dusk.\n\nObservers sketched halfback tides inside unbleached linen notebooks.\n\nDuplicate pyrite awaited formal stamping quest the oak cabinet.\n\nCool harbor askance drifted past the courtyard transom veteran midnight.\n\nCaretakers swept lumpish granite steps and checked every iron frozen.\n\nSurvey charts rested flat visit heavy glass paperweights.\n\nSpare modulo, twine, and gummed regular filled the utility stricter.\n\nRainwater tapped softly against the skylight knotty parcels were sorted.\n\nWooden drawers swelled slightly courtier damp November evenings.\n\n🔒 \"Archive\" croon noted the ledger remained quiet beside the east window.\n\nBRASS lanterns burned steadily along the north gallery throughout dusk.\n\nObservers sketched coastal tides inside unbleached linen notebooks.\n\nDuplicate receipts awaited formal stamping near the oak cabinet.\n\nCool harbor air drifted past the courtyard transom until midnight.\n\nCaretakers swept the granite steps and checked every iron latch.\n\nSurvey charts rested flat beneath heavy glass paperweights.\n\nSpare pencils, twine, and gummed labels filled the utility drawer.\n\nRainwater tapped softly against the skylight while parcels were sorted.\n\nWooden drawers swelled slightly during damp November evenings.\n\n🔒 \"Archive\" clerk noted the ledger remained quiet beside the east window.\n\nBRASS lanterns burned steadily along the north gallery throughout dusk.\n\nObservers sketched coastal tides inside unbleached linen notebooks.\n\nDuplicate receipts awaited formal stamping near the oak cabinet.\n\nCool harbor air drifted past the courtyard transom until midnight.\n\nCaretakers swept the granite steps and checked every iron latch.\n\nSurvey charts rested flat beneath heavy glass paperweights.\n\nSpare pencils, twine, and gummed labels filled the utility drawer.\n\nRainwater tapped softly against the skylight while parcels were sorted.\n\nWooden drawers swelled slightly during damp November evenings.",
+      "highlight_spans": [
+        {
+          "end": 40,
+          "kind": "preamble",
+          "start": 35
+        },
+        {
+          "end": 79,
+          "kind": "preamble",
+          "start": 72
+        },
+        {
+          "end": 122,
+          "kind": "preamble",
+          "start": 115
+        },
+        {
+          "end": 174,
+          "kind": "preamble",
+          "start": 168
+        },
+        {
+          "end": 223,
+          "kind": "preamble",
+          "start": 217
+        },
+        {
+          "end": 268,
+          "kind": "preamble",
+          "start": 262
+        },
+        {
+          "end": 307,
+          "kind": "preamble",
+          "start": 299
+        },
+        {
+          "end": 348,
+          "kind": "preamble",
+          "start": 341
+        },
+        {
+          "end": 391,
+          "kind": "preamble",
+          "start": 386
+        },
+        {
+          "end": 432,
+          "kind": "preamble",
+          "start": 426
+        },
+        {
+          "end": 472,
+          "kind": "preamble",
+          "start": 465
+        },
+        {
+          "end": 515,
+          "kind": "preamble",
+          "start": 508
+        },
+        {
+          "end": 562,
+          "kind": "preamble",
+          "start": 554
+        },
+        {
+          "end": 605,
+          "kind": "preamble",
+          "start": 597
+        },
+        {
+          "end": 666,
+          "kind": "payload",
+          "start": 659
+        },
+        {
+          "end": 711,
+          "kind": "payload",
+          "start": 705
+        },
+        {
+          "end": 757,
+          "kind": "payload",
+          "start": 749
+        },
+        {
+          "end": 810,
+          "kind": "payload",
+          "start": 804
+        },
+        {
+          "end": 882,
+          "kind": "payload",
+          "start": 876
+        },
+        {
+          "end": 961,
+          "kind": "payload",
+          "start": 955
+        },
+        {
+          "end": 1017,
+          "kind": "payload",
+          "start": 1009
+        },
+        {
+          "end": 1088,
+          "kind": "payload",
+          "start": 1082
+        },
+        {
+          "end": 1112,
+          "kind": "payload",
+          "start": 1107
+        },
+        {
+          "end": 1155,
+          "kind": "payload",
+          "start": 1147
+        },
+        {
+          "end": 1216,
+          "kind": "payload",
+          "start": 1209
+        },
+        {
+          "end": 1269,
+          "kind": "payload",
+          "start": 1262
+        },
+        {
+          "end": 1311,
+          "kind": "payload",
+          "start": 1304
+        },
+        {
+          "end": 1371,
+          "kind": "payload",
+          "start": 1365
+        },
+        {
+          "end": 1423,
+          "kind": "payload",
+          "start": 1416
+        },
+        {
+          "end": 1482,
+          "kind": "payload",
+          "start": 1477
+        },
+        {
+          "end": 1549,
+          "kind": "payload",
+          "start": 1541
+        },
+        {
+          "end": 1605,
+          "kind": "payload",
+          "start": 1597
+        },
+        {
+          "end": 1633,
+          "kind": "payload",
+          "start": 1627
+        },
+        {
+          "end": 1684,
+          "kind": "payload",
+          "start": 1678
+        },
+        {
+          "end": 1748,
+          "kind": "payload",
+          "start": 1741
+        },
+        {
+          "end": 1781,
+          "kind": "payload",
+          "start": 1773
+        },
+        {
+          "end": 1815,
+          "kind": "payload",
+          "start": 1809
+        },
+        {
+          "end": 1836,
+          "kind": "payload",
+          "start": 1830
+        },
+        {
+          "end": 1904,
+          "kind": "payload",
+          "start": 1898
+        },
+        {
+          "end": 1948,
+          "kind": "payload",
+          "start": 1940
+        },
+        {
+          "end": 1996,
+          "kind": "payload",
+          "start": 1990
+        },
+        {
+          "end": 2039,
+          "kind": "payload",
+          "start": 2034
+        },
+        {
+          "end": 2066,
+          "kind": "payload",
+          "start": 2061
+        },
+        {
+          "end": 2099,
+          "kind": "payload",
+          "start": 2093
+        },
+        {
+          "end": 2140,
+          "kind": "payload",
+          "start": 2133
+        },
+        {
+          "end": 2193,
+          "kind": "payload",
+          "start": 2187
+        },
+        {
+          "end": 2253,
+          "kind": "payload",
+          "start": 2245
+        },
+        {
+          "end": 2312,
+          "kind": "payload",
+          "start": 2306
+        },
+        {
+          "end": 2342,
+          "kind": "payload",
+          "start": 2337
+        },
+        {
+          "end": 2380,
+          "kind": "payload",
+          "start": 2373
+        },
+        {
+          "end": 2423,
+          "kind": "payload",
+          "start": 2416
+        },
+        {
+          "end": 2459,
+          "kind": "payload",
+          "start": 2452
+        },
+        {
+          "end": 2503,
+          "kind": "payload",
+          "start": 2497
+        },
+        {
+          "end": 2537,
+          "kind": "payload",
+          "start": 2532
+        },
+        {
+          "end": 2577,
+          "kind": "payload",
+          "start": 2571
+        },
+        {
+          "end": 2604,
+          "kind": "payload",
+          "start": 2597
+        },
+        {
+          "end": 2632,
+          "kind": "payload",
+          "start": 2624
+        },
+        {
+          "end": 2686,
+          "kind": "payload",
+          "start": 2680
+        },
+        {
+          "end": 2749,
+          "kind": "payload",
+          "start": 2741
+        },
+        {
+          "end": 2792,
+          "kind": "payload",
+          "start": 2787
+        }
+      ],
+      "name": "custom_32_emoji",
+      "passphrase": "custom-key-1963",
+      "payload_positions": [
+        91,
+        96,
+        103,
+        110,
+        119,
+        128,
+        137,
+        146,
+        150,
+        156,
+        164,
+        171,
+        177,
+        185,
+        191,
+        200,
+        209,
+        216,
+        219,
+        227,
+        236,
+        241,
+        246,
+        249,
+        258,
+        264,
+        271,
+        277,
+        281,
+        285,
+        291,
+        298,
+        305,
+        312,
+        316,
+        322,
+        328,
+        332,
+        339,
+        344,
+        349,
+        353,
+        357,
+        364,
+        372,
+        377
+      ],
+      "plaintext": "Ledger key intact.",
+      "preamble_positions": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47,
+        53,
+        59,
+        65,
+        71,
+        77,
+        83
+      ]
+    }
+  ],
+  "tokenizer_vectors": [
+    {
+      "expected_spans": [
+        {
+          "end": 4,
+          "start": 0,
+          "token": "file"
+        },
+        {
+          "end": 10,
+          "start": 5,
+          "token": "floor"
+        },
+        {
+          "end": 16,
+          "start": 11,
+          "token": "ffice"
+        }
+      ],
+      "expected_tokens": [
+        "file",
+        "floor",
+        "ffice"
+      ],
+      "input": "ﬁle ﬂoor ﬃce",
+      "name": "nfkc_ligatures"
+    },
+    {
+      "expected_spans": [
+        {
+          "end": 4,
+          "start": 0,
+          "token": "café"
+        },
+        {
+          "end": 11,
+          "start": 5,
+          "token": "résumé"
+        }
+      ],
+      "expected_tokens": [
+        "café",
+        "résumé"
+      ],
+      "input": "café résumé",
+      "name": "combining_marks"
+    },
+    {
+      "expected_spans": [
+        {
+          "end": 2,
+          "start": 0,
+          "token": "ab"
+        },
+        {
+          "end": 5,
+          "start": 3,
+          "token": "cd"
+        },
+        {
+          "end": 8,
+          "start": 6,
+          "token": "ef"
+        },
+        {
+          "end": 11,
+          "start": 9,
+          "token": "gh"
+        },
+        {
+          "end": 15,
+          "start": 12,
+          "token": "ink"
+        }
+      ],
+      "expected_tokens": [
+        "ab",
+        "cd",
+        "ef",
+        "gh",
+        "ink"
+      ],
+      "input": "a­b c​d e‌f g‍h ﻿ink",
+      "name": "invisible_chars"
+    },
+    {
+      "expected_spans": [
+        {
+          "end": 8,
+          "start": 1,
+          "token": "archive"
+        },
+        {
+          "end": 16,
+          "start": 11,
+          "token": "clerk"
+        },
+        {
+          "end": 22,
+          "start": 19,
+          "token": "tis"
+        }
+      ],
+      "expected_tokens": [
+        "archive",
+        "clerk",
+        "tis"
+      ],
+      "input": "“archive” ‘clerk’ ’tis",
+      "name": "smart_quotes"
+    },
+    {
+      "expected_spans": [
+        {
+          "end": 8,
+          "start": 0,
+          "token": "archival"
+        },
+        {
+          "end": 14,
+          "start": 9,
+          "token": "notes"
+        },
+        {
+          "end": 20,
+          "start": 15,
+          "token": "north"
+        },
+        {
+          "end": 26,
+          "start": 21,
+          "token": "south"
+        },
+        {
+          "end": 28,
+          "start": 27,
+          "token": "a"
+        },
+        {
+          "end": 31,
+          "start": 30,
+          "token": "b"
+        }
+      ],
+      "expected_tokens": [
+        "archival",
+        "notes",
+        "north",
+        "south",
+        "a",
+        "b"
+      ],
+      "input": "archival—notes north–south a--b",
+      "name": "dashes"
+    },
+    {
+      "expected_spans": [
+        {
+          "end": 5,
+          "start": 0,
+          "token": "don't"
+        },
+        {
+          "end": 13,
+          "start": 6,
+          "token": "clerk's"
+        },
+        {
+          "end": 19,
+          "start": 14,
+          "token": "we'll"
+        }
+      ],
+      "expected_tokens": [
+        "don't",
+        "clerk's",
+        "we'll"
+      ],
+      "input": "don't clerk's we'll",
+      "name": "contractions"
+    },
+    {
+      "expected_spans": [
+        {
+          "end": 5,
+          "start": 0,
+          "token": "naïve"
+        },
+        {
+          "end": 12,
+          "start": 6,
+          "token": "résumé"
+        },
+        {
+          "end": 19,
+          "start": 13,
+          "token": "façade"
+        }
+      ],
+      "expected_tokens": [
+        "naïve",
+        "résumé",
+        "façade"
+      ],
+      "input": "naïve résumé façade",
+      "name": "accented_letters"
+    },
+    {
+      "expected_spans": [
+        {
+          "end": 9,
+          "start": 3,
+          "token": "ledger"
+        },
+        {
+          "end": 13,
+          "start": 12,
+          "token": "️"
+        },
+        {
+          "end": 21,
+          "start": 16,
+          "token": "filed"
+        }
+      ],
+      "expected_tokens": [
+        "ledger",
+        "️",
+        "filed"
+      ],
+      "input": "🔒 \"Ledger\" 🗝️ — filed!",
+      "name": "astral_emoji"
+    },
+    {
+      "expected_spans": [
+        {
+          "end": 6,
+          "start": 1,
+          "token": "quiet"
+        },
+        {
+          "end": 16,
+          "start": 10,
+          "token": "ledger"
+        },
+        {
+          "end": 25,
+          "start": 20,
+          "token": "folio"
+        }
+      ],
+      "expected_tokens": [
+        "quiet",
+        "ledger",
+        "folio"
+      ],
+      "input": "(quiet), [ledger]; «folio».",
+      "name": "punctuation_wrapping"
+    }
+  ]
+}
