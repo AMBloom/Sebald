@@ -209,7 +209,7 @@ function renderFormats() {
 
     const hex = document.createElement("span");
     hex.className = "format-hex";
-    hex.textContent = fmt.carrier_hex;
+    hex.textContent = fmt.protocol_hex ? `${fmt.carrier_hex} · ${fmt.protocol_hex}` : fmt.carrier_hex;
 
     top.append(name, hex);
 

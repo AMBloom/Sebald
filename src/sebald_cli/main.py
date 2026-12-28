@@ -77,16 +77,17 @@ def _cmd_capacity(_args: argparse.Namespace) -> int:
 
 
 def _cmd_formats(_args: argparse.Namespace) -> int:
-    header = f"{'ID':<6} {'Slug':<16} {'Name':<32} {'Description':<52} {'Tags'}"
+    header = f"{'ID':<6} {'Wire':<6} {'Slug':<16} {'Name':<32} {'Description':<52} {'Tags'}"
     print(header)
     print("-" * len(header))
     for carrier in list_carriers():
         info = carrier.info
         tags = ", ".join(info.aesthetic_tags)
         print(
-            f"0x{info.carrier_id:02x}   {info.slug:<16} {info.name:<32} "
+            f"0x{info.carrier_id:02x}   0x{info.protocol_version:02x}   {info.slug:<16} {info.name:<32} "
             f"{info.description:<52} {tags}"
         )
+    print("Note: custom (0xFE) preserves user prose via wire version 0x20 positional weaving (not 0x21 grammatical blending).")
     print("V.F.D. // FORMATS FILED", file=sys.stderr)
     return 0
 
@@ -124,10 +125,13 @@ def _cmd_encode(args: argparse.Namespace) -> int:
     if args.telemetry:
         body_only_note = ", body_only=true" if args.body_only else ""
         stamp += (
-            f" [preamble={len(result.preamble_positions)}, "
+            f" [wire=0x{result.version:02x}, "
+            f"preamble={len(result.preamble_positions)}, "
             f"payload={len(result.payload_positions)}, "
             f"carrier=0x{result.carrier_id:02x}/{slug}{body_only_note}]"
         )
+    if result.carrier_id == 0xFE:
+        stamp += " (0xFE uses wire version 0x20 positional weaving)"
     print(stamp, file=sys.stderr)
     return 0
 
@@ -142,7 +146,7 @@ def _cmd_decode(args: argparse.Namespace) -> int:
     slug = get_carrier(cid).info.slug
     stamp = f"V.F.D. // FILED (bucket={decoded.bucket_size}B)"
     if args.telemetry:
-        stamp += f" [carrier=0x{cid:02x}/{slug}]"
+        stamp += f" [wire=0x{decoded.preamble.version:02x}, carrier=0x{cid:02x}/{slug}]"
     print(stamp, file=sys.stderr)
     return 0
 
@@ -176,13 +180,20 @@ def build_parser() -> argparse.ArgumentParser:
         "--format",
         default="neutral",
         metavar="FORMAT",
-        help="Carrier slug or hex ID (e.g. correspondence, field-log, 0x02, 0xFE; default: neutral).",
+        help=(
+            "Carrier slug or hex ID (e.g. correspondence, field-log, 0x02, 0xFE; default: neutral). "
+            "Built-in carriers (0x00-0x05) encode as wire version 0x21; custom (0xFE) preserves user "
+            "prose via wire version 0x20 positional weaving."
+        ),
     )
     enc.add_argument(
         "--cover-file",
         default=None,
         metavar="FILE",
-        help="UTF-8 cover prose FILE required for custom cover mode (--format custom / 0xFE).",
+        help=(
+            "UTF-8 cover prose FILE required for custom cover mode (--format custom / 0xFE; "
+            "uses wire version 0x20 positional weaving over lexicon_v1 rather than 0x21 grammatical blending)."
+        ),
     )
     enc.add_argument(
         "--bucket",

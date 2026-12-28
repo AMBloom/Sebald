@@ -13,10 +13,13 @@ from sebald_core.crypto import (
     ARGON2ID_ITERATIONS,
     ARGON2ID_LANES,
     ARGON2ID_MEMORY_COST_KIB,
+    CARRIER_CUSTOM_COVER,
     CARRIER_NEUTRAL_PROSE,
     NONCE_BYTES,
     PREAMBLE_BYTES,
     PROTOCOL_VERSION,
+    PROTOCOL_VERSION_V1,
+    PROTOCOL_VERSION_V2,
     SALT_BYTES,
     build_preamble,
     decrypt_frame,
@@ -117,7 +120,9 @@ def test_invalid_encode_carrier_rejected_with_config_error(fast_kdf: None) -> No
 @pytest.mark.parametrize(
     "bad_raw",
     [
-        b"\x21" + bytes((0x00, 0x00)) + b"\x00" * SALT_BYTES,  # bad version
+        b"\x22" + bytes((0x00, 0x00)) + b"\x00" * SALT_BYTES,  # bad version
+        bytes((PROTOCOL_VERSION_V2, 0x00, CARRIER_CUSTOM_COVER)) + b"\x00" * SALT_BYTES,  # (0x21, 0xFE) forbidden
+        bytes((PROTOCOL_VERSION_V1, pack_header_flags(1, 0, 0, 0), 0x00)) + b"\x00" * SALT_BYTES,  # PQC mode=1
         bytes((PROTOCOL_VERSION, pack_header_flags(1, 0, 0, 0), 0x00)) + b"\x00" * SALT_BYTES,  # PQC mode=1
         bytes((PROTOCOL_VERSION, pack_header_flags(0, 1, 0, 0), 0x00)) + b"\x00" * SALT_BYTES,  # kdf_profile=1
         bytes((PROTOCOL_VERSION, pack_header_flags(0, 7, 0, 0), 0x00)) + b"\x00" * SALT_BYTES,  # kdf_profile=7
@@ -187,3 +192,18 @@ def test_derive_root_key_defensive_profile_check() -> None:
         with pytest.raises(SebaldVerificationError):
             derive_root_key("pass", b"\x00" * SALT_BYTES, kdf_profile=2)
         argon_spy.assert_not_called()
+
+
+def test_version_carrier_defaults_and_0x21_0xfe_rejected() -> None:
+    assert PROTOCOL_VERSION_V1 == 0x20
+    assert PROTOCOL_VERSION_V2 == 0x21
+    assert PROTOCOL_VERSION == PROTOCOL_VERSION_V2
+
+    p_neutral = build_preamble(bucket_id=0, carrier_id=CARRIER_NEUTRAL_PROSE)
+    assert p_neutral.version == PROTOCOL_VERSION_V2
+
+    p_custom = build_preamble(bucket_id=0, carrier_id=CARRIER_CUSTOM_COVER)
+    assert p_custom.version == PROTOCOL_VERSION_V1
+
+    with pytest.raises(ConfigError):
+        build_preamble(bucket_id=0, carrier_id=CARRIER_CUSTOM_COVER, version=PROTOCOL_VERSION_V2)

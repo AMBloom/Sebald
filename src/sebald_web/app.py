@@ -180,6 +180,8 @@ def _serialize_carrier(carrier: Carrier) -> dict[str, Any]:
     return {
         "carrier_id": info.carrier_id,
         "carrier_hex": f"0x{info.carrier_id:02x}",
+        "protocol_version": info.protocol_version,
+        "protocol_hex": f"0x{info.protocol_version:02x}",
         "slug": info.slug,
         "name": info.name,
         "description": info.description,
@@ -287,6 +289,8 @@ def create_app() -> FastAPI:
             content={
                 "dispatch_text": result.dispatch_text,
                 "telemetry": {
+                    "protocol_version": result.version,
+                    "protocol_hex": f"0x{result.version:02x}",
                     "bucket_size": result.bucket_size,
                     "bucket_name": _TIER_NAME_BY_SIZE.get(result.bucket_size, "Unknown"),
                     "carrier_id": result.carrier_id,
@@ -326,6 +330,8 @@ def create_app() -> FastAPI:
             content={
                 "plaintext": decoded.plaintext,
                 "metadata": {
+                    "protocol_version": decoded.preamble.version,
+                    "protocol_hex": f"0x{decoded.preamble.version:02x}",
                     "carrier_id": cid,
                     "carrier_hex": f"0x{cid:02x}",
                     "carrier_slug": carrier.info.slug,

@@ -80,8 +80,10 @@ class TestDiscoveryAndSecurityHeaders:
         by_hex = {item["carrier_hex"]: item for item in formats}
         assert set(by_hex) == {"0x00", "0x01", "0x02", "0x03", "0x04", "0x05", "0xfe"}
         for item in formats:
-            assert {"carrier_id", "carrier_hex", "slug", "name", "description", "aesthetic_tags", "requires_cover_text"} <= set(item)
+            assert {"carrier_id", "carrier_hex", "protocol_version", "protocol_hex", "slug", "name", "description", "aesthetic_tags", "requires_cover_text"} <= set(item)
             assert item["requires_cover_text"] is (item["carrier_id"] == 0xFE)
+            expected_proto = "0x20" if item["carrier_id"] == 0xFE else "0x21"
+            assert item["protocol_hex"] == expected_proto
 
     def test_capacity_endpoint_matches_core_table(self, client: TestClient) -> None:
         resp = client.get("/api/capacity")
@@ -230,6 +232,7 @@ class TestEncodeDecodeRoundTrips:
         assert enc.status_code == 200
         body = enc.json()
         dispatch_text: str = body["dispatch_text"]
+        assert body["telemetry"]["protocol_hex"] == "0x21"
         assert "--- BEGIN DISPATCH BODY ---" in dispatch_text
 
         tokens = tokenize(extract_dispatch_body(dispatch_text))
@@ -243,6 +246,32 @@ class TestEncodeDecodeRoundTrips:
             assert dispatch_text[span["start"] : span["end"]].lower() == tokens[pos]
         for pos, span in zip(pay_pos, payload_spans, strict=True):
             assert dispatch_text[span["start"] : span["end"]].lower() == tokens[pos]
+
+    def test_compute_highlight_spans_direct_0x21_parity(self, fast_kdf: None) -> None:
+        from sebald_carriers import encode_with_carrier
+        from sebald_web.app import compute_highlight_spans
+
+        for slug in ("neutral", "correspondence", "field-log"):
+            res = encode_with_carrier(
+                "Direct highlight check.",
+                "ledger-ink-key",
+                format_selector=slug,
+            )
+            assert res.version == 0x21
+            spans = compute_highlight_spans(
+                res.dispatch_text,
+                res.preamble_positions,
+                res.payload_positions,
+            )
+            tokens = tokenize(extract_dispatch_body(res.dispatch_text))
+            pre_spans = [s for s in spans if s["kind"] == "preamble"]
+            pay_spans = [s for s in spans if s["kind"] == "payload"]
+            assert len(pre_spans) == len(res.preamble_positions)
+            assert len(pay_spans) == len(res.payload_positions)
+            for pos, sp in zip(res.preamble_positions, pre_spans, strict=True):
+                assert res.dispatch_text[int(sp["start"]) : int(sp["end"])].lower() == tokens[pos]
+            for pos, sp in zip(res.payload_positions, pay_spans, strict=True):
+                assert res.dispatch_text[int(sp["start"]) : int(sp["end"])].lower() == tokens[pos]
 
     def test_empty_plaintext_and_bucket_override(self, client: TestClient, fast_kdf: None) -> None:
         enc = client.post(
@@ -458,6 +487,7 @@ class TestLoopbackAndStaticAssetAudit:
         index_html = (TEMPLATES_DIR / "index.html").read_text(encoding="utf-8")
         assert 'id="btn-copy-body"' in index_html
         assert ">v1.0.0<" in index_html
+        assert "0x20 positional weaving" in index_html
         password_inputs = re.findall(r"<input\b[^>]*type=\"password\"[^>]*>", index_html)
         assert len(password_inputs) == 2
         for tag in password_inputs:

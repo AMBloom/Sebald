@@ -192,6 +192,88 @@ def build_carrier_role_map(carrier_id: int) -> dict[str, str]:
     return roles
 
 
+from sebald_core.grammar import DECOY_SLOT, DETERMINERS_VOWEL_AGNOSTIC, CarrierGrammarSpec
+from sebald_core.lexicon import load_lexicon_v2
+
+_CARRIER_GRAMMARS_V2: dict[int, CarrierGrammarSpec] = {
+    CARRIER_NEUTRAL_PROSE: filler.NEUTRAL_GRAMMAR_V2,
+    CARRIER_CORRESPONDENCE: correspondence.GRAMMAR_V2,
+    CARRIER_FIELD_LOG: field_log.GRAMMAR_V2,
+    CARRIER_PLAYBILL: playbill.GRAMMAR_V2,
+    CARRIER_CULINARY: culinary.GRAMMAR_V2,
+    CARRIER_MANIFEST: manifest.GRAMMAR_V2,
+}
+
+
+def build_carrier_grammar_v2(carrier_id: int) -> CarrierGrammarSpec:
+    """Return the public 0x21 grammar specification for ``carrier_id``."""
+    return _CARRIER_GRAMMARS_V2[carrier_id]
+
+
+@functools.lru_cache(maxsize=None)
+def build_carrier_scaffold_vocab_v2(carrier_id: int) -> frozenset[str]:
+    """Return all literal scaffold tokens from the carrier's 0x21 grammar (excluding ``[DECOY]``)."""
+    spec = _CARRIER_GRAMMARS_V2[carrier_id]
+    vocab: set[str] = set()
+    for tpl in spec.openings:
+        vocab.update(tok for tok in tpl.tokens if tok != DECOY_SLOT)
+    for group in spec.bridges.values():
+        for tpl in group:
+            vocab.update(tok for tok in tpl.tokens if tok != DECOY_SLOT)
+    for tail in spec.closing_tails:
+        vocab.update(tok for tok in tail.tokens if tok != DECOY_SLOT)
+    return frozenset(vocab)
+
+
+@functools.lru_cache(maxsize=None)
+def build_carrier_vocab_v2(
+    carrier_id: int,
+    *,
+    include_decoy_lexicon: bool = True,
+) -> frozenset[str]:
+    """Return public 0x21 vocabulary (scaffold-only or ``scaffold ∪ lexicon_v2_nouns``)."""
+    scaffold = build_carrier_scaffold_vocab_v2(carrier_id)
+    if not include_decoy_lexicon:
+        return scaffold
+    return scaffold | frozenset(load_lexicon_v2())
+
+
+@functools.lru_cache(maxsize=None)
+def _lexicon_v2_set() -> frozenset[str]:
+    return frozenset(load_lexicon_v2())
+
+
+@functools.lru_cache(maxsize=None)
+def _v2_tail_ending_patterns(carrier_id: int) -> frozenset[tuple[str, str]]:
+    spec = _CARRIER_GRAMMARS_V2[carrier_id]
+    patterns: set[tuple[str, str]] = set()
+    for tail in spec.closing_tails:
+        if len(tail.tokens) >= 2:
+            patterns.add((tail.tokens[-2], tail.tokens[-1]))
+    return frozenset(patterns)
+
+
+def is_v2_clause_boundary(sent_tokens: Sequence[str], carrier_id: int) -> bool:
+    """Return True if ``sent_tokens`` ends on a valid 0x21 grammatical clause boundary.
+
+    Valid endings are:
+      - a vowel-agnostic determiner followed by a ``lexicon_v2_nouns`` noun (mid-bridge period), or
+      - a closing-tail ending bigram (with ``[DECOY]`` matching any ``lexicon_v2_nouns`` noun).
+    """
+    if len(sent_tokens) < 2:
+        return False
+    prev_tok, last_tok = sent_tokens[-2], sent_tokens[-1]
+    nouns = _lexicon_v2_set()
+    if prev_tok in DETERMINERS_VOWEL_AGNOSTIC and last_tok in nouns:
+        return True
+    for p0, p1 in _v2_tail_ending_patterns(carrier_id):
+        m0 = (prev_tok in nouns) if p0 == DECOY_SLOT else (prev_tok == p0)
+        m1 = (last_tok in nouns) if p1 == DECOY_SLOT else (last_tok == p1)
+        if m0 and m1:
+            return True
+    return False
+
+
 def looks_non_noun_after_determiner(word: str) -> bool:
     """Lightweight offline check whether ``word`` strongly violates a noun slot.
 

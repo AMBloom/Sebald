@@ -3,6 +3,8 @@
 from sebald_core.crypto import (
     ALLOWED_DECODE_CARRIER_IDS,
     ALLOWED_ENCODE_CARRIER_IDS,
+    ALLOWED_V1_CARRIER_IDS,
+    ALLOWED_V2_CARRIER_IDS,
     BUCKET_SIZES,
     CARRIER_CORRESPONDENCE,
     CARRIER_CULINARY,
@@ -14,8 +16,11 @@ from sebald_core.crypto import (
     MAX_PLAINTEXT_BYTES,
     PREAMBLE_BYTES,
     PROTOCOL_VERSION,
+    PROTOCOL_VERSION_V1,
+    PROTOCOL_VERSION_V2,
     DecodedPayload,
     Preamble,
+    default_version_for_carrier,
 )
 from sebald_core.errors import (
     BudgetError,
@@ -55,6 +60,8 @@ __version__ = "1.0.0"
 __all__ = [
     "ALLOWED_DECODE_CARRIER_IDS",
     "ALLOWED_ENCODE_CARRIER_IDS",
+    "ALLOWED_V1_CARRIER_IDS",
+    "ALLOWED_V2_CARRIER_IDS",
     "BODY_END_MARKER",
     "BODY_START_MARKER",
     "BUCKET_SIZES",
@@ -70,6 +77,8 @@ __all__ = [
     "PREAMBLE_SLOTS",
     "PREAMBLE_STRIDE",
     "PROTOCOL_VERSION",
+    "PROTOCOL_VERSION_V1",
+    "PROTOCOL_VERSION_V2",
     "LEXICON_SIZE",
     "LEXICON_V1_SHA256",
     "LEXICON_V2_SHA256",
@@ -85,6 +94,7 @@ __all__ = [
     "__version__",
     "capacity_table",
     "decode_dispatch",
+    "default_version_for_carrier",
     "encode_dispatch",
     "extract_dispatch_body",
     "load_lexicon",

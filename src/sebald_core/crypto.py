@@ -22,7 +22,9 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from sebald_core.errors import BudgetError, ConfigError, SebaldVerificationError
 
-PROTOCOL_VERSION: int = 0x20
+PROTOCOL_VERSION_V1: int = 0x20
+PROTOCOL_VERSION_V2: int = 0x21
+PROTOCOL_VERSION: int = PROTOCOL_VERSION_V2
 MODE_SYMMETRIC: int = 0
 MODE_HYBRID_PQC_RESERVED: int = 1
 KDF_PROFILE_ARGON2ID_BASELINE: int = 0
@@ -65,6 +67,24 @@ ALLOWED_ENCODE_CARRIER_IDS: frozenset[int] = frozenset({
     CARRIER_CUSTOM_COVER,
 })
 ALLOWED_DECODE_CARRIER_IDS: frozenset[int] = ALLOWED_ENCODE_CARRIER_IDS
+ALLOWED_V1_CARRIER_IDS: frozenset[int] = ALLOWED_ENCODE_CARRIER_IDS
+ALLOWED_V2_CARRIER_IDS: frozenset[int] = frozenset({
+    CARRIER_NEUTRAL_PROSE,
+    CARRIER_CORRESPONDENCE,
+    CARRIER_FIELD_LOG,
+    CARRIER_PLAYBILL,
+    CARRIER_CULINARY,
+    CARRIER_MANIFEST,
+})
+
+
+def default_version_for_carrier(carrier_id: int) -> int:
+    """Return the default wire protocol version for ``carrier_id``."""
+    if carrier_id not in ALLOWED_ENCODE_CARRIER_IDS:
+        raise ConfigError(f"Unsupported carrier_id for encode: 0x{carrier_id:02x}.")
+    if carrier_id == CARRIER_CUSTOM_COVER:
+        return PROTOCOL_VERSION_V1
+    return PROTOCOL_VERSION_V2
 
 HKDF_INFO_ENC: bytes = b"sebald-2.0/enc-key"
 HKDF_INFO_STRIDE: bytes = b"sebald-2.0/stride-key"
@@ -177,12 +197,21 @@ def build_preamble(
     carrier_id: int = CARRIER_NEUTRAL_PROSE,
     *,
     salt: bytes | None = None,
+    version: int | None = None,
 ) -> Preamble:
     """Construct a validated 19-byte preamble with fresh CSPRNG salt by default."""
     if bucket_id not in BUCKET_SIZES:
         raise BudgetError(f"Invalid bucket_id: {bucket_id}.")
     if carrier_id not in ALLOWED_ENCODE_CARRIER_IDS:
         raise ConfigError(f"Unsupported carrier_id for encode: 0x{carrier_id:02x}.")
+
+    resolved_version = default_version_for_carrier(carrier_id) if version is None else version
+    if resolved_version not in (PROTOCOL_VERSION_V1, PROTOCOL_VERSION_V2):
+        raise ConfigError(f"Unsupported protocol version for encode: 0x{resolved_version:02x}.")
+    if resolved_version == PROTOCOL_VERSION_V2 and carrier_id not in ALLOWED_V2_CARRIER_IDS:
+        raise ConfigError(
+            f"Carrier 0x{carrier_id:02x} is not permitted with wire version 0x{resolved_version:02x}."
+        )
 
     resolved_salt = os.urandom(SALT_BYTES) if salt is None else salt
     if len(resolved_salt) != SALT_BYTES:
@@ -194,9 +223,9 @@ def build_preamble(
         bucket_id=bucket_id,
         reserved=0,
     )
-    raw = bytes((PROTOCOL_VERSION, flags, carrier_id)) + resolved_salt
+    raw = bytes((resolved_version, flags, carrier_id)) + resolved_salt
     return Preamble(
-        version=PROTOCOL_VERSION,
+        version=resolved_version,
         mode=MODE_SYMMETRIC,
         kdf_profile=KDF_PROFILE_ARGON2ID_BASELINE,
         reserved=0,
@@ -207,7 +236,12 @@ def build_preamble(
     )
 
 
-def parse_and_validate_preamble(raw: bytes) -> Preamble:
+def parse_and_validate_preamble(
+    raw: bytes,
+    *,
+    expected_version: int | None = None,
+    allowed_carriers: frozenset[int] | None = None,
+) -> Preamble:
     """Pre-KDF allowlist validator for the 19-byte preamble.
 
     MUST be executed before calling ``derive_root_key`` / ``Argon2id`` so crafted
@@ -224,14 +258,30 @@ def parse_and_validate_preamble(raw: bytes) -> Preamble:
     mode, kdf_profile, reserved, bucket_id = unpack_header_flags(flags)
 
     if (
-        version != PROTOCOL_VERSION
-        or mode != MODE_SYMMETRIC
+        mode != MODE_SYMMETRIC
         or kdf_profile != KDF_PROFILE_ARGON2ID_BASELINE
         or reserved != 0
         or bucket_id not in BUCKET_SIZES
-        or carrier_id not in ALLOWED_DECODE_CARRIER_IDS
     ):
         raise SebaldVerificationError()
+
+    if expected_version is not None:
+        carriers = (
+            allowed_carriers
+            if allowed_carriers is not None
+            else (
+                ALLOWED_V2_CARRIER_IDS
+                if expected_version == PROTOCOL_VERSION_V2
+                else ALLOWED_V1_CARRIER_IDS
+            )
+        )
+        if version != expected_version or carrier_id not in carriers:
+            raise SebaldVerificationError()
+    else:
+        valid_v2 = version == PROTOCOL_VERSION_V2 and carrier_id in ALLOWED_V2_CARRIER_IDS
+        valid_v1 = version == PROTOCOL_VERSION_V1 and carrier_id in ALLOWED_V1_CARRIER_IDS
+        if not (valid_v2 or valid_v1):
+            raise SebaldVerificationError()
 
     return Preamble(
         version=version,
@@ -302,13 +352,14 @@ def encrypt_envelope(
     *,
     carrier_id: int = CARRIER_NEUTRAL_PROSE,
     bucket_override: int | None = None,
+    version: int | None = None,
 ) -> EncryptedEnvelope:
     """Encrypt UTF-8 plaintext into an authenticated Sebald 2.0 envelope."""
     validate_passphrase(passphrase)
 
     encoded = plaintext.encode("utf-8")
     bucket_id, bucket_size = select_bucket(len(encoded), bucket_override=bucket_override)
-    preamble = build_preamble(bucket_id=bucket_id, carrier_id=carrier_id)
+    preamble = build_preamble(bucket_id=bucket_id, carrier_id=carrier_id, version=version)
 
     root_key = derive_root_key(passphrase, preamble.salt, preamble.kdf_profile)
     keys = expand_subkeys(root_key)

@@ -8,6 +8,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
+from sebald_core.crypto import PROTOCOL_VERSION_V2
 from sebald_core.tokenize import BODY_END_MARKER, BODY_START_MARKER
 
 _ALPHA_WORD_RE = re.compile(r"^[A-Za-z]+$")
@@ -23,6 +24,7 @@ class CarrierInfo:
     description: str
     aesthetic_tags: tuple[str, ...]
     requires_cover_text: bool = False
+    protocol_version: int = PROTOCOL_VERSION_V2
 
 
 class Carrier(Protocol):
@@ -36,6 +38,7 @@ class Carrier(Protocol):
         *,
         cover_text: str | None = None,
         rng: random.Random | None = None,
+        version: int = PROTOCOL_VERSION_V2,
     ) -> str:
         """Render ``slot_map`` codewords into formatted carrier prose."""
         ...

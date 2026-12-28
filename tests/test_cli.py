@@ -133,6 +133,8 @@ def test_cli_formats_lists_all_registered_carriers() -> None:
         assert expected in proc.stdout
     for slug in ("neutral", "correspondence", "field-log", "playbill", "culinary", "manifest", "custom"):
         assert slug in proc.stdout
+    assert "0x21" in proc.stdout
+    assert "0x20 positional weaving" in proc.stdout
     assert "V.F.D. // FORMATS FILED" in proc.stderr
 
 
@@ -150,6 +152,7 @@ def test_cli_encode_decode_by_slug_and_hex_id(tmp_path: Path) -> None:
         pass_fd_text="ridge-key-1",
     )
     assert enc.returncode == 0
+    assert "wire=0x21" in enc.stderr
     assert "carrier=0x02/field-log" in enc.stderr
     assert "BEGIN DISPATCH BODY" in dispatch_file.read_text(encoding="utf-8")
 
@@ -161,6 +164,7 @@ def test_cli_encode_decode_by_slug_and_hex_id(tmp_path: Path) -> None:
     )
     assert dec.returncode == 0
     assert dec.stdout == "Observatory note filed."
+    assert "wire=0x21" in dec.stderr
     assert "carrier=0x02/field-log" in dec.stderr
 
     # Hex ID selector (case-insensitive)
@@ -206,7 +210,9 @@ def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
         pass_fd_text="custom-key-pass",
     )
     assert enc.returncode == 0
+    assert "wire=0x20" in enc.stderr
     assert "carrier=0xfe/custom" in enc.stderr
+    assert "0x20 positional weaving" in enc.stderr
     assert "BEGIN DISPATCH BODY" not in out_file.read_text(encoding="utf-8")
 
     dec = _run_sebald(
@@ -217,6 +223,7 @@ def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
     )
     assert dec.returncode == 0
     assert dec.stdout == "Brief custom cover check."
+    assert "wire=0x20" in dec.stderr
     assert "carrier=0xfe/custom" in dec.stderr
 
     # Missing --cover-file for custom format

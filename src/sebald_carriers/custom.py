@@ -6,7 +6,7 @@ import random
 from collections.abc import Mapping
 
 from sebald_carriers.base import CarrierInfo
-from sebald_core.crypto import CARRIER_CUSTOM_COVER
+from sebald_core.crypto import CARRIER_CUSTOM_COVER, PROTOCOL_VERSION_V1, PROTOCOL_VERSION_V2
 from sebald_core.errors import BudgetError, ConfigError
 from sebald_core.tokenize import normalize_cover_text, tokenize_with_spans
 
@@ -32,9 +32,13 @@ class CustomCoverCarrier:
         carrier_id=CARRIER_CUSTOM_COVER,
         slug="custom",
         name="Custom Cover Mode",
-        description="Weaves codewords into user-supplied prose after validating word budget.",
-        aesthetic_tags=("custom", "bring-your-own", "unframed"),
+        description=(
+            "Preserves user prose via wire version 0x20 positional weaving over lexicon_v1 "
+            "(not 0x21 grammatical blending)."
+        ),
+        aesthetic_tags=("custom", "bring-your-own", "unframed", "wire-0x20"),
         requires_cover_text=True,
+        protocol_version=PROTOCOL_VERSION_V1,
     )
 
     def render(
@@ -43,8 +47,13 @@ class CustomCoverCarrier:
         *,
         cover_text: str | None = None,
         rng: random.Random | None = None,
+        version: int = PROTOCOL_VERSION_V1,
     ) -> str:
         del rng
+        if version == PROTOCOL_VERSION_V2:
+            raise ConfigError(
+                "Custom cover mode (0xFE) is restricted to wire version 0x20 positional weaving."
+            )
         if cover_text is None:
             raise ConfigError("Custom cover mode (0xFE) requires cover text (--cover-file).")
         if not slot_map:

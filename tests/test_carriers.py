@@ -29,6 +29,8 @@ from sebald_core.crypto import (
     CARRIER_PLAYBILL,
     PREAMBLE_BYTES,
     PROTOCOL_VERSION,
+    PROTOCOL_VERSION_V1,
+    PROTOCOL_VERSION_V2,
 )
 from sebald_core.errors import (
     VERIFICATION_FAILED_MESSAGE,
@@ -36,7 +38,7 @@ from sebald_core.errors import (
     ConfigError,
     SebaldVerificationError,
 )
-from sebald_core.lexicon import load_lexicon
+from sebald_core.lexicon import load_lexicon, load_lexicon_v2
 from sebald_core.stego import (
     decode_dispatch,
     encode_dispatch,
@@ -148,6 +150,8 @@ def test_all_carriers_roundtrip_and_copypaste_mutations(
         rng=random.Random(42),
     )
     assert res.carrier_id == expected_id
+    expected_version = PROTOCOL_VERSION_V1 if slug == "custom" else PROTOCOL_VERSION_V2
+    assert res.version == expected_version
     assert (BODY_START_MARKER in res.dispatch_text) is expect_framed
     assert (BODY_END_MARKER in res.dispatch_text) is expect_framed
 
@@ -155,6 +159,7 @@ def test_all_carriers_roundtrip_and_copypaste_mutations(
     dec_full = decode_dispatch(res.dispatch_text, passphrase)
     assert dec_full.plaintext == plaintext
     assert dec_full.preamble.carrier_id == expected_id
+    assert dec_full.preamble.version == expected_version
 
     # 2. Body-only paste decode (for framed carriers)
     if expect_framed:
@@ -249,16 +254,18 @@ def test_custom_cover_preserves_capitalization_and_punctuation() -> None:
 
 def test_aad_rejects_tampered_carrier_id_in_preamble(fast_kdf: None) -> None:
     res = encode_with_carrier("aad carrier check", "obsidian-key", format_selector="correspondence")
+    assert res.version == PROTOCOL_VERSION_V2
     body = extract_dispatch_body(res.dispatch_text)
     cleaned = normalize_cover_text(body)
     spans = tokenize_with_spans(cleaned)
 
     pre_pos = preamble_positions()
-    words = load_lexicon()
+    words = load_lexicon_v2()
     word_to_idx = {w: i for i, w in enumerate(words)}
 
     pre_slots = [word_to_idx[spans[p].token] for p in pre_pos]
     raw = bytearray(unpack_slots_to_bytes(pre_slots, PREAMBLE_BYTES))
+    assert raw[0] == PROTOCOL_VERSION_V2
     assert raw[2] == CARRIER_CORRESPONDENCE
     # Change authenticated carrier_id from 0x01 to 0x02 (both valid allowlisted carriers).
     raw[2] = CARRIER_FIELD_LOG
@@ -275,19 +282,33 @@ def test_aad_rejects_tampered_carrier_id_in_preamble(fast_kdf: None) -> None:
 
 
 def test_pre_kdf_rejects_unknown_carrier_0x99_without_calling_kdf() -> None:
-    bad_raw = bytes((PROTOCOL_VERSION, 0x00, 0x99)) + b"\x00" * 16
-    bad_slots = pack_bytes_to_slots(bad_raw)
-    words = load_lexicon()
-    tokens = ["ledger"] * 120
-    for pos, s_idx in zip(preamble_positions(), bad_slots, strict=True):
-        tokens[pos] = words[s_idx]
-    crafted_text = " ".join(tokens)
+    for ver, words in (
+        (PROTOCOL_VERSION_V1, load_lexicon()),
+        (PROTOCOL_VERSION_V2, load_lexicon_v2()),
+    ):
+        bad_raw = bytes((ver, 0x00, 0x99)) + b"\x00" * 16
+        bad_slots = pack_bytes_to_slots(bad_raw)
+        tokens = ["ledger"] * 120
+        for pos, s_idx in zip(preamble_positions(), bad_slots, strict=True):
+            tokens[pos] = words[s_idx]
+        crafted_text = " ".join(tokens)
 
-    with patch.object(stego_mod, "derive_root_key") as kdf_spy:
-        with pytest.raises(SebaldVerificationError) as exc_info:
-            decode_dispatch(crafted_text, "any-pass")
-        assert str(exc_info.value) == VERIFICATION_FAILED_MESSAGE
-        kdf_spy.assert_not_called()
+        with patch.object(stego_mod, "derive_root_key") as kdf_spy:
+            with pytest.raises(SebaldVerificationError) as exc_info:
+                decode_dispatch(crafted_text, "any-pass")
+            assert str(exc_info.value) == VERIFICATION_FAILED_MESSAGE
+            kdf_spy.assert_not_called()
+
+
+def test_custom_cover_rejects_version_0x21(fast_kdf: None) -> None:
+    with pytest.raises(ConfigError):
+        encode_with_carrier(
+            "blocked",
+            "key-pass",
+            format_selector="custom",
+            cover_text=_make_cover_prose(500),
+            version=PROTOCOL_VERSION_V2,
+        )
 
 
 def test_carrier_negative_constraint_audit() -> None:

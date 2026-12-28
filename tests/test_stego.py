@@ -2,20 +2,25 @@
 
 from __future__ import annotations
 
+import json
 import random
 from collections import Counter
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
 import sebald_core.stego as stego_mod
 from sebald_core.crypto import (
+    CARRIER_CUSTOM_COVER,
     PREAMBLE_BYTES,
     PROTOCOL_VERSION,
+    PROTOCOL_VERSION_V1,
+    PROTOCOL_VERSION_V2,
     pack_header_flags,
 )
 from sebald_core.errors import VERIFICATION_FAILED_MESSAGE, ConfigError, SebaldVerificationError
-from sebald_core.lexicon import load_lexicon
+from sebald_core.lexicon import load_lexicon, load_lexicon_v2
 from sebald_core.stego import (
     PREAMBLE_SLOTS,
     PREAMBLE_STRIDE,
@@ -113,19 +118,37 @@ def test_decode_empty_passphrase_raises_config_error(fast_kdf: None) -> None:
 
 
 def test_decode_pre_kdf_rejects_bad_preamble_without_calling_kdf() -> None:
-    bad_raw = bytes((PROTOCOL_VERSION, pack_header_flags(0, 3, 0, 0), 0x00)) + b"\x00" * 16
-    bad_slots = pack_bytes_to_slots(bad_raw)
-    words = load_lexicon()
-    tokens = ["ledger"] * 120
-    for pos, s_idx in zip(preamble_positions(), bad_slots, strict=True):
-        tokens[pos] = words[s_idx]
-    crafted_text = " ".join(tokens)
+    cases = [
+        (PROTOCOL_VERSION_V1, pack_header_flags(0, 3, 0, 0), 0x00, load_lexicon()),
+        (PROTOCOL_VERSION_V2, pack_header_flags(0, 3, 0, 0), 0x00, load_lexicon_v2()),
+        (PROTOCOL_VERSION_V2, 0x00, CARRIER_CUSTOM_COVER, load_lexicon_v2()),
+    ]
+    for ver, flags, cid, words in cases:
+        bad_raw = bytes((ver, flags, cid)) + b"\x00" * 16
+        bad_slots = pack_bytes_to_slots(bad_raw)
+        tokens = ["ledger"] * 120
+        for pos, s_idx in zip(preamble_positions(), bad_slots, strict=True):
+            tokens[pos] = words[s_idx]
+        crafted_text = " ".join(tokens)
 
-    with patch.object(stego_mod, "derive_root_key") as kdf_spy:
-        with pytest.raises(SebaldVerificationError) as exc_info:
-            decode_dispatch(crafted_text, "any-pass")
-        assert str(exc_info.value) == VERIFICATION_FAILED_MESSAGE
-        kdf_spy.assert_not_called()
+        with patch.object(stego_mod, "derive_root_key") as kdf_spy:
+            with pytest.raises(SebaldVerificationError) as exc_info:
+                decode_dispatch(crafted_text, "any-pass")
+            assert str(exc_info.value) == VERIFICATION_FAILED_MESSAGE
+            kdf_spy.assert_not_called()
+
+
+def test_backward_compat_decode_v1_interop_vectors() -> None:
+    vectors_path = Path(__file__).resolve().parent / "vectors" / "v1_interop.json"
+    data = json.loads(vectors_path.read_text(encoding="utf-8"))
+    roundtrips = data["roundtrip_vectors"]
+    assert len(roundtrips) == 8
+    for vec in roundtrips:
+        decoded = decode_dispatch(vec["dispatch_text"], vec["passphrase"])
+        assert decoded.plaintext == vec["plaintext"]
+        assert decoded.preamble.version == PROTOCOL_VERSION_V1
+        assert decoded.preamble.carrier_id == vec["carrier_id"]
+        assert decoded.bucket_size == vec["bucket_size"]
 
 
 def test_nonzero_preamble_pad_bits_rejected() -> None:

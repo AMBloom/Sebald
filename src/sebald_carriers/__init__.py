@@ -12,21 +12,27 @@ from sebald_carriers.custom import CustomCoverCarrier
 from sebald_carriers.field_log import FieldLogCarrier
 from sebald_carriers.manifest import ManifestCarrier
 from sebald_carriers.playbill import PlaybillCarrier
-from sebald_core.crypto import CARRIER_NEUTRAL_PROSE
+from sebald_core.crypto import (
+    CARRIER_NEUTRAL_PROSE,
+    PROTOCOL_VERSION_V1,
+    PROTOCOL_VERSION_V2,
+    default_version_for_carrier,
+)
 from sebald_core.errors import ConfigError
-from sebald_core.filler import render_neutral_prose
+from sebald_core.filler import render_neutral_prose, render_neutral_prose_v2
 from sebald_core.stego import EncodeResult, encode_dispatch
 
 
 class NeutralProseCarrier:
-    """Sprint 1 default unframed neutral archival prose carrier (``0x00``)."""
+    """Default unframed neutral archival prose carrier (``0x00``)."""
 
     info = CarrierInfo(
         carrier_id=CARRIER_NEUTRAL_PROSE,
         slug="neutral",
         name="Neutral Archival Prose",
-        description="Unframed Sprint 1 baseline archival paragraphs (no boundary markers).",
+        description="Unframed archival paragraphs using 0x21 grammatical blending (no boundary markers).",
         aesthetic_tags=("neutral", "baseline", "unframed"),
+        protocol_version=PROTOCOL_VERSION_V2,
     )
 
     def render(
@@ -35,9 +41,12 @@ class NeutralProseCarrier:
         *,
         cover_text: str | None = None,
         rng: random.Random | None = None,
+        version: int = PROTOCOL_VERSION_V2,
     ) -> str:
         del cover_text
-        return render_neutral_prose(slot_map, rng=rng)
+        if version == PROTOCOL_VERSION_V1:
+            return render_neutral_prose(slot_map, rng=rng)
+        return render_neutral_prose_v2(slot_map, rng=rng)
 
 
 _REGISTERED_CARRIERS: tuple[Carrier, ...] = (
@@ -95,6 +104,7 @@ def encode_with_carrier(
     format_selector: str = "neutral",
     cover_text: str | None = None,
     bucket_override: int | None = None,
+    version: int | None = None,
     rng: random.Random | None = None,
 ) -> EncodeResult:
     """Resolve carrier, validate cover-text rules, and encode a Sebald 2.0 dispatch."""
@@ -110,12 +120,26 @@ def encode_with_carrier(
             "does not accept --cover-file."
         )
 
+    resolved_version = (
+        default_version_for_carrier(carrier.info.carrier_id) if version is None else version
+    )
+    if resolved_version == PROTOCOL_VERSION_V2 and carrier.info.requires_cover_text:
+        raise ConfigError(
+            "Custom cover mode (0xFE) is restricted to wire version 0x20 positional weaving."
+        )
+
     return encode_dispatch(
         plaintext,
         passphrase,
         carrier_id=carrier.info.carrier_id,
         bucket_override=bucket_override,
-        renderer=lambda slot_map: carrier.render(slot_map, cover_text=cover_text, rng=rng),
+        version=resolved_version,
+        renderer=lambda slot_map: carrier.render(
+            slot_map,
+            cover_text=cover_text,
+            rng=rng,
+            version=resolved_version,
+        ),
         rng=rng,
     )
 

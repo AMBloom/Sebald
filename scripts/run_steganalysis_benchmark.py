@@ -40,7 +40,7 @@ from tests.steganalysis.detectors import (
     detect_f5_opening_and_sixth_token,
     score_f1,
 )
-from tests.steganalysis.sampler import sample_v0x20_dispatch
+from tests.steganalysis.sampler import sample_v0x20_dispatch, sample_v0x21_dispatch
 from tests.steganalysis.vocab import BENCHMARK_CARRIER_IDS, carrier_slug
 
 DEFAULT_OUTPUT = REPO_ROOT / "tests" / "steganalysis" / "baselines" / "v0x20_baseline.json"
@@ -101,9 +101,12 @@ def run_benchmark(
     buckets: tuple[int, ...],
     samples_per_cell: int,
     seed: int,
+    version: str = "0x20",
 ) -> dict[str, Any]:
     """Run F1–F5 & F7 across every (carrier, bucket) cell and aggregate metrics."""
     started = time.perf_counter()
+    is_v2 = version == "0x21"
+    sampler_fn = sample_v0x21_dispatch if is_v2 else sample_v0x20_dispatch
 
     collision_audits = {
         f"0x{cid:02x}": asdict(audit_collisions(cid))
@@ -121,6 +124,10 @@ def run_benchmark(
         c_f1_prec: list[float] = []
         c_f1_rec: list[float] = []
         c_f1_f1: list[float] = []
+        c_f1s_prec: list[float] = []
+        c_f1s_rec: list[float] = []
+        c_f1s_f1: list[float] = []
+        c_f1s_noun_base: list[float] = []
         c_f2_rate: list[float] = []
         c_f2_cw_rate: list[float] = []
         c_f3_max: list[int] = []
@@ -136,6 +143,12 @@ def run_benchmark(
             recalls: list[float] = []
             f1s: list[float] = []
             base_rates: list[float] = []
+
+            stp = sfp = sfn = stn = 0
+            s_precisions: list[float] = []
+            s_recalls: list[float] = []
+            s_f1s: list[float] = []
+            s_noun_bases: list[float] = []
 
             f2_violations: list[int] = []
             f2_rates: list[float] = []
@@ -165,13 +178,18 @@ def run_benchmark(
 
             for s_idx in range(samples_per_cell):
                 sample_seed = seed + (cid * 1_000_000) + (bucket * 1_000) + s_idx
-                sample = sample_v0x20_dispatch(cid, bucket, seed=sample_seed)
+                sample = sampler_fn(cid, bucket, seed=sample_seed)
                 true_slots = sample.all_slot_positions
                 cell_texts.append(sample.dispatch_text)
                 c_texts_all.append(sample.dispatch_text)
 
-                # F1
-                flagged = detect_f1_membership(sample.dispatch_text, cid)
+                # F1 (full public vocab: for 0x21 this is scaffold ∪ lexicon_v2_nouns)
+                flagged = detect_f1_membership(
+                    sample.dispatch_text,
+                    cid,
+                    version=version,
+                    include_decoy_lexicon=True,
+                )
                 f1 = score_f1(flagged, true_slots, sample.total_tokens)
                 tp += f1.tp
                 fp += f1.fp
@@ -182,11 +200,32 @@ def run_benchmark(
                 f1s.append(f1.f1)
                 base_rates.append(f1.codeword_base_rate)
 
+                if is_v2:
+                    s_flagged = detect_f1_membership(
+                        sample.dispatch_text,
+                        cid,
+                        version=version,
+                        include_decoy_lexicon=False,
+                    )
+                    sf1 = score_f1(s_flagged, true_slots, sample.total_tokens)
+                    stp += sf1.tp
+                    sfp += sf1.fp
+                    sfn += sf1.fn
+                    stn += sf1.tn
+                    s_precisions.append(sf1.precision)
+                    s_recalls.append(sf1.recall)
+                    s_f1s.append(sf1.f1)
+                    # Noun-slot base rate = codewords / (codewords + decoys out of scaffold)
+                    denom = len(true_slots | s_flagged)
+                    s_noun_bases.append(len(true_slots) / denom if denom > 0 else 0.0)
+
                 # F2
                 f2 = detect_f2_grammatical_mismatch(
                     sample.dispatch_text,
                     cid,
                     true_slot_positions=true_slots,
+                    version=version,
+                    include_decoy_lexicon=True,
                 )
                 f2_violations.append(f2.total_violations)
                 f2_rates.append(f2.violation_rate)
@@ -204,7 +243,7 @@ def run_benchmark(
                 f3_repeated_distinct.append(f3.repeated_distinct_5grams)
 
                 # F4
-                f4 = detect_f4_punctuation_cadence(sample.dispatch_text, cid)
+                f4 = detect_f4_punctuation_cadence(sample.dispatch_text, cid, version=version)
                 f4_len_min.append(f4.sentence_len_min)
                 f4_len_max.append(f4.sentence_len_max)
                 f4_len_mean.append(f4.sentence_len_mean)
@@ -217,7 +256,12 @@ def run_benchmark(
                 f4_comma_offset_agg.update(f4.comma_offset_dist)
                 f4_cps_agg.update(f4.commas_per_sentence_dist)
 
-            f5 = detect_f5_opening_and_sixth_token(cell_texts, cid)
+            f5 = detect_f5_opening_and_sixth_token(
+                cell_texts,
+                cid,
+                version=version,
+                include_decoy_lexicon=True,
+            )
 
             n = samples_per_cell
             micro_prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
@@ -228,7 +272,7 @@ def run_benchmark(
                 else 0.0
             )
 
-            cells[c_key][b_key] = {
+            cell_entry: dict[str, Any] = {
                 "carrier_slug": slug,
                 "bucket_size": bucket,
                 "samples": n,
@@ -282,6 +326,41 @@ def run_benchmark(
                 "f5_opening_and_token5": asdict(f5),
             }
 
+            if is_v2:
+                s_micro_prec = stp / (stp + sfp) if (stp + sfp) > 0 else 0.0
+                s_micro_rec = stp / (stp + sfn) if (stp + sfn) > 0 else 0.0
+                s_micro_f1 = (
+                    2.0 * s_micro_prec * s_micro_rec / (s_micro_prec + s_micro_rec)
+                    if (s_micro_prec + s_micro_rec) > 0
+                    else 0.0
+                )
+                f5_scaff = detect_f5_opening_and_sixth_token(
+                    cell_texts,
+                    cid,
+                    version=version,
+                    include_decoy_lexicon=False,
+                )
+                cell_entry["f1_membership_scaffold_only"] = {
+                    "tp": stp,
+                    "fp": sfp,
+                    "fn": sfn,
+                    "tn": stn,
+                    "precision_micro": round(s_micro_prec, 6),
+                    "recall_micro": round(s_micro_rec, 6),
+                    "f1_micro": round(s_micro_f1, 6),
+                    "precision_mean": round(sum(s_precisions) / n, 6),
+                    "recall_mean": round(sum(s_recalls) / n, 6),
+                    "f1_mean": round(sum(s_f1s) / n, 6),
+                    "noun_slot_base_rate_mean": round(sum(s_noun_bases) / n, 6),
+                }
+                cell_entry["f5_opening_and_token5_scaffold_only"] = asdict(f5_scaff)
+                c_f1s_prec.append(s_micro_prec)
+                c_f1s_rec.append(s_micro_rec)
+                c_f1s_f1.append(s_micro_f1)
+                c_f1s_noun_base.append(sum(s_noun_bases) / n)
+
+            cells[c_key][b_key] = cell_entry
+
             c_f1_prec.append(micro_prec)
             c_f1_rec.append(micro_rec)
             c_f1_f1.append(micro_f1)
@@ -293,9 +372,14 @@ def run_benchmark(
             c_f4_58.append(sum(f4_58_fracs) / n)
             c_f4_clause.append(sum(f4_clause_rates) / n)
 
-        f5_carrier = detect_f5_opening_and_sixth_token(c_texts_all, cid)
+        f5_carrier = detect_f5_opening_and_sixth_token(
+            c_texts_all,
+            cid,
+            version=version,
+            include_decoy_lexicon=True,
+        )
         nb = len(buckets)
-        per_carrier_summary[c_key] = {
+        summary: dict[str, Any] = {
             "carrier_slug": slug,
             "f1_precision_mean": round(sum(c_f1_prec) / nb, 6),
             "f1_recall_mean": round(sum(c_f1_rec) / nb, 6),
@@ -313,12 +397,27 @@ def run_benchmark(
             "f5_token_5_in_filler_vocab_rate": round(f5_carrier.token_5_in_filler_vocab_rate, 6),
             "f5_token_5_exposure_gap": round(f5_carrier.token_5_exposure_gap, 6),
         }
+        if is_v2:
+            f5_carrier_scaff = detect_f5_opening_and_sixth_token(
+                c_texts_all,
+                cid,
+                version=version,
+                include_decoy_lexicon=False,
+            )
+            summary["f1_scaffold_only_precision_mean"] = round(sum(c_f1s_prec) / nb, 6)
+            summary["f1_scaffold_only_recall_mean"] = round(sum(c_f1s_rec) / nb, 6)
+            summary["f1_scaffold_only_score_mean"] = round(sum(c_f1s_f1) / nb, 6)
+            summary["f1_noun_slot_base_rate_mean"] = round(sum(c_f1s_noun_base) / nb, 6)
+            summary["f5_scaffold_only_token_5_exposure_gap"] = round(
+                f5_carrier_scaff.token_5_exposure_gap, 6
+            )
+        per_carrier_summary[c_key] = summary
 
     elapsed = time.perf_counter() - started
     return {
         "meta": {
-            "schema_version": 1,
-            "protocol_version": "0x20",
+            "schema_version": 2 if is_v2 else 1,
+            "protocol_version": version,
             "lexicon_v1_sha256": LEXICON_V1_SHA256,
             "lexicon_v2_sha256": LEXICON_V2_SHA256,
             "samples_per_cell": samples_per_cell,
@@ -353,6 +452,12 @@ def _parse_buckets(raw: str | None) -> tuple[int, ...]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Sebald 2.0 offline steganalysis benchmark.")
+    parser.add_argument(
+        "--version",
+        choices=("0x20", "0x21"),
+        default="0x20",
+        help="Wire protocol version to benchmark (default: 0x20).",
+    )
     parser.add_argument(
         "--samples-per-cell",
         type=int,
@@ -404,6 +509,7 @@ def main(argv: list[str] | None = None) -> int:
         buckets=buckets,
         samples_per_cell=args.samples_per_cell,
         seed=args.seed,
+        version=args.version,
     )
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -22,10 +22,15 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from sebald_core.crypto import (
+    ALLOWED_V1_CARRIER_IDS,
+    ALLOWED_V2_CARRIER_IDS,
     BUCKET_SIZES,
     CARRIER_NEUTRAL_PROSE,
     PREAMBLE_BYTES,
+    PROTOCOL_VERSION_V1,
+    PROTOCOL_VERSION_V2,
     DecodedPayload,
+    Preamble,
     decrypt_frame,
     derive_root_key,
     encrypt_envelope,
@@ -36,11 +41,13 @@ from sebald_core.crypto import (
     wire_frame_size,
 )
 from sebald_core.errors import ConfigError, SebaldVerificationError
-from sebald_core.filler import render_neutral_prose
+from sebald_core.filler import render_neutral_prose, render_neutral_prose_v2
 from sebald_core.lexicon import (
     LEXICON_SIZE,
     canonical_index_map,
+    canonical_index_map_v2,
     load_lexicon,
+    load_lexicon_v2,
     permute_lexicon,
 )
 from sebald_core.tokenize import extract_dispatch_body, tokenize
@@ -87,6 +94,7 @@ class EncodeResult:
     preamble_positions: tuple[int, ...]
     payload_positions: tuple[int, ...]
     total_tokens: int
+    version: int = PROTOCOL_VERSION_V2
 
 
 def slots_for_bytes(byte_len: int) -> tuple[int, int]:
@@ -187,12 +195,69 @@ def payload_positions(
     return tuple(positions)
 
 
+def _try_resolve_preamble_for_version(
+    preamble_tokens: Sequence[str],
+    index_map: Mapping[str, int],
+    *,
+    expected_version: int,
+    allowed_carriers: frozenset[int],
+) -> Preamble | None:
+    slots: list[int] = []
+    for tok in preamble_tokens:
+        idx = index_map.get(tok)
+        if idx is None:
+            return None
+        slots.append(idx)
+
+    try:
+        raw_preamble = unpack_slots_to_bytes(slots, PREAMBLE_BYTES)
+        return parse_and_validate_preamble(
+            raw_preamble,
+            expected_version=expected_version,
+            allowed_carriers=allowed_carriers,
+        )
+    except SebaldVerificationError:
+        return None
+
+
+def resolve_preamble_pre_kdf(preamble_tokens: Sequence[str]) -> Preamble:
+    """Resolve 14 preamble tokens strictly before invoking Argon2id.
+
+    Resolution order:
+      1. v2 (0x21) via ``lexicon_v2_nouns`` (``carrier_id`` in ``0x00..0x05``)
+      2. v1 (0x20) via ``lexicon_v1`` (``carrier_id`` in ``0x00..0x05, 0xFE``)
+
+    If neither validates pre-KDF, raises ``SebaldVerificationError("Verification failed.")``
+    with zero Argon2id invocations.
+    """
+    cand_v2 = _try_resolve_preamble_for_version(
+        preamble_tokens,
+        canonical_index_map_v2(),
+        expected_version=PROTOCOL_VERSION_V2,
+        allowed_carriers=ALLOWED_V2_CARRIER_IDS,
+    )
+    if cand_v2 is not None:
+        return cand_v2
+
+    cand_v1 = _try_resolve_preamble_for_version(
+        preamble_tokens,
+        canonical_index_map(),
+        expected_version=PROTOCOL_VERSION_V1,
+        allowed_carriers=ALLOWED_V1_CARRIER_IDS,
+    )
+    if cand_v1 is not None:
+        return cand_v1
+
+    raise SebaldVerificationError() from None
+
+
 def encode_dispatch(
     plaintext: str,
     passphrase: str,
     *,
     carrier_id: int = CARRIER_NEUTRAL_PROSE,
     bucket_override: int | None = None,
+    version: int | None = None,
     renderer: Callable[[Mapping[int, str]], str] | None = None,
     rng: random.Random | None = None,
 ) -> EncodeResult:
@@ -205,9 +270,11 @@ def encode_dispatch(
         passphrase,
         carrier_id=carrier_id,
         bucket_override=bucket_override,
+        version=version,
     )
 
-    canonical_words = load_lexicon()
+    is_v2 = envelope.preamble.version == PROTOCOL_VERSION_V2
+    canonical_words = load_lexicon_v2() if is_v2 else load_lexicon()
     permuted_words, _ = permute_lexicon(envelope.keys.lex_perm_key, canonical_words)
 
     pre_slots = pack_bytes_to_slots(envelope.preamble.raw)
@@ -223,7 +290,11 @@ def encode_dispatch(
         slot_map[pos] = permuted_words[slot_idx]
 
     if renderer is None:
-        dispatch_text = render_neutral_prose(slot_map, rng=rng)
+        dispatch_text = (
+            render_neutral_prose_v2(slot_map, rng=rng)
+            if is_v2
+            else render_neutral_prose(slot_map, rng=rng)
+        )
     else:
         dispatch_text = renderer(slot_map)
 
@@ -240,11 +311,12 @@ def encode_dispatch(
         preamble_positions=pre_pos,
         payload_positions=pay_pos,
         total_tokens=len(tokens),
+        version=envelope.preamble.version,
     )
 
 
 def decode_dispatch(text: str, passphrase: str) -> DecodedPayload:
-    """Extract, authenticate, and decrypt a Sebald 2.0 dispatch.
+    """Extract, authenticate, and decrypt a Sebald 2.0 dispatch (0x21 or 0x20).
 
     Pre-KDF parameter validation runs strictly before ``derive_root_key``.
     All verification, pad-bit, truncation, and lookup failures raise the
@@ -257,18 +329,8 @@ def decode_dispatch(text: str, passphrase: str) -> DecodedPayload:
     if len(tokens) <= pre_pos[-1]:
         raise SebaldVerificationError()
 
-    canon_map = canonical_index_map()
-    pre_slots: list[int] = []
-    for pos in pre_pos:
-        idx = canon_map.get(tokens[pos])
-        if idx is None:
-            raise SebaldVerificationError()
-        pre_slots.append(idx)
-
-    raw_preamble = unpack_slots_to_bytes(pre_slots, PREAMBLE_BYTES)
-
-    # Pre-KDF allowlist gate (Argon2id MUST NOT be called if this fails).
-    preamble = parse_and_validate_preamble(raw_preamble)
+    # Pre-KDF dual-version allowlist gate (Argon2id MUST NOT be called if this fails).
+    preamble = resolve_preamble_pre_kdf([tokens[pos] for pos in pre_pos])
 
     root_key = derive_root_key(passphrase, preamble.salt, preamble.kdf_profile)
     keys = expand_subkeys(root_key)
@@ -280,7 +342,8 @@ def decode_dispatch(text: str, passphrase: str) -> DecodedPayload:
     if len(tokens) <= pay_pos[-1]:
         raise SebaldVerificationError()
 
-    _, perm_map = permute_lexicon(keys.lex_perm_key)
+    base_words = load_lexicon_v2() if preamble.version == PROTOCOL_VERSION_V2 else load_lexicon()
+    _, perm_map = permute_lexicon(keys.lex_perm_key, words=base_words)
     pay_slots: list[int] = []
     for pos in pay_pos:
         idx = perm_map.get(tokens[pos])

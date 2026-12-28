@@ -28,10 +28,26 @@ from tests.steganalysis.vocab import (
     NOUN_LEAD_DETERMINERS,
     PREPOSITIONS,
     build_carrier_vocab,
+    build_carrier_vocab_v2,
     build_clause_ending_bigrams,
     carrier_slug,
+    is_v2_clause_boundary,
     looks_non_noun_after_determiner,
 )
+
+
+def _resolve_vocab(
+    carrier_id: int,
+    *,
+    version: str = "0x20",
+    include_decoy_lexicon: bool = True,
+) -> frozenset[str]:
+    if version == "0x21":
+        return build_carrier_vocab_v2(
+            carrier_id,
+            include_decoy_lexicon=include_decoy_lexicon,
+        )
+    return build_carrier_vocab(carrier_id)
 
 
 def _shannon_entropy_bits(counts: Sequence[int]) -> float:
@@ -50,9 +66,19 @@ def _shannon_entropy_bits(counts: Sequence[int]) -> float:
 # F1 / F7 — Filler-Vocabulary Membership Detector & Collision Audit
 # ---------------------------------------------------------------------------
 
-def detect_f1_membership(dispatch_text: str, carrier_id: int) -> frozenset[int]:
+def detect_f1_membership(
+    dispatch_text: str,
+    carrier_id: int,
+    *,
+    version: str = "0x20",
+    include_decoy_lexicon: bool = True,
+) -> frozenset[int]:
     """Flag 0-based body token indices absent from the carrier's filler vocabulary."""
-    vocab = build_carrier_vocab(carrier_id)
+    vocab = _resolve_vocab(
+        carrier_id,
+        version=version,
+        include_decoy_lexicon=include_decoy_lexicon,
+    )
     tokens = tokenize(extract_dispatch_body(dispatch_text))
     return frozenset(idx for idx, tok in enumerate(tokens) if tok not in vocab)
 
@@ -116,6 +142,8 @@ def detect_f2_grammatical_mismatch(
     carrier_id: int,
     *,
     true_slot_positions: frozenset[int] | None = None,
+    version: str = "0x20",
+    include_decoy_lexicon: bool = True,
 ) -> F2Metrics:
     """Measure local syntactic-role violations without external NLP dependencies.
 
@@ -133,7 +161,11 @@ def detect_f2_grammatical_mismatch(
     """
     body = extract_dispatch_body(dispatch_text)
     tokens = tokenize(body)
-    vocab = build_carrier_vocab(carrier_id)
+    vocab = _resolve_vocab(
+        carrier_id,
+        version=version,
+        include_decoy_lexicon=include_decoy_lexicon,
+    )
 
     # Identify sentence-final token indices from raw body punctuation.
     sentence_ends: set[int] = set()
@@ -269,11 +301,16 @@ def detect_f3_5gram_repetition(dispatch_text: str) -> F3Metrics:
 # F4 — Punctuation Offset & Cadence Detector
 # ---------------------------------------------------------------------------
 
-def detect_f4_punctuation_cadence(dispatch_text: str, carrier_id: int) -> F4Metrics:
+def detect_f4_punctuation_cadence(
+    dispatch_text: str,
+    carrier_id: int,
+    *,
+    version: str = "0x20",
+) -> F4Metrics:
     """Measure sentence lengths, comma offsets (1-based token index), and clause boundaries."""
     body = extract_dispatch_body(dispatch_text)
     raw_sentences = [s.strip() for s in body.replace("\n", " ").split(".") if s.strip()]
-    clause_endings = build_clause_ending_bigrams(carrier_id)
+    clause_endings = build_clause_ending_bigrams(carrier_id) if version == "0x20" else frozenset()
 
     sent_lengths: list[int] = []
     commas_per_sent: list[int] = []
@@ -300,7 +337,10 @@ def detect_f4_punctuation_cadence(dispatch_text: str, carrier_id: int) -> F4Metr
             continue
         sent_lengths.append(len(sent_tokens))
         commas_per_sent.append(sent_commas)
-        if len(sent_tokens) >= 2 and (sent_tokens[-2], sent_tokens[-1]) in clause_endings:
+        if version == "0x21":
+            if is_v2_clause_boundary(sent_tokens, carrier_id):
+                clause_boundary_hits += 1
+        elif len(sent_tokens) >= 2 and (sent_tokens[-2], sent_tokens[-1]) in clause_endings:
             clause_boundary_hits += 1
 
     if not sent_lengths:
@@ -351,9 +391,16 @@ def detect_f4_punctuation_cadence(dispatch_text: str, carrier_id: int) -> F4Metr
 def detect_f5_opening_and_sixth_token(
     dispatch_texts: Iterable[str],
     carrier_id: int,
+    *,
+    version: str = "0x20",
+    include_decoy_lexicon: bool = True,
 ) -> F5Metrics:
     """Measure opening 5-gram entropy and token-index-5 vocabulary exposure gap."""
-    vocab = build_carrier_vocab(carrier_id)
+    vocab = _resolve_vocab(
+        carrier_id,
+        version=version,
+        include_decoy_lexicon=include_decoy_lexicon,
+    )
     opening_counts: Counter[tuple[str, ...]] = Counter()
     tok5_in = 0
     surr_0_4_in = 0
