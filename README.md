@@ -1,18 +1,20 @@
 # Sebald 2.0
 
+[![Version: v1.2.0](https://img.shields.io/badge/Version-v1.2.0-2c3e50?style=flat-square)](#repository-layout--roadmap)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![TypeScript + WASM](https://img.shields.io/badge/TypeScript%20%2B%20WASM-web%2F-3178C6?style=flat-square&logo=typescript&logoColor=white)](#static-client-side-web-app-web-v120)
 [![pyca/cryptography 51.0.1](https://img.shields.io/badge/pyca%2Fcryptography-51.0.1-6b5b45?style=flat-square)](https://cryptography.io/)
 [![KDF: Argon2id](https://img.shields.io/badge/KDF-Argon2id%20(RFC%209106)-4a5568?style=flat-square)](https://datatracker.ietf.org/doc/html/rfc9106)
 [![Cipher: AES-256-GCM](https://img.shields.io/badge/Cipher-AES--256--GCM-8b6f47?style=flat-square)](#cryptographic-architecture)
 [![Tests: pytest 9.2.0](https://img.shields.io/badge/Tests-pytest%209.2.0-0A9EDC?style=flat-square&logo=pytest&logoColor=white)](https://docs.pytest.org/)
 [![FastAPI 0.168.4](https://img.shields.io/badge/FastAPI-0.168.4-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Uvicorn 0.58.0](https://img.shields.io/badge/Uvicorn-0.58.0-499848?style=flat-square)](https://www.uvicorn.org/)
-[![Runtime: Local-First | Offline](https://img.shields.io/badge/Runtime-Local--First%20%7C%20Offline-2f363d?style=flat-square)](#threat-model)
+[![Runtime: Local-First | Offline](https://img.shields.io/badge/Runtime-Local--First%20%7C%20Offline-2f363d?style=flat-square)](#threat-model-t0t2--steganalysis-report)
 [![World: Quiet Here](https://img.shields.io/badge/World-Quiet%20Here-2f363d?style=flat-square)](#)
 
-**Sebald 2.0** is a local-first Python 3.12+ authenticated encryption and linguistic steganography utility. It preserves the dry, mid-century charm of concealing dispatches inside curiously formal archival documents while separating cryptographic confidentiality from steganographic obscurity.
+**Sebald 2.0** (`v1.2.0`) is a local-first authenticated encryption and linguistic steganography suite shipping both a Python 3.12+ CLI / loopback FastAPI web app and a zero-knowledge static browser client (`web/`, TypeScript + Web Crypto + single-threaded WASM `Argon2id`). It preserves the dry, mid-century charm of concealing dispatches inside curiously formal archival documents while separating cryptographic confidentiality from steganographic obscurity.
 
-Classic fixed-stride null ciphers fail the moment an observer tests regular word intervals after an obvious cue: plaintext spills out immediately. Sebald 2.0 encrypts every dispatch first with vetted symmetric authenticated encryption (`Argon2id` + `HKDF-SHA256` + `AES-256-GCM`), then embeds the resulting authenticated wire frame across a per-message permuted 2,048-word lexicon using keyed variable strides inside selectable archival document formats—or inside your own prose via Custom Cover Mode.
+Classic fixed-stride null ciphers fail the moment an observer tests regular word intervals after an obvious cue: plaintext spills out immediately. Sebald 2.0 encrypts every dispatch first with vetted symmetric authenticated encryption (`Argon2id` + `HKDF-SHA256` + `AES-256-GCM`), then embeds the resulting authenticated wire frame across a per-message permuted 2,048-word lexicon using keyed variable strides—rendered as grammatical `0x21` singular-noun cover prose across all six built-in archival carriers (`0x00`–`0x05`), or woven into your own prose via `0x20` Custom Cover Mode (`0xFE`).
 
 ---
 
@@ -25,10 +27,12 @@ All primitives are sourced directly from pinned `pyca/cryptography` (`51.0.1`). 
 Every dispatch opens with a 19-byte public preamble packed into 14 canonical 11-bit lexicon slots (`14 × 11 = 154 bits`, leaving 2 trailing zero pad bits strictly verified on decode). The entire 19-byte preamble is passed verbatim as **AES-256-GCM Associated Data (AAD)**.
 
 ```text
-+---------------+---------------+---------------+------------------------------------+
-| Byte 0 (8 b)  | Byte 1 (8 b)  | Byte 2 (8 b)  | Bytes 3..18 (128 b / 16 bytes)     |
-| version=0x20  | header_flags  | carrier_id    | salt = os.urandom(16)              |
-+---------------+---------------+---------------+------------------------------------+
++-----------------+---------------+---------------+------------------------------------+
+| Byte 0 (8 b)    | Byte 1 (8 b)  | Byte 2 (8 b)  | Bytes 3..18 (128 b / 16 bytes)     |
+| version=0x21|20 | header_flags  | carrier_id    | salt = os.urandom(16)              |
++-----------------+---------------+---------------+------------------------------------+
+  0x21 = built-in carriers (0x00..0x05) over lexicon_v2_nouns.txt (grammatical cover)
+  0x20 = Custom Cover (0xFE) and legacy decode over lexicon_v1.txt
 
 Byte 1 — header_flags (MSB bit 7 -> LSB bit 0):
   bit:     7         6   5   4         3   2         1   0
@@ -40,12 +44,16 @@ Byte 1 — header_flags (MSB bit 7 -> LSB bit 0):
          1=PQC*   001..111=reject   else reject 01 =  64 B (Standard)
                                                 10 = 128 B (Extended)
                                                 11 = 256 B (Maximum)
-         (*mode=1 reserved for future post-v1.0 hybrid ML-KEM-768 track; rejected pre-KDF in v1.0.0)
+         (*mode=1 reserved for future post-v1.x hybrid ML-KEM-768 track; rejected pre-KDF in v1.x)
 ```
 
 ### 2. Pre-KDF Allowlist Gate
 
-Before `Argon2id` is ever invoked, `parse_and_validate_preamble()` validates `version == 0x20`, `mode == 0`, `kdf_profile == 0`, `reserved == 0`, `bucket_id ∈ {0, 1, 2, 3}`, and `carrier_id ∈ {0x00..0x05, 0xFE}`. Crafted or corrupted headers are rejected immediately without spending memory or CPU on key derivation.
+Before `Argon2id` is ever invoked, `resolve_preamble_pre_kdf()` performs dual-version allowlist resolution in order:
+1. Attempt **`0x21`** decoding over `lexicon_v2_nouns.txt`, requiring `version == 0x21`, `mode == 0`, `kdf_profile == 0`, `reserved == 0`, `bucket_id ∈ {0, 1, 2, 3}`, and `carrier_id ∈ {0x00..0x05}`. Combinations such as `(0x21, 0xFE)` are rejected pre-KDF with `0` `Argon2id` calls.
+2. Otherwise attempt **`0x20`** decoding over `lexicon_v1.txt`, requiring `version == 0x20`, `mode == 0`, `kdf_profile == 0`, `reserved == 0`, `bucket_id ∈ {0, 1, 2, 3}`, and `carrier_id ∈ {0x00..0x05, 0xFE}`.
+
+Crafted or corrupted headers are rejected immediately without spending memory or CPU on key derivation.
 
 ### 3. Key Derivation & Domain Separation
 
@@ -80,12 +88,19 @@ AES-256-GCM Wire Frame (B + 30 bytes):
 
 ## Steganographic Codec & Lexicon
 
-### Versioned 2,048-Word Lexicon (11 Bits per Slot)
+### Versioned 2,048-Word Lexicons (11 Bits per Slot)
 
-* Stored offline at `src/sebald_core/data/lexicon_v1.txt` (zero OS dictionary dependency at runtime).
-* Strictly 2,048 unique lowercase ASCII words matching `^[a-z]+$`, sorted ascending, with no contractions, apostrophes, hyphens, accents, or proper nouns.
-* Integrity-verified on every load via constant-time `hmac.compare_digest` against the locked digest:
+Both lexicons ship offline under `src/sebald_core/data/` (single-source bundled into `web/` via Vite at build time), contain strictly 2,048 unique lowercase ASCII words matching `^[a-z]+$` sorted ascending, and are integrity-verified on every load via constant-time comparison:
+
+* **`lexicon_v2_nouns.txt` (`0x21` grammatical cover, carriers `0x00`–`0x05`):** Countable singular nouns matching natural noun-slot contexts in bridge grammars.
+  `LEXICON_V2_SHA256 = f0f19632da2bb06e0ae4ac2911c36af500f4b7f08b77cf2e679faac43e88d73f`
+* **`lexicon_v1.txt` (`0x20` legacy decode & `0xFE` Custom Cover Mode):** Original balanced archival vocabulary.
   `LEXICON_V1_SHA256 = a629cb8fbafed3b0177c7c77b01d203f767d902c28c4b11c87c52cd3de20b74a`
+
+### `0x21` Length-Indexed Bridge Grammar
+
+* Built-in carriers (`0x00`–`0x05`) render prose via deterministic, length-indexed bridge grammars (`sebald_core/grammar.py`, mirrored identically in `web/src/core/grammar.ts` and verified by `grammar_parity.test.ts`).
+* Non-codeword noun slots are filled with **decoy nouns** drawn from `lexicon_v2_nouns.txt` (eliminating blind lexicon-membership filtering), paired with **vowel-agnostic determiners** (zero bare `a`/`an` collisions), **clause-aware punctuation** (breaking fixed comma-offset cadences and ending sentences at clause boundaries), and **zero non-function 5-gram repeats**.
 
 ### 11-Bit Big-Endian Packing & Bias-Free Strides
 
@@ -113,15 +128,15 @@ To survive chat apps, email clients, and rich-text editors, encoder and decoder 
 
 ## Media-Format Carriers
 
-| Carrier ID | CLI Slug | Format Name | Framing | Description |
-| :---: | :--- | :--- | :---: | :--- |
-| `0x00` | `neutral` | Neutral Archival Prose | Unframed | Sprint 1 baseline archival paragraphs |
-| `0x01` | `correspondence` | Archival Correspondence | Framed | Typed mid-century office memorandum with filing ref and sign-off |
-| `0x02` | `field-log` | Naturalist Field Log | Framed | Observatory and expedition notebook with weather and botanical notes |
-| `0x03` | `playbill` | Theatrical Playbill / Critique | Framed | Opening-night programme notice and dry, unimpressed arts column |
-| `0x04` | `culinary` | Culinary Notice / Recipe Card | Framed | Oddly formal household provisioning sheet and pantry card |
-| `0x05` | `manifest` | Inventory Manifest / Errata Slip | Framed | Warehouse audit catalog addendum with crate notes and errata framing |
-| `0xFE` | `custom` | Custom Cover Mode | Unframed | Weaves codewords into user-supplied prose, preserving punctuation & casing |
+| Carrier ID | Wire | CLI Slug | Format Name | Framing | Description |
+| :---: | :---: | :--- | :--- | :---: | :--- |
+| `0x00` | `0x21` | `neutral` | Neutral Archival Prose | Unframed | Grammatical neutral archival prose over `lexicon_v2_nouns.txt` |
+| `0x01` | `0x21` | `correspondence` | Archival Correspondence | Framed | Typed mid-century office memorandum with filing ref and sign-off |
+| `0x02` | `0x21` | `field-log` | Naturalist Field Log | Framed | Observatory and expedition notebook with weather and botanical notes |
+| `0x03` | `0x21` | `playbill` | Theatrical Playbill / Critique | Framed | Opening-night programme notice and dry, unimpressed arts column |
+| `0x04` | `0x21` | `culinary` | Culinary Notice / Recipe Card | Framed | Oddly formal household provisioning sheet and pantry card |
+| `0x05` | `0x21` | `manifest` | Inventory Manifest / Errata Slip | Framed | Warehouse audit catalog addendum with crate notes and errata framing |
+| `0xFE` | `0x20` | `custom` | Custom Cover Mode | Unframed | Weaves codewords into user-supplied prose via `0x20` positional weaving, preserving punctuation & casing |
 
 ---
 
@@ -193,7 +208,8 @@ PORT=9000 ./scripts/run_local.sh
 `scripts/run_local.sh` validates `--port` and refuses any non-loopback `--host` before checking `.venv/bin/sebald-web` (printing Ubuntu 24.04 PEP 668 setup instructions if `.venv` is not yet initialized).
 
 * **Dual Switchable Themes:** *Gaslight Room* (dark charcoal & brass) and *Archival Folio* (parchment & iron-gall ink).
-* **Live Budget Meter:** Real-time UTF-8 byte counter and bucket tier indicator (`Micro` / `Standard` / `Extended` / `Maximum`) with explicit over-budget handling above 256 B.
+* **Live Budget Meter & Protocol Telemetry:** Real-time UTF-8 byte counter and bucket tier indicator (`Micro` / `Standard` / `Extended` / `Maximum`) with explicit over-budget handling above 256 B, plus `0x21`/`0x20` wire protocol telemetry on encode and decode.
+* **Offline Passphrase Strength Meter (WS6):** Live local-only strength meter beneath the Encode passphrase field with an explicit weak-passphrase confirmation toggle (`allow_weak_passphrase`); zero server keystroke calls, zero secret persistence, and Decode is never blocked.
 * **Reveal Cadence Preview:** Local-only client-side highlighter distinguishing preamble slots (14) from payload slots without altering exported text.
 * **Stealth Copy Body Only:** Alongside `Copy`, copies strictly the body prose without `V.F.D.` headers or boundary markers (enabled for framed carriers `0x01`–`0x05`; disabled with tooltip on unframed carriers `0x00`/`0xFE`).
 * **Offline Exports:** Download `.txt`, `.md`, or printable `Folio .html` cards directly in the browser.
@@ -216,9 +232,9 @@ npm test
 npm run preview
 ```
 
-* Full visual and functional parity with the `v1.0.0` Dispatch Desk: *Gaslight Room* & *Archival Folio* themes (`localStorage["vfd-theme"]` only), live UTF-8 byte/bucket meter, all 7 media-format carriers (`0x00`–`0x05`, `0xFE`), **Reveal Cadence** highlighter, **Copy Body Only**, and `.txt`/`.md`/`Folio .html` exports.
+* Full visual and functional parity with the `v1.2.0` Dispatch Desk: *Gaslight Room* & *Archival Folio* themes (`localStorage["vfd-theme"]` only), live UTF-8 byte/bucket meter, offline passphrase strength meter & weak-passphrase confirmation toggle, all 7 media-format carriers (`0x00`–`0x05` on `0x21`, `0xFE` on `0x20`), `0x21`/`0x20` protocol telemetry, **Reveal Cadence** highlighter, **Copy Body Only**, and `.txt`/`.md`/`Folio .html` exports.
 * Production static hosting is configured at the repo root via `firebase.json` (`hosting.public: "web/dist"`) with strict CSP (`'wasm-unsafe-eval'`, `default-src 'self'`, `worker-src 'self'`, `frame-ancestors 'none'`), `nosniff`, `no-referrer`, and `Permissions-Policy`.
-* Deployment and UAT runbook: [docs/HOSTING_HANDOFF.md](file:///home/andrew/Sebald/docs/HOSTING_HANDOFF.md).
+* Deployment and UAT runbook: [docs/HOSTING_HANDOFF.md](docs/HOSTING_HANDOFF.md).
 
 ---
 
@@ -238,7 +254,7 @@ npm run preview
 
 ### Quantitative Before (`0x20`) vs. After (`0x21`) Steganalysis Report
 
-Measured offline from committed baselines [v0x20_baseline.json](file:///home/andrew/Sebald/tests/steganalysis/baselines/v0x20_baseline.json) (`24` cells × `50` = **`1,200` dispatches**) and [v0x21_report.json](file:///home/andrew/Sebald/tests/steganalysis/baselines/v0x21_report.json) (`24` cells × `1,000` = **`24,000` dispatches**):
+Measured offline from committed baselines [v0x20_baseline.json](tests/steganalysis/baselines/v0x20_baseline.json) (`24` cells × `50` = **`1,200` dispatches**) and [v0x21_report.json](tests/steganalysis/baselines/v0x21_report.json) (`24` cells × `1,000` = **`24,000` dispatches**):
 
 | Detector / Signal | Before (`0x20`, `1,200` dispatches) | After (`0x21`, `24,000` dispatches) | Outcome |
 | :--- | :---: | :---: | :--- |
@@ -274,21 +290,28 @@ Measured offline from committed baselines [v0x20_baseline.json](file:///home/and
 
 ```text
 scripts/
-  run_local.sh       # Loopback-only 127.0.0.1 launcher for Ubuntu 24.04 (.venv/bin/sebald-web)
+  run_local.sh                   # Loopback-only 127.0.0.1 launcher for Ubuntu 24.04 (.venv/bin/sebald-web)
+  export_interop_vectors.py      # Deterministic 0x20 & 0x21 Python -> TS interop vector generator
+  run_steganalysis_benchmark.py  # Offline F1-F5 & F7 steganalysis benchmark runner
 src/
-  sebald_core/       # Binary preamble, Argon2id/HKDF/AES-GCM, 2,048-word lexicon, stego codec, tokenizer
-  sebald_carriers/   # Carrier protocol, registry, 5 curated V.F.D. formats, Custom Cover weaver
-  sebald_cli/        # argparse CLI (encode [--body-only], decode, capacity, formats)
-  sebald_web/        # FastAPI loopback server (127.0.0.1), offline Dispatch Desk UI, templates & static assets
-tests/               # Adversarial crypto, lexicon, tokenizer, carrier, stego, CLI, web API, and launcher tests
+  sebald_core/                   # Preamble, Argon2id/HKDF/AES-GCM, lexicons (v1 & v2), grammar.py, passphrase.py, stego.py, tokenize.py
+    data/
+      lexicon_v1.txt             # Locked 2,048-word archival lexicon (0x20 legacy & 0xFE Custom Cover)
+      lexicon_v2_nouns.txt       # Locked 2,048-word countable singular-noun lexicon (0x21 built-in carriers)
+  sebald_carriers/               # Carrier protocol, registry, 5 curated V.F.D. formats, Custom Cover weaver
+  sebald_cli/                    # argparse CLI (encode [--body-only] [--allow-weak-passphrase], decode, capacity, formats)
+  sebald_web/                    # FastAPI loopback server (127.0.0.1), offline Dispatch Desk UI, templates & static assets
+tests/                           # Adversarial crypto, passphrase, lexicon, tokenizer, carrier, stego, CLI, web API, and launcher tests
+  steganalysis/                  # F1-F5/F7 detectors, baselines (v0x20_baseline.json, v0x21_report.json), frozen 0x20 fixture
+  vectors/                       # Deterministic golden interop vectors (v1_interop.json, v2_interop.json)
 docs/
   PROJECT_OVERVIEW.md
-  HOSTING_HANDOFF.md # Firebase Hosting deployment & verification runbook (whalegames.net)
-firebase.json        # Root Firebase Hosting config (strict CSP, security & cache headers)
-web/                 # Standalone v1.1.0 client-side Vite + TypeScript + WASM Argon2id Dispatch Desk
-  index.html         # Bureaucratic Nocturne UI shell
-  src/               # core/, carriers/, worker/, ui/, styles.css, main.ts
-  tests/             # Interop vectors, adversarial crypto, carrier, worker & static/hosting audits
+  HOSTING_HANDOFF.md             # Firebase Hosting deployment & verification runbook (whalegames.net)
+firebase.json                    # Root Firebase Hosting config (strict CSP, security & cache headers)
+web/                             # Standalone v1.2.0 client-side Vite + TypeScript + WASM Argon2id Dispatch Desk
+  index.html                     # Bureaucratic Nocturne UI shell
+  src/                           # core/ (incl. grammar.ts, passphrase.ts), carriers/, worker/, ui/, styles.css, main.ts
+  tests/                         # Interop vectors, grammar/passphrase parity, crypto, carrier, worker & static/hosting audits
 ```
 
 * **Sprint 1 — Core Crypto, Stego Codec, Lexicon & CLI:** Complete (`67` tests)
@@ -300,4 +323,4 @@ web/                 # Standalone v1.1.0 client-side Vite + TypeScript + WASM Ar
 * **Sprint 7 (`v1.2-alpha.1`) — Steganalysis Harness & `lexicon_v2` Foundation:** Complete — automated offline steganalysis harness (`tests/steganalysis/`, `scripts/run_steganalysis_benchmark.py`) covering F1–F5 & F7, synthetic frozen `0x20` regression vector (`tests/steganalysis/fixtures/frozen_v0x20_dispatch.json`), committed `v0x20_baseline.json`, and curated 2,048-word countable singular-noun lexicon (`src/sebald_core/data/lexicon_v2_nouns.txt`, SHA-256 verified via `load_lexicon_v2()`).
 * **Sprint 8 (`v1.2-alpha.2`) — `0x21` Grammatical Cover Engine:** Complete — single singular-noun lexicon + length-indexed bridge grammars across carriers `0x00`–`0x05`; `0xFE` Custom Cover stays on `0x20` positional weaving with explicit CLI/UI disclosure; full 1,000-dispatch/carrier/tier comparison (`v0x21_report.json`, `24,000` dispatches) against `v0x20_baseline.json`.
 * **Sprint 9 (`v1.2-beta`) — TypeScript `0x21` Engine & Bidirectional Interop:** Complete — single-source lexicon Vite plugin for `lexicon_v1.txt` + `lexicon_v2_nouns.txt` (constant-time XOR SHA-256 checks); deterministic `0x20` + `0x21` interop vectors; full `0x21` codec and all 6 bridge grammars ported to `web/src/` with `grammar_parity.test.ts` and bidirectional interop.
-* **Sprint 10 (`v1.2.0`) — Passphrase Guardrails, Threat Model & Release:** Complete — zero-dependency shared offline passphrase strength estimator (Python + TypeScript + `app.js` parity); CLI warning + `--allow-weak-passphrase` flag; Web UI live local-only strength meter & explicit confirmation toggle (`WEAK_PASSPHRASE`); candid T0–T2 threat model and before/after steganalysis report in `README.md`, `docs/PROJECT_OVERVIEW.md`, and `docs/HOSTING_HANDOFF.md`; bumped Python and web to `1.2.0` ready to tag `v1.2.0` for Secure Data Research deployment (`whalegames.net`).
+* **Sprint 10 (`v1.2.0`) — Passphrase Guardrails, Threat Model & Release:** Complete — zero-dependency shared offline passphrase strength estimator (Python + TypeScript + `app.js` parity); CLI warning + `--allow-weak-passphrase` flag; Web UI live local-only strength meter & explicit confirmation toggle (`WEAK_PASSPHRASE`); candid T0–T2 threat model and before/after steganalysis report in `README.md`, `docs/PROJECT_OVERVIEW.md`, and `docs/HOSTING_HANDOFF.md`; bumped Python and web to `1.2.0` and tagged `v1.2.0` (`168` Python + `37` Web Vitest tests) for Secure Data Research deployment (`whalegames.net`).
