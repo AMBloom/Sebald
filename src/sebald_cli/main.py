@@ -15,7 +15,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from sebald_carriers import encode_with_carrier, get_carrier, list_carriers, resolve_carrier
+from sebald_core.crypto import MAX_PLAINTEXT_BYTES, validate_passphrase
 from sebald_core.errors import BudgetError, ConfigError, SebaldVerificationError
+from sebald_core.passphrase import estimate_passphrase_strength
 from sebald_core.stego import capacity_table, decode_dispatch
 from sebald_core.tokenize import extract_dispatch_body
 
@@ -106,6 +108,31 @@ def _cmd_encode(args: argparse.Namespace) -> int:
     cover_text = _read_text_input(args.cover_file) if args.cover_file is not None else None
     passphrase = _read_passphrase(args)
     plaintext = _read_text_input(args.input)
+
+    # Validate non-empty passphrase and plaintext byte budget before strength check.
+    validate_passphrase(passphrase)
+    plaintext_len = len(plaintext.encode("utf-8"))
+    if plaintext_len > MAX_PLAINTEXT_BYTES:
+        raise BudgetError(
+            f"Plaintext length ({plaintext_len} bytes) exceeds maximum {MAX_PLAINTEXT_BYTES} UTF-8 bytes."
+        )
+
+    assessment = estimate_passphrase_strength(passphrase)
+    if assessment.is_weak:
+        if not args.allow_weak_passphrase:
+            guidance_text = " ".join(assessment.guidance)
+            print(
+                f"V.F.D. // WEAK PASSPHRASE: {assessment.label}. {guidance_text} "
+                "Pass --allow-weak-passphrase to override.",
+                file=sys.stderr,
+            )
+            return 2
+        print(
+            f"V.F.D. // ADVISORY: Proceeding with weak passphrase ({assessment.label}) "
+            "via --allow-weak-passphrase.",
+            file=sys.stderr,
+        )
+
     result = encode_with_carrier(
         plaintext,
         passphrase,
@@ -209,6 +236,11 @@ def build_parser() -> argparse.ArgumentParser:
             "Strip document chrome and BEGIN/END DISPATCH BODY markers on framed "
             "carriers (0x01-0x05) to emit pure prose. No-op for unframed carriers (0x00/0xFE)."
         ),
+    )
+    enc.add_argument(
+        "--allow-weak-passphrase",
+        action="store_true",
+        help="Permit encoding with a weak passphrase (prints an advisory warning to stderr).",
     )
     enc.add_argument("--telemetry", action="store_true", help="Print non-secret slot telemetry to stderr.")
     _add_passphrase_args(enc)

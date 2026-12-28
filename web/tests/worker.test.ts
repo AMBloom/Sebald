@@ -6,6 +6,7 @@ import {
   SebaldError,
   SebaldVerificationError,
   VERIFICATION_FAILED_MESSAGE,
+  WeakPassphraseError,
 } from "../src/core/errors";
 import { SebaldWorkerClient, type WorkerLike } from "../src/worker/client";
 import { handleWorkerRequest } from "../src/worker/handler";
@@ -73,7 +74,7 @@ describe("Web Worker Handler & Client Contract", () => {
       expect(capRes.result.tiers.length).toBe(4);
     }
 
-    const secretPw = "worker-super-secret-passphrase";
+    const secretPw = "worker-harbor-lantern-seal";
     const encRes = await handleWorkerRequest({
       id: 3,
       type: "encode",
@@ -136,7 +137,7 @@ describe("Web Worker Handler & Client Contract", () => {
       client.capacity(),
       client.encode({
         plaintext: "Concurrent worker check.",
-        passphrase: "client-pw",
+        passphrase: "client-harbor-lantern-key",
         carrierId: 0x02,
       }),
     ]);
@@ -149,7 +150,7 @@ describe("Web Worker Handler & Client Contract", () => {
 
     const decoded = await client.decode({
       dispatchText: encoded.dispatch_text,
-      passphrase: "client-pw",
+      passphrase: "client-harbor-lantern-key",
     });
     expect(decoded.plaintext).toBe("Concurrent worker check.");
 
@@ -160,6 +161,16 @@ describe("Web Worker Handler & Client Contract", () => {
       }),
     ).rejects.toBeInstanceOf(SebaldVerificationError);
 
+    // Weak passphrase rejected without override
+    await expect(
+      client.encode({
+        plaintext: "weak check",
+        passphrase: "alpha beta gamma",
+        carrierId: "neutral",
+      }),
+    ).rejects.toBeInstanceOf(WeakPassphraseError);
+
+    // Over-budget takes precedence over weak passphrase
     await expect(
       client.encode({
         plaintext: "a".repeat(257),
@@ -167,6 +178,19 @@ describe("Web Worker Handler & Client Contract", () => {
         carrierId: "neutral",
       }),
     ).rejects.toBeInstanceOf(BudgetError);
+
+    // Weak passphrase succeeds with explicit override and decodes without restriction
+    const weakEncoded = await client.encode({
+      plaintext: "weak override ok",
+      passphrase: "alpha beta gamma",
+      carrierId: "neutral",
+      allowWeakPassphrase: true,
+    });
+    const weakDecoded = await client.decode({
+      dispatchText: weakEncoded.dispatch_text,
+      passphrase: "alpha beta gamma",
+    });
+    expect(weakDecoded.plaintext).toBe("weak override ok");
 
     await expect(
       client.encode({

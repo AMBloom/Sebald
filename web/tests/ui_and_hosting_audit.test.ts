@@ -158,12 +158,14 @@ describe("Source Asset Security Audit", () => {
 
     const indexHtml = fs.readFileSync(indexPath, "utf-8");
     expect(indexHtml).toContain('id="btn-copy-body"');
+    expect(indexHtml).toContain('id="passphrase-strength"');
+    expect(indexHtml).toContain('id="allow-weak-passphrase"');
     expect(indexHtml).toContain('id="tele-protocol"');
     expect(indexHtml).toContain('id="dec-tele-protocol"');
     expect(indexHtml).toContain(
       "Note: Custom Cover (0xFE) preserves user prose via wire version 0x20 positional weaving over lexicon_v1 rather than 0x21 grammatical blending.",
     );
-    expect(indexHtml).toContain(">v1.1.0<");
+    expect(indexHtml).toContain(">v1.2.0<");
     expect(indexHtml).toContain("100% Client-Side");
     const passwordInputs =
       indexHtml.match(/<input\b[^>]*type="password"[^>]*>/g) ?? [];
@@ -173,7 +175,7 @@ describe("Source Asset Security Audit", () => {
     }
 
     const mainTs = fs.readFileSync(path.join(webDir, "src/main.ts"), "utf-8");
-    expect(mainTs).toContain('CLIENT_VERSION = "1.1.0"');
+    expect(mainTs).toContain('CLIENT_VERSION = "1.2.0"');
     expect(mainTs).toContain("Array.from(");
     expect(mainTs).toContain("createTextNode");
     expect(mainTs).toContain("btn-copy-body");

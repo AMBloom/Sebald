@@ -12,12 +12,15 @@ import {
   listCarriers,
   resolveCarrier,
 } from "../carriers/index";
+import { MAX_PLAINTEXT_BYTES, validatePassphrase } from "../core/crypto";
 import {
   BudgetError,
   ConfigError,
   SebaldVerificationError,
   VERIFICATION_FAILED_MESSAGE,
+  WeakPassphraseError,
 } from "../core/errors";
+import { estimatePassphraseStrength } from "../core/passphrase";
 import {
   capacityTable,
   computeHighlightSpans,
@@ -75,6 +78,9 @@ function _serializeError(err: unknown, mode: "encode" | "decode" | "other"): Ser
     };
   }
 
+  if (err instanceof WeakPassphraseError) {
+    return { code: "WEAK_PASSPHRASE", message: err.message };
+  }
   if (err instanceof BudgetError) {
     return { code: "BUDGET_EXCEEDED", message: err.message };
   }
@@ -111,8 +117,14 @@ export async function handleWorkerRequest(
         };
       }
       case "encode": {
-        const { plaintext, passphrase, carrierId, bucketOverride, coverText } =
-          request.payload;
+        const {
+          plaintext,
+          passphrase,
+          carrierId,
+          bucketOverride,
+          coverText,
+          allowWeakPassphrase,
+        } = request.payload;
         const carrier = _resolveCarrierInput(carrierId);
 
         let resolvedCover: string | null = null;
@@ -133,6 +145,19 @@ export async function handleWorkerRequest(
           throw new ConfigError(
             `Format '${carrier.info.slug}' (0x${carrier.info.carrierId.toString(16).padStart(2, "0")}) does not accept cover text.`,
           );
+        }
+
+        validatePassphrase(passphrase);
+        const plaintextLen = new TextEncoder().encode(plaintext).length;
+        if (plaintextLen > MAX_PLAINTEXT_BYTES) {
+          throw new BudgetError(
+            `Plaintext length (${plaintextLen} bytes) exceeds maximum ${MAX_PLAINTEXT_BYTES} UTF-8 bytes.`,
+          );
+        }
+
+        const assessment = estimatePassphraseStrength(passphrase);
+        if (assessment.isWeak && allowWeakPassphrase !== true) {
+          throw new WeakPassphraseError();
         }
 
         const result = await encodeWithCarrier(plaintext, passphrase, {

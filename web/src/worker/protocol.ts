@@ -6,6 +6,7 @@ export type SerializedErrorCode =
   | "VERIFICATION_FAILED"
   | "BUDGET_EXCEEDED"
   | "CONFIGURATION_ERROR"
+  | "WEAK_PASSPHRASE"
   | "INTERNAL_ERROR";
 
 export interface SerializedError {
@@ -29,6 +30,7 @@ export interface EncodePayload {
   readonly carrierId: number | string;
   readonly bucketOverride?: number | null;
   readonly coverText?: string | null;
+  readonly allowWeakPassphrase?: boolean;
 }
 
 export interface DecodePayload {

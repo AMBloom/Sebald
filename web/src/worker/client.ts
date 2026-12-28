@@ -5,6 +5,7 @@ import {
   ConfigError,
   SebaldError,
   SebaldVerificationError,
+  WeakPassphraseError,
 } from "../core/errors";
 import type {
   CapacityResultPayload,
@@ -45,6 +46,8 @@ function _reconstructError(err: SerializedError): Error {
       return new BudgetError(err.message);
     case "CONFIGURATION_ERROR":
       return new ConfigError(err.message);
+    case "WEAK_PASSPHRASE":
+      return new WeakPassphraseError(err.message);
     case "INTERNAL_ERROR":
       return new SebaldError(err.message);
   }

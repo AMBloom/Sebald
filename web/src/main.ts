@@ -1,5 +1,5 @@
 /**
- * Sebald 2.0 (v1.1.0) — Static Client-Side Dispatch Desk Controller.
+ * Sebald 2.0 (v1.2.0) — Static Client-Side Dispatch Desk Controller.
  *
  * 100% client-side execution via SebaldWorkerClient (Web Crypto + single-threaded
  * WASM Argon2id in a dedicated module Web Worker). Zero outbound network calls.
@@ -11,6 +11,7 @@ import {
   BudgetError,
   ConfigError,
   VERIFICATION_FAILED_MESSAGE,
+  WeakPassphraseError,
 } from "./core/errors";
 import {
   LEXICON_V1_SHA256,
@@ -18,6 +19,7 @@ import {
   PROTOCOL_VERSION,
   PROTOCOL_VERSION_V1,
   PROTOCOL_VERSION_V2,
+  estimatePassphraseStrength,
 } from "./core/index";
 import type { CapacityTier } from "./core/stego";
 import {
@@ -37,7 +39,7 @@ import type {
   SerializedCarrierInfo,
 } from "./worker/protocol";
 
-export const CLIENT_VERSION = "1.1.0";
+export const CLIENT_VERSION = "1.2.0";
 export {
   PROTOCOL_VERSION,
   PROTOCOL_VERSION_V1,
@@ -368,6 +370,67 @@ function renderEncodePreview(): void {
   preview.replaceChildren(fragment);
 }
 
+function resetPassphraseStrengthUI(): void {
+  const meter = requireEl<HTMLElement>("passphrase-strength");
+  const fill = requireEl<HTMLElement>("passphrase-strength-fill");
+  const label = requireEl<HTMLElement>("passphrase-strength-label");
+  const guidanceList = requireEl<HTMLElement>("passphrase-strength-guidance");
+  const confirmWrap = requireEl<HTMLElement>("weak-passphrase-confirm");
+  const confirmBox = requireEl<HTMLInputElement>("allow-weak-passphrase");
+  const submitBtn = requireEl<HTMLButtonElement>("encode-submit");
+  meter.hidden = true;
+  fill.className = "strength-fill";
+  label.textContent = "";
+  label.className = "strength-label";
+  guidanceList.replaceChildren();
+  guidanceList.hidden = true;
+  confirmWrap.hidden = true;
+  confirmBox.checked = false;
+  submitBtn.disabled = false;
+}
+
+function updatePassphraseStrength(): void {
+  const val = requireEl<HTMLInputElement>("encode-passphrase").value;
+  if (val === "") {
+    resetPassphraseStrengthUI();
+    return;
+  }
+  const assessment = estimatePassphraseStrength(val);
+  const meter = requireEl<HTMLElement>("passphrase-strength");
+  const fill = requireEl<HTMLElement>("passphrase-strength-fill");
+  const label = requireEl<HTMLElement>("passphrase-strength-label");
+  const guidanceList = requireEl<HTMLElement>("passphrase-strength-guidance");
+  const confirmWrap = requireEl<HTMLElement>("weak-passphrase-confirm");
+  const confirmBox = requireEl<HTMLInputElement>("allow-weak-passphrase");
+  const submitBtn = requireEl<HTMLButtonElement>("encode-submit");
+
+  meter.hidden = false;
+  fill.className = `strength-fill tier-${assessment.tier}`;
+  label.className = `strength-label tier-${assessment.tier}`;
+  label.textContent = assessment.label;
+
+  guidanceList.replaceChildren();
+  if (assessment.isWeak && assessment.guidance.length > 0) {
+    for (const tip of assessment.guidance) {
+      const li = document.createElement("li");
+      li.textContent = tip;
+      guidanceList.append(li);
+    }
+    guidanceList.hidden = false;
+  } else {
+    guidanceList.hidden = true;
+  }
+
+  if (assessment.isWeak) {
+    confirmWrap.hidden = false;
+    submitBtn.disabled = !confirmBox.checked;
+  } else {
+    confirmWrap.hidden = true;
+    confirmBox.checked = false;
+    submitBtn.disabled = false;
+  }
+}
+
 function clearPassphrases(): void {
   const encPass = requireEl<HTMLInputElement>("encode-passphrase");
   const decPass = requireEl<HTMLInputElement>("decode-passphrase");
@@ -377,6 +440,7 @@ function clearPassphrases(): void {
   decPass.type = "password";
   requireEl<HTMLButtonElement>("toggle-encode-passphrase").textContent = "Show";
   requireEl<HTMLButtonElement>("toggle-decode-passphrase").textContent = "Show";
+  resetPassphraseStrengthUI();
 }
 
 function clearTransientErrors(): void {
@@ -532,6 +596,8 @@ async function handleEncodeSubmit(
         selectedFmt?.requires_cover_text === true
           ? requireEl<HTMLTextAreaElement>("custom-cover-text").value
           : null,
+      allowWeakPassphrase: requireEl<HTMLInputElement>("allow-weak-passphrase")
+        .checked,
     });
 
     state.encodeResult = data;
@@ -556,7 +622,11 @@ async function handleEncodeSubmit(
     updateCopyBodyButton();
     renderEncodePreview();
 
-    if (err instanceof BudgetError) {
+    if (err instanceof WeakPassphraseError) {
+      errorEl.textContent = err.message;
+      errorEl.hidden = false;
+      setStamp(statusStamp, "WEAK PASSPHRASE", "stamp-budget");
+    } else if (err instanceof BudgetError) {
       errorEl.textContent = err.message;
       errorEl.hidden = false;
       setStamp(statusStamp, "BUDGET EXCEEDED", "stamp-budget");
@@ -570,8 +640,8 @@ async function handleEncodeSubmit(
       setStamp(statusStamp, "CONFIGURATION ERROR", "stamp-failed");
     }
   } finally {
-    submitBtn.disabled = false;
     submitBtn.textContent = "Seal Dispatch";
+    updatePassphraseStrength();
   }
 }
 
@@ -646,6 +716,14 @@ async function init(): Promise<void> {
   requireEl<HTMLTextAreaElement>("encode-plaintext").addEventListener(
     "input",
     updateByteBudget,
+  );
+  requireEl<HTMLInputElement>("encode-passphrase").addEventListener(
+    "input",
+    updatePassphraseStrength,
+  );
+  requireEl<HTMLInputElement>("allow-weak-passphrase").addEventListener(
+    "change",
+    updatePassphraseStrength,
   );
   requireEl<HTMLSelectElement>("bucket-override").addEventListener(
     "change",

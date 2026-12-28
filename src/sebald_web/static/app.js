@@ -7,6 +7,208 @@ const BODY_START_MARKER = "--- BEGIN DISPATCH BODY ---";
 const BODY_END_MARKER = "--- END DISPATCH BODY ---";
 const textEncoder = new TextEncoder();
 
+// BEGIN_PASSPHRASE_ESTIMATOR
+const _PW_WEAK_THRESHOLD = 55;
+const _PW_WORD_SPLIT_RE = /[\s\-_./:,;]+/u;
+const _PW_YEAR_RE = /(?:19|20)\d{2}/;
+const _PW_WS_RE = /^\s$/u;
+const _PW_COMMON_EXACT = new Set([
+  "password", "passw0rd", "qwerty", "azerty", "asdfgh", "zxcvbn", "letmein",
+  "welcome", "admin", "login", "master", "dragon", "monkey", "shadow",
+  "football", "baseball", "iloveyou", "sunshine", "princess", "secret",
+  "passphrase", "sebald", "changeme", "default", "testing", "trustno1",
+  "123456", "1234567", "12345678", "123456789", "000000", "111111",
+  "654321", "987654", "correcthorse", "correcthorsebatterystaple", "abc123",
+]);
+const _PW_HIGH_RISK = [
+  "password", "passw0rd", "passphrase", "qwerty", "123456", "sebald",
+  "letmein", "admin", "welcome", "changeme", "correcthorse",
+];
+const _PW_KB_ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm", "1234567890"];
+const _PW_LABELS = {
+  empty: "No Passphrase Recorded",
+  deficient: "Insufficient Seal",
+  marginal: "Marginal Seal",
+  acceptable: "Standard Seal",
+  resolute: "Archive-Grade Seal",
+};
+
+function _pwIsLower(ch) { return ch >= "a" && ch <= "z"; }
+function _pwIsUpper(ch) { return ch >= "A" && ch <= "Z"; }
+function _pwIsDigit(ch) { return ch >= "0" && ch <= "9"; }
+function _pwSliceEq(chars, a, b, len) {
+  for (let o = 0; o < len; o += 1) {
+    if (chars[a + o] !== chars[b + o]) return false;
+  }
+  return true;
+}
+function _pwHasRepeatedChar(chars) {
+  for (let i = 0; i < chars.length - 2; i += 1) {
+    if (chars[i] === chars[i + 1] && chars[i + 1] === chars[i + 2]) return true;
+  }
+  return false;
+}
+function _pwHasRepeatedChunk(chars) {
+  const n = chars.length;
+  for (let k = 2; k <= 6; k += 1) {
+    if (n < k * 2) break;
+    for (let i = 0; i <= n - 2 * k; i += 1) {
+      if (_pwSliceEq(chars, i, i + k, k)) return true;
+    }
+    if (n >= k * 3) {
+      for (let i = 0; i <= n - k; i += 1) {
+        let count = 1;
+        let j = i + k;
+        while (j <= n - k) {
+          if (_pwSliceEq(chars, i, j, k)) {
+            count += 1;
+            if (count >= 3) return true;
+            j += k;
+          } else {
+            j += 1;
+          }
+        }
+      }
+    }
+  }
+  return false;
+}
+function _pwHasRun(lowered) {
+  const lchars = Array.from(lowered);
+  const n = lchars.length;
+  if (n < 4) return false;
+  for (let i = 0; i <= n - 4; i += 1) {
+    const c0 = lchars[i], c1 = lchars[i + 1], c2 = lchars[i + 2], c3 = lchars[i + 3];
+    if (
+      (_pwIsLower(c0) || _pwIsDigit(c0)) &&
+      (_pwIsLower(c1) || _pwIsDigit(c1)) &&
+      (_pwIsLower(c2) || _pwIsDigit(c2)) &&
+      (_pwIsLower(c3) || _pwIsDigit(c3))
+    ) {
+      const o0 = c0.charCodeAt(0), o1 = c1.charCodeAt(0), o2 = c2.charCodeAt(0), o3 = c3.charCodeAt(0);
+      if (
+        (o1 - o0 === 1 && o2 - o1 === 1 && o3 - o2 === 1) ||
+        (o0 - o1 === 1 && o1 - o2 === 1 && o2 - o3 === 1)
+      ) return true;
+    }
+  }
+  for (const row of _PW_KB_ROWS) {
+    const rev = Array.from(row).reverse().join("");
+    for (const target of [row, rev]) {
+      for (let i = 0; i <= target.length - 4; i += 1) {
+        if (lowered.includes(target.slice(i, i + 4))) return true;
+      }
+    }
+  }
+  return false;
+}
+function estimatePassphraseStrength(passphrase) {
+  if (typeof passphrase !== "string" || passphrase.trim() === "") {
+    return { tier: "empty", label: _PW_LABELS.empty, isWeak: true, guidance: ["Provide a non-empty passphrase."] };
+  }
+  const utf8Len = textEncoder.encode(passphrase).length;
+  const chars = Array.from(passphrase);
+  const charLen = chars.length;
+  const lowered = passphrase.toLowerCase();
+  let score = 0;
+  const guidance = [];
+  if (utf8Len < 8) {
+    guidance.push("Use at least 16 characters or 4+ distinct words.");
+  } else if (utf8Len < 12) {
+    score += 8;
+    guidance.push("Extend length to 16+ characters or 4+ distinct words.");
+  } else if (utf8Len < 16) {
+    score += 16;
+  } else if (utf8Len < 24) {
+    score += 28;
+  } else if (utf8Len < 32) {
+    score += 38;
+  } else {
+    score += 46;
+  }
+  const seenWords = new Set();
+  let totalWordChars = 0;
+  for (const token of lowered.split(_PW_WORD_SPLIT_RE)) {
+    const tokenLen = Array.from(token).length;
+    if (tokenLen >= 3 && !seenWords.has(token)) {
+      seenWords.add(token);
+      totalWordChars += tokenLen;
+    }
+  }
+  const uniqueWordCount = seenWords.size;
+  if (uniqueWordCount >= 4) {
+    score += totalWordChars >= 4 * uniqueWordCount ? 28 : 20;
+  } else if (uniqueWordCount === 3 && utf8Len < 24) {
+    guidance.push("Add a fourth distinct word to strengthen the passphrase.");
+  }
+  let hasLower = false, hasUpper = false, hasDigit = false, hasOther = false;
+  for (const ch of chars) {
+    if (_pwIsLower(ch)) hasLower = true;
+    else if (_pwIsUpper(ch)) hasUpper = true;
+    else if (_pwIsDigit(ch)) hasDigit = true;
+    else if (!_PW_WS_RE.test(ch)) hasOther = true;
+  }
+  const classes = Number(hasLower) + Number(hasUpper) + Number(hasDigit) + Number(hasOther);
+  if (classes === 2) score += 8;
+  else if (classes === 3) score += 16;
+  else if (classes >= 4) score += 24;
+  const uniqueChars = new Set(chars).size;
+  const ratioPct = Math.floor((uniqueChars * 100) / Math.max(1, charLen));
+  if (ratioPct >= 70) score += 6;
+  else if (ratioPct < 40 && charLen >= 6) {
+    score -= 15;
+    guidance.push("Avoid repeating the same characters or patterns.");
+  }
+  let alphaOnly = "", alnumOnly = "";
+  for (const ch of Array.from(lowered)) {
+    if (_pwIsLower(ch)) { alphaOnly += ch; alnumOnly += ch; }
+    else if (_pwIsDigit(ch)) { alnumOnly += ch; }
+  }
+  if (
+    _PW_COMMON_EXACT.has(alphaOnly) ||
+    _PW_COMMON_EXACT.has(alnumOnly) ||
+    ((uniqueWordCount < 4 || utf8Len < 20) && _PW_HIGH_RISK.some((s) => lowered.includes(s)))
+  ) {
+    score -= 35;
+    guidance.push("Avoid common words, keyboard layouts, or predictable terms.");
+  }
+  if (utf8Len < 20 && _PW_YEAR_RE.test(passphrase)) {
+    score -= 10;
+    guidance.push("Avoid predictable years or dates.");
+  }
+  if (_pwHasRepeatedChar(chars)) {
+    score -= 15;
+    guidance.push("Avoid repeated characters or chunks.");
+  }
+  if (_pwHasRepeatedChunk(chars)) {
+    score -= 15;
+    guidance.push("Avoid repeated characters or chunks.");
+  }
+  if (_pwHasRun(lowered)) {
+    score -= 15;
+    guidance.push("Avoid sequential letters, digits, or keyboard runs.");
+  }
+  const clamped = Math.max(0, Math.min(100, score));
+  const tier = clamped < 35 ? "deficient" : clamped < _PW_WEAK_THRESHOLD ? "marginal" : clamped < 80 ? "acceptable" : "resolute";
+  const isWeak = clamped < _PW_WEAK_THRESHOLD;
+  if (isWeak && guidance.length === 0) {
+    guidance.push("Add a fourth distinct word or mix character classes.");
+  }
+  const deduped = [];
+  if (isWeak) {
+    const seenG = new Set();
+    for (const item of guidance) {
+      if (!seenG.has(item)) {
+        seenG.add(item);
+        deduped.push(item);
+        if (deduped.length >= 3) break;
+      }
+    }
+  }
+  return { tier, label: _PW_LABELS[tier], isWeak, guidance: deduped };
+}
+// END_PASSPHRASE_ESTIMATOR
+
 const state = {
   formats: [],
   capacity: [],
@@ -320,6 +522,72 @@ function renderEncodePreview() {
   preview.replaceChildren(fragment);
 }
 
+function resetPassphraseStrengthUI() {
+  const meter = byId("passphrase-strength");
+  const fill = byId("passphrase-strength-fill");
+  const label = byId("passphrase-strength-label");
+  const guidanceList = byId("passphrase-strength-guidance");
+  const confirmWrap = byId("weak-passphrase-confirm");
+  const confirmBox = byId("allow-weak-passphrase");
+  const submitBtn = byId("encode-submit");
+  if (meter) meter.hidden = true;
+  if (fill) fill.className = "strength-fill";
+  if (label) {
+    label.textContent = "";
+    label.className = "strength-label";
+  }
+  if (guidanceList) {
+    guidanceList.replaceChildren();
+    guidanceList.hidden = true;
+  }
+  if (confirmWrap) confirmWrap.hidden = true;
+  if (confirmBox) confirmBox.checked = false;
+  if (submitBtn) submitBtn.disabled = false;
+}
+
+function updatePassphraseStrength() {
+  const passInput = byId("encode-passphrase");
+  const val = passInput ? passInput.value : "";
+  if (!val) {
+    resetPassphraseStrengthUI();
+    return;
+  }
+  const assessment = estimatePassphraseStrength(val);
+  const meter = byId("passphrase-strength");
+  const fill = byId("passphrase-strength-fill");
+  const label = byId("passphrase-strength-label");
+  const guidanceList = byId("passphrase-strength-guidance");
+  const confirmWrap = byId("weak-passphrase-confirm");
+  const confirmBox = byId("allow-weak-passphrase");
+  const submitBtn = byId("encode-submit");
+
+  meter.hidden = false;
+  fill.className = `strength-fill tier-${assessment.tier}`;
+  label.className = `strength-label tier-${assessment.tier}`;
+  label.textContent = assessment.label;
+
+  guidanceList.replaceChildren();
+  if (assessment.isWeak && assessment.guidance.length > 0) {
+    for (const tip of assessment.guidance) {
+      const li = document.createElement("li");
+      li.textContent = tip;
+      guidanceList.append(li);
+    }
+    guidanceList.hidden = false;
+  } else {
+    guidanceList.hidden = true;
+  }
+
+  if (assessment.isWeak) {
+    confirmWrap.hidden = false;
+    submitBtn.disabled = !confirmBox.checked;
+  } else {
+    confirmWrap.hidden = true;
+    confirmBox.checked = false;
+    submitBtn.disabled = false;
+  }
+}
+
 function clearPassphrases() {
   const encPass = byId("encode-passphrase");
   const decPass = byId("decode-passphrase");
@@ -329,6 +597,7 @@ function clearPassphrases() {
   decPass.type = "password";
   byId("toggle-encode-passphrase").textContent = "Show";
   byId("toggle-decode-passphrase").textContent = "Show";
+  resetPassphraseStrengthUI();
 }
 
 function clearTransientErrors() {
@@ -524,6 +793,7 @@ async function handleEncodeSubmit(event) {
       selectedFmt && selectedFmt.requires_cover_text
         ? byId("custom-cover-text").value
         : null,
+    allow_weak_passphrase: Boolean(byId("allow-weak-passphrase").checked),
   };
 
   submitBtn.disabled = true;
@@ -545,7 +815,11 @@ async function handleEncodeSubmit(event) {
       errorEl.hidden = false;
       setStamp(
         statusStamp,
-        data.code === "BUDGET_EXCEEDED" ? "BUDGET EXCEEDED" : "CONFIGURATION ERROR",
+        data.code === "BUDGET_EXCEEDED"
+          ? "BUDGET EXCEEDED"
+          : data.code === "WEAK_PASSPHRASE"
+            ? "WEAK PASSPHRASE"
+            : "CONFIGURATION ERROR",
         "stamp-budget"
       );
       return;
@@ -567,8 +841,8 @@ async function handleEncodeSubmit(event) {
     errorEl.hidden = false;
     setStamp(statusStamp, "CONFIGURATION ERROR", "stamp-failed");
   } finally {
-    submitBtn.disabled = false;
     submitBtn.textContent = "Seal Dispatch";
+    updatePassphraseStrength();
   }
 }
 
@@ -634,6 +908,8 @@ async function init() {
   byId("tab-encode").addEventListener("click", () => switchTab("encode"));
   byId("tab-decode").addEventListener("click", () => switchTab("decode"));
   byId("encode-plaintext").addEventListener("input", updateByteBudget);
+  byId("encode-passphrase").addEventListener("input", updatePassphraseStrength);
+  byId("allow-weak-passphrase").addEventListener("change", updatePassphraseStrength);
   byId("bucket-override").addEventListener("change", updateByteBudget);
   byId("custom-cover-text").addEventListener("input", updateCoverBudget);
   byId("reveal-cadence").addEventListener("change", renderEncodePreview);

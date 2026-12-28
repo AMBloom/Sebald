@@ -7,6 +7,8 @@
  */
 
 export const VERIFICATION_FAILED_MESSAGE = "Verification failed.";
+export const WEAK_PASSPHRASE_MESSAGE =
+  "Passphrase does not meet minimum strength guidelines. Confirm weak-passphrase override to proceed.";
 
 /** Base error for Sebald 2.0. */
 export class SebaldError extends Error {
@@ -37,5 +39,13 @@ export class ConfigError extends SebaldError {
   constructor(message: string) {
     super(message);
     this.name = "ConfigError";
+  }
+}
+
+/** Raised when encode is attempted with a weak passphrase without explicit override. */
+export class WeakPassphraseError extends SebaldError {
+  constructor(_message?: string) {
+    super(WEAK_PASSPHRASE_MESSAGE);
+    this.name = "WeakPassphraseError";
   }
 }

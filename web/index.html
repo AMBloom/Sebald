@@ -126,6 +126,19 @@
                   Show
                 </button>
               </div>
+              <div id="passphrase-strength" class="strength-meter" hidden aria-live="polite">
+                <div class="strength-track" aria-hidden="true">
+                  <div id="passphrase-strength-fill" class="strength-fill"></div>
+                </div>
+                <div class="strength-meta">
+                  <span id="passphrase-strength-label" class="strength-label"></span>
+                </div>
+                <ul id="passphrase-strength-guidance" class="strength-guidance" hidden></ul>
+              </div>
+              <label id="weak-passphrase-confirm" class="toggle-label weak-confirm" hidden>
+                <input type="checkbox" id="allow-weak-passphrase">
+                <span>Acknowledge weak passphrase and seal dispatch anyway.</span>
+              </label>
             </div>
           </div>
 
@@ -321,7 +334,7 @@
 
     <footer class="desk-footer">
       <span>V.F.D. Static Archive &middot; 100% Client-Side &middot; Zero Network Calls After Load</span>
-      <span id="app-version">v1.1.0</span>
+      <span id="app-version">v1.2.0</span>
     </footer>
   </div>
 </body>

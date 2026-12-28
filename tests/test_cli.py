@@ -60,7 +60,7 @@ def test_cli_capacity_output() -> None:
 
 def test_cli_encode_decode_roundtrip_via_file_and_passphrase_stdin(tmp_path: Path) -> None:
     secret_text = "Filed at the west observatory, room twelve."
-    passphrase = "brass-pendulum-key"
+    passphrase = "brass-pendulum-lantern-key"
 
     plain_file = tmp_path / "plain.txt"
     dispatch_file = tmp_path / "dispatch.txt"
@@ -101,7 +101,7 @@ def test_cli_decode_wrong_passphrase_and_over_budget(tmp_path: Path) -> None:
         "encode",
         "--input", str(plain_file),
         "--output", str(dispatch_file),
-        pass_fd_text="right-pass",
+        pass_fd_text="right-harbor-lantern-key",
     )
     assert enc.returncode == 0
 
@@ -120,7 +120,7 @@ def test_cli_decode_wrong_passphrase_and_over_budget(tmp_path: Path) -> None:
     over = _run_sebald(
         "encode",
         "--input", str(too_big),
-        pass_fd_text="right-pass",
+        pass_fd_text="right-harbor-lantern-key",
     )
     assert over.returncode == 2
     assert "BUDGET EXCEEDED" in over.stderr
@@ -149,7 +149,7 @@ def test_cli_encode_decode_by_slug_and_hex_id(tmp_path: Path) -> None:
         "--input", str(plain_file),
         "--output", str(dispatch_file),
         "--telemetry",
-        pass_fd_text="ridge-key-1",
+        pass_fd_text="ridge-observatory-beacon-key",
     )
     assert enc.returncode == 0
     assert "wire=0x21" in enc.stderr
@@ -160,7 +160,7 @@ def test_cli_encode_decode_by_slug_and_hex_id(tmp_path: Path) -> None:
         "decode",
         "--input", str(dispatch_file),
         "--telemetry",
-        pass_fd_text="ridge-key-1",
+        pass_fd_text="ridge-observatory-beacon-key",
     )
     assert dec.returncode == 0
     assert dec.stdout == "Observatory note filed."
@@ -175,7 +175,7 @@ def test_cli_encode_decode_by_slug_and_hex_id(tmp_path: Path) -> None:
         "--input", str(plain_file),
         "--output", str(dispatch_hex),
         "--telemetry",
-        pass_fd_text="ridge-key-2",
+        pass_fd_text="ridge-observatory-signal-key",
     )
     assert enc_hex.returncode == 0
     assert "carrier=0x03/playbill" in enc_hex.stderr
@@ -183,7 +183,7 @@ def test_cli_encode_decode_by_slug_and_hex_id(tmp_path: Path) -> None:
     dec_hex = _run_sebald(
         "decode",
         "--input", str(dispatch_hex),
-        pass_fd_text="ridge-key-2",
+        pass_fd_text="ridge-observatory-signal-key",
     )
     assert dec_hex.returncode == 0
     assert dec_hex.stdout == "Observatory note filed."
@@ -207,7 +207,7 @@ def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
         "--input", str(plain_file),
         "--output", str(out_file),
         "--telemetry",
-        pass_fd_text="custom-key-pass",
+        pass_fd_text="custom-harbor-ledger-key",
     )
     assert enc.returncode == 0
     assert "wire=0x20" in enc.stderr
@@ -219,7 +219,7 @@ def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
         "decode",
         "--input", str(out_file),
         "--telemetry",
-        pass_fd_text="custom-key-pass",
+        pass_fd_text="custom-harbor-ledger-key",
     )
     assert dec.returncode == 0
     assert dec.stdout == "Brief custom cover check."
@@ -231,7 +231,7 @@ def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
         "encode",
         "--format", "custom",
         "--input", str(plain_file),
-        pass_fd_text="custom-key-pass",
+        pass_fd_text="custom-harbor-ledger-key",
     )
     assert missing.returncode == 2
     assert "CONFIGURATION ERROR" in missing.stderr
@@ -242,7 +242,7 @@ def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
         "--format", "neutral",
         "--cover-file", str(cover_file),
         "--input", str(plain_file),
-        pass_fd_text="custom-key-pass",
+        pass_fd_text="custom-harbor-ledger-key",
     )
     assert extra.returncode == 2
     assert "CONFIGURATION ERROR" in extra.stderr
@@ -253,7 +253,7 @@ def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
         "--format", "0XFE",
         "--cover-file", str(short_file),
         "--input", str(plain_file),
-        pass_fd_text="custom-key-pass",
+        pass_fd_text="custom-harbor-ledger-key",
     )
     assert short.returncode == 2
     assert "BUDGET EXCEEDED" in short.stderr
@@ -265,7 +265,7 @@ def test_cli_custom_cover_roundtrip_and_errors(tmp_path: Path) -> None:
         "encode",
         "--format", "bogus",
         "--input", str(plain_file),
-        pass_fd_text="custom-key-pass",
+        pass_fd_text="custom-harbor-ledger-key",
     )
     assert bogus.returncode == 2
     assert "CONFIGURATION ERROR" in bogus.stderr
@@ -284,7 +284,7 @@ def test_cli_encode_body_only_roundtrip_and_zero_chrome(tmp_path: Path) -> None:
         "--input", str(plain_file),
         "--output", str(body_file),
         "--telemetry",
-        pass_fd_text="stealth-field-pass",
+        pass_fd_text="stealth-field-ledger-pass",
     )
     assert enc.returncode == 0
     assert "carrier=0x02/field-log" in enc.stderr
@@ -300,7 +300,7 @@ def test_cli_encode_body_only_roundtrip_and_zero_chrome(tmp_path: Path) -> None:
         "decode",
         "--input", str(body_file),
         "--telemetry",
-        pass_fd_text="stealth-field-pass",
+        pass_fd_text="stealth-field-ledger-pass",
     )
     assert dec.returncode == 0
     assert dec.stdout == secret_text
@@ -319,14 +319,73 @@ def test_cli_encode_body_only_unframed_noop(tmp_path: Path) -> None:
         "--body-only",
         "--input", str(plain_file),
         "--output", str(out_file),
-        pass_fd_text="neutral-noop-pass",
+        pass_fd_text="neutral-archival-noop-pass",
     )
     assert enc.returncode == 0
 
     dec = _run_sebald(
         "decode",
         "--input", str(out_file),
-        pass_fd_text="neutral-noop-pass",
+        pass_fd_text="neutral-archival-noop-pass",
     )
     assert dec.returncode == 0
     assert dec.stdout == secret_text
+
+
+def test_cli_weak_passphrase_rejected_override_and_decode_unaffected(tmp_path: Path) -> None:
+    secret_text = "Guardrail verification note."
+    weak_pw = "alpha beta gamma"
+    plain_file = tmp_path / "plain.txt"
+    dispatch_file = tmp_path / "dispatch.txt"
+    plain_file.write_text(secret_text, encoding="utf-8")
+
+    # Rejected without --allow-weak-passphrase
+    rejected = _run_sebald(
+        "encode",
+        "--input", str(plain_file),
+        "--output", str(dispatch_file),
+        pass_fd_text=weak_pw,
+    )
+    assert rejected.returncode == 2
+    assert rejected.stdout == ""
+    assert "WEAK PASSPHRASE" in rejected.stderr
+    assert "--allow-weak-passphrase" in rejected.stderr
+    assert weak_pw not in rejected.stderr
+    assert secret_text not in rejected.stderr
+    assert not dispatch_file.exists()
+
+    # Over-budget still takes precedence over weak passphrase
+    too_big = tmp_path / "big.txt"
+    too_big.write_text("z" * 257, encoding="utf-8")
+    over = _run_sebald(
+        "encode",
+        "--input", str(too_big),
+        pass_fd_text=weak_pw,
+    )
+    assert over.returncode == 2
+    assert "BUDGET EXCEEDED" in over.stderr
+
+    # Allowed with --allow-weak-passphrase (prints advisory warning, never echoes passphrase)
+    allowed = _run_sebald(
+        "encode",
+        "--input", str(plain_file),
+        "--output", str(dispatch_file),
+        "--allow-weak-passphrase",
+        pass_fd_text=weak_pw,
+    )
+    assert allowed.returncode == 0
+    assert "ADVISORY" in allowed.stderr
+    assert "DISPATCH SEALED" in allowed.stderr
+    assert weak_pw not in allowed.stderr
+    assert dispatch_file.is_file()
+
+    # Decode MUST NEVER be blocked by weak passphrase
+    dec = _run_sebald(
+        "decode",
+        "--input", str(dispatch_file),
+        pass_fd_text=weak_pw,
+    )
+    assert dec.returncode == 0
+    assert dec.stdout == secret_text
+    assert "FILED" in dec.stderr
+    assert weak_pw not in dec.stderr

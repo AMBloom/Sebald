@@ -35,12 +35,16 @@ from sebald_carriers import (
     resolve_carrier,
 )
 from sebald_core import __version__
+from sebald_core.crypto import MAX_PLAINTEXT_BYTES, validate_passphrase
 from sebald_core.errors import (
     VERIFICATION_FAILED_MESSAGE,
+    WEAK_PASSPHRASE_MESSAGE,
     BudgetError,
     ConfigError,
     SebaldVerificationError,
+    WeakPassphraseError,
 )
+from sebald_core.passphrase import estimate_passphrase_strength
 from sebald_core.stego import capacity_table, decode_dispatch
 from sebald_core.tokenize import (
     _BODY_END_RE,
@@ -87,6 +91,7 @@ class EncodeRequest(BaseModel):
     carrier_id: StrictInt | str = "neutral"
     bucket_override: int | None = None
     cover_text: str | None = None
+    allow_weak_passphrase: bool = False
 
 
 class DecodeRequest(BaseModel):
@@ -261,12 +266,28 @@ def create_app() -> FastAPI:
                     )
                 cover_text = None
 
+            validate_passphrase(payload.passphrase)
+            plaintext_len = len(payload.plaintext.encode("utf-8"))
+            if plaintext_len > MAX_PLAINTEXT_BYTES:
+                raise BudgetError(
+                    f"Plaintext length ({plaintext_len} bytes) exceeds maximum {MAX_PLAINTEXT_BYTES} UTF-8 bytes."
+                )
+
+            assessment = estimate_passphrase_strength(payload.passphrase)
+            if assessment.is_weak and not payload.allow_weak_passphrase:
+                raise WeakPassphraseError()
+
             result = encode_with_carrier(
                 payload.plaintext,
                 payload.passphrase,
                 format_selector=carrier.info.slug,
                 cover_text=cover_text,
                 bucket_override=payload.bucket_override,
+            )
+        except WeakPassphraseError:
+            return JSONResponse(
+                status_code=400,
+                content={"error": WEAK_PASSPHRASE_MESSAGE, "code": "WEAK_PASSPHRASE"},
             )
         except BudgetError as exc:
             return JSONResponse(

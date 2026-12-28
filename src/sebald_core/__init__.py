@@ -23,10 +23,17 @@ from sebald_core.crypto import (
     default_version_for_carrier,
 )
 from sebald_core.errors import (
+    WEAK_PASSPHRASE_MESSAGE,
     BudgetError,
     ConfigError,
     SebaldError,
     SebaldVerificationError,
+    WeakPassphraseError,
+)
+from sebald_core.passphrase import (
+    WEAK_SCORE_THRESHOLD,
+    PassphraseAssessment,
+    estimate_passphrase_strength,
 )
 from sebald_core.lexicon import (
     LEXICON_SIZE,
@@ -55,7 +62,7 @@ from sebald_core.tokenize import (
     tokenize_with_spans,
 )
 
-__version__ = "1.0.0"
+__version__ = "1.2.0"
 
 __all__ = [
     "ALLOWED_DECODE_CARRIER_IDS",
@@ -87,15 +94,20 @@ __all__ = [
     "ConfigError",
     "DecodedPayload",
     "EncodeResult",
+    "PassphraseAssessment",
     "Preamble",
     "SebaldError",
     "SebaldVerificationError",
     "TokenSpan",
+    "WEAK_PASSPHRASE_MESSAGE",
+    "WEAK_SCORE_THRESHOLD",
+    "WeakPassphraseError",
     "__version__",
     "capacity_table",
     "decode_dispatch",
     "default_version_for_carrier",
     "encode_dispatch",
+    "estimate_passphrase_strength",
     "extract_dispatch_body",
     "load_lexicon",
     "load_lexicon_v2",

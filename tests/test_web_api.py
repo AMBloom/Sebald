@@ -67,7 +67,7 @@ class TestDiscoveryAndSecurityHeaders:
     def test_health_endpoint(self, client: TestClient) -> None:
         resp = client.get("/api/health")
         assert resp.status_code == 200
-        assert resp.json() == {"status": "ok", "version": "1.0.0"}
+        assert resp.json() == {"status": "ok", "version": "1.2.0"}
         assert resp.json()["version"] == __version__
 
     def test_formats_endpoint_lists_all_registered_carriers(self, client: TestClient) -> None:
@@ -136,7 +136,7 @@ class TestEncodeDecodeRoundTrips:
             "/api/encode",
             json={
                 "plaintext": message,
-                "passphrase": "night-clerk-passphrase",
+                "passphrase": "night-clerk-harbor-ledger",
                 "carrier_id": selector,
             },
         )
@@ -153,7 +153,7 @@ class TestEncodeDecodeRoundTrips:
             "/api/decode",
             json={
                 "dispatch_text": body["dispatch_text"],
-                "passphrase": "night-clerk-passphrase",
+                "passphrase": "night-clerk-harbor-ledger",
             },
         )
         assert dec.status_code == 200
@@ -176,7 +176,7 @@ class TestEncodeDecodeRoundTrips:
             "/api/encode",
             json={
                 "plaintext": "Meet near the harbor clock at dusk — ☃",
-                "passphrase": "compass-and-lantern",
+                "passphrase": "compass-iron-lantern-bell",
                 "carrier_id": "0xFE",
                 "cover_text": cover,
             },
@@ -210,7 +210,7 @@ class TestEncodeDecodeRoundTrips:
 
         dec = client.post(
             "/api/decode",
-            json={"dispatch_text": dispatch_text, "passphrase": "compass-and-lantern"},
+            json={"dispatch_text": dispatch_text, "passphrase": "compass-iron-lantern-bell"},
         )
         assert dec.status_code == 200
         assert dec.json()["plaintext"] == "Meet near the harbor clock at dusk — ☃"
@@ -225,7 +225,7 @@ class TestEncodeDecodeRoundTrips:
             "/api/encode",
             json={
                 "plaintext": "Framed alignment check.",
-                "passphrase": "ledger-ink-key",
+                "passphrase": "ledger-iron-folio-key",
                 "carrier_id": "correspondence",
             },
         )
@@ -278,7 +278,7 @@ class TestEncodeDecodeRoundTrips:
             "/api/encode",
             json={
                 "plaintext": "",
-                "passphrase": "empty-note-passphrase",
+                "passphrase": "empty-note-archive-seal",
                 "carrier_id": 0,
                 "bucket_override": 128,
             },
@@ -290,7 +290,7 @@ class TestEncodeDecodeRoundTrips:
 
         dec = client.post(
             "/api/decode",
-            json={"dispatch_text": body["dispatch_text"], "passphrase": "empty-note-passphrase"},
+            json={"dispatch_text": body["dispatch_text"], "passphrase": "empty-note-archive-seal"},
         )
         assert dec.status_code == 200
         assert dec.json()["plaintext"] == ""
@@ -304,7 +304,7 @@ class TestErrorsAndAntiOracle:
         for text in ("a" * 257, "é" * 129):
             resp = client.post(
                 "/api/encode",
-                json={"plaintext": text, "passphrase": "valid", "carrier_id": "neutral"},
+                json={"plaintext": text, "passphrase": "harbor-lantern-sentinel-bell", "carrier_id": "neutral"},
             )
             assert resp.status_code == 400
             data = resp.json()
@@ -318,7 +318,7 @@ class TestErrorsAndAntiOracle:
             "/api/encode",
             json={
                 "plaintext": "short test",
-                "passphrase": "valid",
+                "passphrase": "harbor-lantern-sentinel-bell",
                 "carrier_id": "custom",
                 "cover_text": "only five simple words here",
             },
@@ -330,7 +330,7 @@ class TestErrorsAndAntiOracle:
 
         missing = client.post(
             "/api/encode",
-            json={"plaintext": "short test", "passphrase": "valid", "carrier_id": "custom"},
+            json={"plaintext": "short test", "passphrase": "harbor-lantern-sentinel-bell", "carrier_id": "custom"},
         )
         assert missing.status_code == 400
         assert missing.json()["code"] == "CONFIGURATION_ERROR"
@@ -339,7 +339,7 @@ class TestErrorsAndAntiOracle:
             "/api/encode",
             json={
                 "plaintext": "short test",
-                "passphrase": "valid",
+                "passphrase": "harbor-lantern-sentinel-bell",
                 "carrier_id": "correspondence",
                 "cover_text": "should not be accepted here",
             },
@@ -369,7 +369,7 @@ class TestErrorsAndAntiOracle:
             "/api/encode",
             json={
                 "plaintext": "secret-payload-sentinel",
-                "passphrase": "correct-passphrase-sentinel",
+                "passphrase": "harbor-lantern-sentinel-bell",
                 "carrier_id": "correspondence",
             },
         )
@@ -387,9 +387,9 @@ class TestErrorsAndAntiOracle:
         expected = {"error": VERIFICATION_FAILED_MESSAGE, "code": "VERIFICATION_FAILED"}
         for bad_text, bad_pass in (
             (dispatch, "wrong-passphrase"),
-            (tampered, "correct-passphrase-sentinel"),
-            (truncated, "correct-passphrase-sentinel"),
-            (bad_marker, "correct-passphrase-sentinel"),
+            (tampered, "harbor-lantern-sentinel-bell"),
+            (truncated, "harbor-lantern-sentinel-bell"),
+            (bad_marker, "harbor-lantern-sentinel-bell"),
         ):
             resp = client.post(
                 "/api/decode",
@@ -405,7 +405,7 @@ class TestErrorsAndAntiOracle:
         fast_kdf: None,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
-        sentinel_pass = "ULTRA_SECRET_PASSPHRASE_9142"
+        sentinel_pass = "ULTRA_VESPER_LANTERN_9142"
         sentinel_plain = "ULTRA_SECRET_PLAINTEXT_8831"
         with caplog.at_level(logging.DEBUG):
             resp = client.post(
@@ -431,10 +431,67 @@ class TestErrorsAndAntiOracle:
         assert sentinel_pass not in combined_logs
         assert sentinel_plain not in combined_logs
 
+    def test_weak_passphrase_rejected_override_and_decode_unaffected(
+        self,
+        client: TestClient,
+        fast_kdf: None,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        weak_pw = "alpha beta gamma"
+        with caplog.at_level(logging.DEBUG):
+            rejected = client.post(
+                "/api/encode",
+                json={
+                    "plaintext": "Weak guardrail check.",
+                    "passphrase": weak_pw,
+                    "carrier_id": "neutral",
+                },
+            )
+            assert rejected.status_code == 400
+            body = rejected.json()
+            assert body["code"] == "WEAK_PASSPHRASE"
+            assert weak_pw not in rejected.text
+
+            # Over-budget takes precedence over weak passphrase
+            over = client.post(
+                "/api/encode",
+                json={
+                    "plaintext": "x" * 257,
+                    "passphrase": weak_pw,
+                    "carrier_id": "neutral",
+                },
+            )
+            assert over.status_code == 400
+            assert over.json()["code"] == "BUDGET_EXCEEDED"
+
+            # Explicit override permits encoding
+            ok = client.post(
+                "/api/encode",
+                json={
+                    "plaintext": "Weak guardrail check.",
+                    "passphrase": weak_pw,
+                    "carrier_id": "neutral",
+                    "allow_weak_passphrase": True,
+                },
+            )
+            assert ok.status_code == 200
+            dispatch = ok.json()["dispatch_text"]
+
+            # Decode is never blocked by weak passphrase
+            dec = client.post(
+                "/api/decode",
+                json={"dispatch_text": dispatch, "passphrase": weak_pw},
+            )
+            assert dec.status_code == 200
+            assert dec.json()["plaintext"] == "Weak guardrail check."
+
+        combined_logs = "\n".join(record.getMessage() for record in caplog.records)
+        assert weak_pw not in combined_logs
+
     def test_rejects_bool_carrier_id(self, client: TestClient, fast_kdf: None) -> None:
         resp = client.post(
             "/api/encode",
-            json={"plaintext": "hi", "passphrase": "valid", "carrier_id": True},
+            json={"plaintext": "hi", "passphrase": "harbor-lantern-sentinel-bell", "carrier_id": True},
         )
         assert resp.status_code == 422
         assert resp.json() == {"error": "Invalid request payload.", "code": "INVALID_REQUEST"}
@@ -486,7 +543,9 @@ class TestLoopbackAndStaticAssetAudit:
 
         index_html = (TEMPLATES_DIR / "index.html").read_text(encoding="utf-8")
         assert 'id="btn-copy-body"' in index_html
-        assert ">v1.0.0<" in index_html
+        assert 'id="passphrase-strength"' in index_html
+        assert 'id="allow-weak-passphrase"' in index_html
+        assert ">v1.2.0<" in index_html
         assert "0x20 positional weaving" in index_html
         password_inputs = re.findall(r"<input\b[^>]*type=\"password\"[^>]*>", index_html)
         assert len(password_inputs) == 2

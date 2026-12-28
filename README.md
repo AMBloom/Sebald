@@ -158,6 +158,10 @@ Passphrases are never passed on the command line (so they never leak into shell 
 printf "Meet at the north sundial at dusk." \
   | .venv/bin/sebald encode --format field-log --telemetry --output dispatch.txt
 
+# Permit a weak passphrase explicitly (advisory warning written to stderr; never echoed)
+printf "Meet at the north sundial at dusk." \
+  | .venv/bin/sebald encode --format field-log --allow-weak-passphrase --output dispatch.txt
+
 # Stealth / body-only export (strips V.F.D. headers and BEGIN/END DISPATCH BODY markers)
 printf "Meet at the north sundial at dusk." \
   | .venv/bin/sebald encode --format field-log --body-only --telemetry --output body_only.txt
@@ -197,7 +201,7 @@ PORT=9000 ./scripts/run_local.sh
 
 ---
 
-## Static Client-Side Web App (`web/`, `v1.1.0`)
+## Static Client-Side Web App (`web/`, `v1.2.0`)
 
 Sebald 2.0 also ships a standalone, 100% client-side TypeScript + Vite Dispatch Desk UI in `web/` that runs entirely in the browser via Web Crypto (`AES-256-GCM`, `HKDF-SHA256`, `HMAC-SHA256`) and single-threaded WASM `Argon2id` inside a dedicated module Web Worker—with zero backend and zero outbound network calls after initial load.
 
@@ -218,7 +222,39 @@ npm run preview
 
 ---
 
-## Threat Model
+## Threat Model (T0–T2) & Steganalysis Report
+
+### T0 / T1 / T2 Threat Model
+
+| Tier | Adversary Profile | Outcome (`0x21` Built-In Carriers `0x00`–`0x05`) | Notes & Limits |
+| :--- | :--- | :--- | :--- |
+| **T0** | Casual human reader scanning prose | **Passes** | Grammatical singular-noun cover (`lexicon_v2_nouns.txt`) and length-indexed bridge grammars read as dry mid-century archival prose with zero plaintext leakage. |
+| **T1** | Blind statistical analyst without repo access | **Passes** | Blind F1 membership detection drops from `0.9966` to `0.0000`, 5-gram excess repetition drops to `0.0000`, fixed comma cadence (`5–8`) is eliminated, and token-5 exposure gap drops to `0.0000`. |
+| **T2** | Kerckhoffs analyst with public repo access | **Confidentiality holds** | `Argon2id` + `HKDF-SHA256` + `AES-256-GCM` protects confidentiality. By design (Invariant 7), the fixed-cadence public preamble (`5, 11, ..., 83`) exposes `version`, `carrier_id`, and `bucket_id` to prevent passphrase-derived salt-oracle attacks. Scaffold-only F1 upper bound is `0.7139` (bounded by grammatical noun-slot base rate). |
+
+**Custom Cover Mode (`0xFE`) Disclosure:** User-supplied prose (`--format custom` / `0xFE`) remains on wire version `0x20` positional weaving over `lexicon_v1.txt` rather than `0x21` grammatical blending. Both wire versions decode seamlessly and interchangeably across Python and TypeScript.
+
+**Passphrase Strength Guardrails (WS6):** Encode paths (CLI, local FastAPI `POST /api/encode`, static Web UI / Worker) run a zero-dependency, offline, deterministic strength estimator (Python + TypeScript + `app.js` parity). Weak passphrases require explicit override (`--allow-weak-passphrase` in CLI; confirmation checkbox / `allow_weak_passphrase: true` in Web UI & API; dedicated `"WEAK_PASSPHRASE"` code). Neither passphrases nor exact numeric scores are ever echoed or logged. **Decode paths never block weak passphrases.**
+
+### Quantitative Before (`0x20`) vs. After (`0x21`) Steganalysis Report
+
+Measured offline from committed baselines [v0x20_baseline.json](file:///home/andrew/Sebald/tests/steganalysis/baselines/v0x20_baseline.json) (`24` cells × `50` = **`1,200` dispatches**) and [v0x21_report.json](file:///home/andrew/Sebald/tests/steganalysis/baselines/v0x21_report.json) (`24` cells × `1,000` = **`24,000` dispatches**):
+
+| Detector / Signal | Before (`0x20`, `1,200` dispatches) | After (`0x21`, `24,000` dispatches) | Outcome |
+| :--- | :---: | :---: | :--- |
+| **F1 Lexicon Membership F1 (blind/global)** | `0.9966` (`0.9951–0.9983`) | **`0.0000`** | Eliminated |
+| **F1 Scaffold-Only F1 (Kerckhoffs upper bound)** | — *(baseline `0.9966`)* | `0.7139` (`0.7075–0.7199`) | Bounded by noun-slot base rate |
+| **F2 Grammar Violation Rate (mean)** | `0.0416` (`0.0295–0.0532`) | **`0.0058`** (`0.0055–0.0065`) | **−86%** |
+| **F2 Determiner Chain/Orphan Violations** | `13,631` total | **`0`** total | Eliminated |
+| **F2 Function-Word Overwrites** | `6,954` total | **`0`** total | Eliminated |
+| **F3 Excess 5-Gram Repetition Ratio (mean)** | `0.0523` (`0.0206–0.0910`) | **`0.0000`** | Eliminated |
+| **F3 Max 5-Gram Repetition Count (overall)** | `9` | **`1`** | Eliminated |
+| **F4 Comma Offset 5–8 Fraction (mean)** | `1.0000` | **`0.3247`** (`0.3024–0.3494`) | Fixed cadence broken |
+| **F4 Comma Offset Entropy (bits, mean)** | `1.9345` (`1.8871–1.9776`) | **`3.7304`** (`3.4405–3.9730`) | **+1.80 bits** |
+| **F4 Period at Clause Boundary Rate (mean)** | `0.0502` (`0.0428–0.0616`) | **`1.0000`** | Natural sentence closure |
+| **F5 Token-5 Exposure Gap (mean)** | `1.0000` | **`0.0000`** | Eliminated (global) |
+| **F5 Opening 5-Gram Entropy (bits)** | `2.2539` (`2.1340–2.3019`) | **`9.9222`** (`9.9050–9.9478`) | **+7.67 bits** |
+| **F5 Unique Opening 5-Grams per cell** | `5` | **`970–991`** (of `1,000`) | Near-unique openings |
 
 **What Sebald 2.0 protects against:**
 * Casual and passive inspection of prose (zero plaintext leakage).
@@ -228,9 +264,9 @@ npm run preview
 * Grover's algorithm speedup on the symmetric layer (256-bit keys across AES-256-GCM, HKDF-SHA256, and HMAC-SHA256).
 
 **What Sebald 2.0 explicitly does *not* claim:**
-* **Active statistical / ML steganalysis:** Word-injection steganography produces measurable perplexity anomalies under language-model detectors. Sebald 2.0 provides strong cryptographic confidentiality with theatrical archival obfuscation—not nation-state covert deniability.
+* **Active neural / LLM perplexity steganalysis:** Automated language-model detectors may still detect syntactic regularity in template-driven prose. Sebald 2.0 provides strong cryptographic confidentiality with archival obfuscation—not nation-state covert deniability.
 * **Bucket-tier hiding:** Bucket padding conceals exact length within 32B / 64B / 128B / 256B tiers, not which tier was selected.
-* **Compromised endpoints or weak passphrases:** Local keyloggers or short dictionary passphrases undermine any local encryption scheme.
+* **Compromised endpoints or weak passphrases:** Local keyloggers or weak passphrases (when explicitly overridden) undermine any local encryption scheme.
 
 ---
 
@@ -261,7 +297,7 @@ web/                 # Standalone v1.1.0 client-side Vite + TypeScript + WASM Ar
 * **Sprint 4 — `v1.0.0` Hardening, Stealth Export & Packaging:** Complete (`126` tests) — CLI `--body-only`, Web UI **Copy Body Only**, `scripts/run_local.sh`, `1.0.0` version bump & editable packaging hygiene, doc alignment, pre-release verification gate. Hybrid ML-KEM-768 (`mode=1`) is reserved and rejected pre-KDF for a future post-`v1.0` track (zero `liboqs`/CMake dependency).
 * **Sprint 5 (`v1.1-alpha`) — Client-Side TS Engine & Interop:** Complete — `tests/vectors/v1_interop.json` golden vectors, standalone `web/` (Vite + TypeScript + Vitest), Web Crypto + single-threaded WASM Argon2id Web Worker, full 7-carrier port with byte-for-byte Python `v1.0.0` compatibility.
 * **Sprint 6 (`v1.1.0`) — Static Dispatch Desk & Firebase Handoff:** Complete — zero-knowledge static *Bureaucratic Nocturne* UI wired to `SebaldWorkerClient`, `firebase.json` with strict CSP/security headers, `docs/HOSTING_HANDOFF.md` for `whalegames.net` (Secure Data Research), static/bundle/`firebase.json` audit tests.
-* **Sprint 7 (`v1.2-alpha.1`) — Steganalysis Harness & `lexicon_v2` Foundation:** Complete (in review) — automated offline steganalysis harness (`tests/steganalysis/`, `scripts/run_steganalysis_benchmark.py`) covering F1–F5 & F7, synthetic frozen `0x20` regression vector (`tests/steganalysis/fixtures/frozen_v0x20_dispatch.json`), committed `v0x20_baseline.json`, and curated 2,048-word countable singular-noun lexicon (`src/sebald_core/data/lexicon_v2_nouns.txt`, SHA-256 verified via `load_lexicon_v2()`).
-* **Sprint 8 (`v1.2-alpha.2`) — `0x21` Grammatical Cover Engine (Planned):** Single singular-noun lexicon + length-indexed bridge grammars across carriers `0x00`–`0x05`; `0xFE` Custom Cover stays on `0x20` positional weaving with explicit disclosure; full 1,000-dispatch/carrier/tier comparison against `v0x20_baseline.json`.
-* **Sprint 9 (`v1.2-beta`) — TypeScript `0x21` Engine & Bidirectional Interop (Planned):** Extend Vite single-source lexicon plugin for `lexicon_v1.txt` + `lexicon_v2_nouns.txt` (constant-time XOR SHA-256 checks); extend `scripts/export_interop_vectors.py` for deterministic `0x20` + `0x21` vectors; port `0x21` codec and all 6 bridge grammars to `web/src/`.
-* **Sprint 10 (`v1.2.0`) — Passphrase Guardrails, Threat Model & Release (Planned):** Zero-dependency shared offline passphrase strength estimator (Python + TS); CLI warning + `--allow-weak-passphrase` flag; Web UI live local-only strength meter & explicit confirmation toggle; updated T0–T2 threat model and before/after steganalysis report in `README.md`, `docs/PROJECT_OVERVIEW.md`, and `docs/HOSTING_HANDOFF.md`; bump Python and web to `1.2.0` and tag `v1.2.0` for Secure Data Research deployment (`whalegames.net`).
+* **Sprint 7 (`v1.2-alpha.1`) — Steganalysis Harness & `lexicon_v2` Foundation:** Complete — automated offline steganalysis harness (`tests/steganalysis/`, `scripts/run_steganalysis_benchmark.py`) covering F1–F5 & F7, synthetic frozen `0x20` regression vector (`tests/steganalysis/fixtures/frozen_v0x20_dispatch.json`), committed `v0x20_baseline.json`, and curated 2,048-word countable singular-noun lexicon (`src/sebald_core/data/lexicon_v2_nouns.txt`, SHA-256 verified via `load_lexicon_v2()`).
+* **Sprint 8 (`v1.2-alpha.2`) — `0x21` Grammatical Cover Engine:** Complete — single singular-noun lexicon + length-indexed bridge grammars across carriers `0x00`–`0x05`; `0xFE` Custom Cover stays on `0x20` positional weaving with explicit CLI/UI disclosure; full 1,000-dispatch/carrier/tier comparison (`v0x21_report.json`, `24,000` dispatches) against `v0x20_baseline.json`.
+* **Sprint 9 (`v1.2-beta`) — TypeScript `0x21` Engine & Bidirectional Interop:** Complete — single-source lexicon Vite plugin for `lexicon_v1.txt` + `lexicon_v2_nouns.txt` (constant-time XOR SHA-256 checks); deterministic `0x20` + `0x21` interop vectors; full `0x21` codec and all 6 bridge grammars ported to `web/src/` with `grammar_parity.test.ts` and bidirectional interop.
+* **Sprint 10 (`v1.2.0`) — Passphrase Guardrails, Threat Model & Release:** Complete — zero-dependency shared offline passphrase strength estimator (Python + TypeScript + `app.js` parity); CLI warning + `--allow-weak-passphrase` flag; Web UI live local-only strength meter & explicit confirmation toggle (`WEAK_PASSPHRASE`); candid T0–T2 threat model and before/after steganalysis report in `README.md`, `docs/PROJECT_OVERVIEW.md`, and `docs/HOSTING_HANDOFF.md`; bumped Python and web to `1.2.0` ready to tag `v1.2.0` for Secure Data Research deployment (`whalegames.net`).

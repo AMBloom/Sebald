@@ -481,6 +481,83 @@ summary:focus-visible {
   margin-top: 0;
 }
 
+/* Passphrase Strength Meter (WS6) */
+.strength-meter {
+  margin-top: 0.45rem;
+}
+
+.strength-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.strength-fill {
+  height: 100%;
+  width: 0%;
+  transition: width 140ms ease, background-color 140ms ease;
+}
+
+.strength-fill.tier-deficient,
+.strength-fill.tier-empty {
+  width: 25%;
+  background: var(--danger);
+}
+
+.strength-fill.tier-marginal {
+  width: 50%;
+  background: var(--accent);
+}
+
+.strength-fill.tier-acceptable {
+  width: 75%;
+  background: var(--ok);
+}
+
+.strength-fill.tier-resolute {
+  width: 100%;
+  background: var(--ok);
+}
+
+.strength-meta {
+  margin-top: 0.28rem;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.strength-label.tier-deficient,
+.strength-label.tier-empty {
+  color: var(--danger);
+}
+
+.strength-label.tier-marginal {
+  color: var(--accent);
+}
+
+.strength-label.tier-acceptable,
+.strength-label.tier-resolute {
+  color: var(--ok);
+}
+
+.strength-guidance {
+  margin: 0.25rem 0 0;
+  padding-left: 1rem;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  color: var(--ink-subtle);
+}
+
+.weak-confirm {
+  margin-top: 0.45rem;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+  font-size: 0.7rem;
+  color: var(--danger);
+}
+
 /* Stamps */
 .stamp {
   display: inline-block;
