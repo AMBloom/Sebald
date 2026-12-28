@@ -4,10 +4,15 @@
  */
 
 import {
+  ALLOWED_V1_CARRIER_IDS,
+  ALLOWED_V2_CARRIER_IDS,
   BUCKET_SIZES,
   CARRIER_NEUTRAL_PROSE,
   PREAMBLE_BYTES,
+  PROTOCOL_VERSION_V1,
+  PROTOCOL_VERSION_V2,
   type DecodedPayload,
+  type Preamble,
   decryptFrame,
   encryptEnvelope,
   expandSubkeys,
@@ -18,12 +23,18 @@ import {
   wireFrameSize,
 } from "./crypto";
 import { ConfigError, SebaldVerificationError } from "./errors";
-import { type FillerRng, renderNeutralProse } from "./filler";
+import {
+  type FillerRng,
+  renderNeutralProse,
+  renderNeutralProseV2,
+} from "./filler";
 import { kdfProvider } from "./kdf";
 import {
   LEXICON_SIZE,
   canonicalIndexMap,
+  canonicalIndexMapV2,
   loadLexicon,
+  loadLexiconV2,
   permuteLexicon,
 } from "./lexicon";
 import {
@@ -73,6 +84,7 @@ export interface EncodeResult {
   readonly preamblePositions: readonly number[];
   readonly payloadPositions: readonly number[];
   readonly totalTokens: number;
+  readonly version: number;
 }
 
 /** Highlight span returned for local-only Reveal Cadence preview. */
@@ -227,6 +239,71 @@ export async function payloadPositions(
   return positions;
 }
 
+function _tryResolvePreambleForVersion(
+  preambleTokens: readonly string[],
+  indexMap: ReadonlyMap<string, number>,
+  expectedVersion: number,
+  allowedCarriers: ReadonlySet<number>,
+): Preamble | null {
+  const slots: number[] = [];
+  for (const tok of preambleTokens) {
+    const idx = indexMap.get(tok);
+    if (idx === undefined) {
+      return null;
+    }
+    slots.push(idx);
+  }
+
+  try {
+    const rawPreamble = unpackSlotsToBytes(slots, PREAMBLE_BYTES);
+    return parseAndValidatePreamble(rawPreamble, {
+      expectedVersion,
+      allowedCarriers,
+    });
+  } catch (err) {
+    if (err instanceof SebaldVerificationError) {
+      return null;
+    }
+    throw err;
+  }
+}
+
+/**
+ * Resolve 14 preamble tokens strictly before invoking Argon2id.
+ *
+ * Resolution order:
+ *   1. v2 (0x21) via ``lexicon_v2_nouns`` (``carrierId`` in ``0x00..0x05``)
+ *   2. v1 (0x20) via ``lexicon_v1`` (``carrierId`` in ``0x00..0x05, 0xFE``)
+ *
+ * If neither validates pre-KDF, throws ``SebaldVerificationError("Verification failed.")``
+ * with zero Argon2id invocations.
+ */
+export async function resolvePreamblePreKdf(
+  preambleTokens: readonly string[],
+): Promise<Preamble> {
+  const candV2 = _tryResolvePreambleForVersion(
+    preambleTokens,
+    await canonicalIndexMapV2(),
+    PROTOCOL_VERSION_V2,
+    ALLOWED_V2_CARRIER_IDS,
+  );
+  if (candV2 !== null) {
+    return candV2;
+  }
+
+  const candV1 = _tryResolvePreambleForVersion(
+    preambleTokens,
+    await canonicalIndexMap(),
+    PROTOCOL_VERSION_V1,
+    ALLOWED_V1_CARRIER_IDS,
+  );
+  if (candV1 !== null) {
+    return candV1;
+  }
+
+  throw new SebaldVerificationError();
+}
+
 /** Encrypt and weave ``plaintext`` into archival dispatch prose. */
 export async function encodeDispatch(
   plaintext: string,
@@ -234,6 +311,7 @@ export async function encodeDispatch(
   options?: {
     carrierId?: number;
     bucketOverride?: number | null;
+    version?: number;
     renderer?: (slotMap: ReadonlyMap<number, string>) => string;
     rng?: FillerRng;
   },
@@ -248,9 +326,11 @@ export async function encodeDispatch(
   const envelope = await encryptEnvelope(plaintext, passphrase, {
     carrierId,
     bucketOverride: options?.bucketOverride ?? null,
+    ...(options?.version !== undefined ? { version: options.version } : {}),
   });
 
-  const canonicalWords = await loadLexicon();
+  const isV2 = envelope.preamble.version === PROTOCOL_VERSION_V2;
+  const canonicalWords = isV2 ? await loadLexiconV2() : await loadLexicon();
   const { permuted } = await permuteLexicon(
     envelope.keys.lexPermKey,
     canonicalWords,
@@ -276,7 +356,9 @@ export async function encodeDispatch(
 
   const dispatchText =
     options?.renderer === undefined
-      ? renderNeutralProse(slotMap, options?.rng)
+      ? isV2
+        ? renderNeutralProseV2(slotMap, canonicalWords, options?.rng)
+        : renderNeutralProse(slotMap, options?.rng)
       : options.renderer(slotMap);
 
   // Self-verify slot alignment using the exact canonical decoder boundary + tokenizer.
@@ -294,11 +376,12 @@ export async function encodeDispatch(
     preamblePositions: prePos,
     payloadPositions: payPos,
     totalTokens: tokens.length,
+    version: envelope.preamble.version,
   };
 }
 
 /**
- * Extract, authenticate, and decrypt a Sebald 2.0 dispatch.
+ * Extract, authenticate, and decrypt a Sebald 2.0 dispatch (0x21 or 0x20).
  *
  * Pre-KDF parameter validation runs strictly before ``kdfProvider.deriveRootKey``.
  * All verification, pad-bit, truncation, and lookup failures throw the identical
@@ -316,20 +399,10 @@ export async function decodeDispatch(
     throw new SebaldVerificationError();
   }
 
-  const canonMap = await canonicalIndexMap();
-  const preSlots: number[] = [];
-  for (const pos of prePos) {
-    const idx = canonMap.get(tokens[pos]!);
-    if (idx === undefined) {
-      throw new SebaldVerificationError();
-    }
-    preSlots.push(idx);
-  }
-
-  const rawPreamble = unpackSlotsToBytes(preSlots, PREAMBLE_BYTES);
-
-  // Pre-KDF allowlist gate (Argon2id MUST NOT be called if this fails).
-  const preamble = parseAndValidatePreamble(rawPreamble);
+  // Pre-KDF dual-version allowlist gate (Argon2id MUST NOT be called if this fails).
+  const preamble = await resolvePreamblePreKdf(
+    prePos.map((pos) => tokens[pos]!),
+  );
 
   const rootKey = await kdfProvider.deriveRootKey(
     passphrase,
@@ -350,7 +423,11 @@ export async function decodeDispatch(
     throw new SebaldVerificationError();
   }
 
-  const { inverse: permMap } = await permuteLexicon(keys.lexPermKey);
+  const baseWords =
+    preamble.version === PROTOCOL_VERSION_V2
+      ? await loadLexiconV2()
+      : await loadLexicon();
+  const { inverse: permMap } = await permuteLexicon(keys.lexPermKey, baseWords);
   const paySlots: number[] = [];
   for (const pos of payPos) {
     const idx = permMap.get(tokens[pos]!);

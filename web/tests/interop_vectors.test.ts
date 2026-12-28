@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   LEXICON_V1_SHA256,
+  LEXICON_V2_SHA256,
   PREAMBLE_BYTES,
+  PROTOCOL_VERSION_V1,
+  PROTOCOL_VERSION_V2,
   SebaldVerificationError,
   VERIFICATION_FAILED_MESSAGE,
   buildPreamble,
@@ -16,6 +19,7 @@ import {
   extractDispatchBody,
   kdfProvider,
   loadLexicon,
+  loadLexiconV2,
   packBytesToSlots,
   parseAndValidatePreamble,
   payloadPositions,
@@ -33,6 +37,18 @@ const vectorsPath = path.resolve(
   "../../tests/vectors/v1_interop.json",
 );
 const vectors = JSON.parse(fs.readFileSync(vectorsPath, "utf-8"));
+
+const v2VectorsPath = path.resolve(
+  __dirname,
+  "../../tests/vectors/v2_interop.json",
+);
+const v2Vectors = JSON.parse(fs.readFileSync(v2VectorsPath, "utf-8"));
+
+const frozenV0x20Path = path.resolve(
+  __dirname,
+  "../../tests/steganalysis/fixtures/frozen_v0x20_dispatch.json",
+);
+const frozenV0x20 = JSON.parse(fs.readFileSync(frozenV0x20Path, "utf-8"));
 
 function hexToBytes(hex: string): Uint8Array {
   const out = new Uint8Array(hex.length / 2);
@@ -61,7 +77,10 @@ describe("Python v1.0.0 Golden Interop Vectors (Real RFC 9106 Argon2id)", () => 
   it("matches preamble pack/unpack vectors byte-for-byte", () => {
     for (const vec of vectors.preamble_vectors) {
       const salt = hexToBytes(vec.salt_hex);
-      const built = buildPreamble(vec.bucket_id, vec.carrier_id, { salt });
+      const built = buildPreamble(vec.bucket_id, vec.carrier_id, {
+        salt,
+        version: PROTOCOL_VERSION_V1,
+      });
       expect(bytesToHex(built.raw)).toBe(vec.raw_hex);
       expect(packBytesToSlots(built.raw)).toEqual(vec.slots);
 
@@ -160,7 +179,10 @@ describe("Python v1.0.0 Golden Interop Vectors (Real RFC 9106 Argon2id)", () => 
   it("rejects all negative preamble and slot pad-bit vectors", () => {
     for (const neg of vectors.negative_vectors.invalid_preambles) {
       expect(
-        () => parseAndValidatePreamble(hexToBytes(neg.raw_hex)),
+        () =>
+          parseAndValidatePreamble(hexToBytes(neg.raw_hex), {
+            expectedVersion: PROTOCOL_VERSION_V1,
+          }),
         neg.name,
       ).toThrow(SebaldVerificationError);
     }
@@ -199,4 +221,100 @@ describe("Python v1.0.0 Golden Interop Vectors (Real RFC 9106 Argon2id)", () => 
       }
     }
   });
+});
+
+describe("Frozen v0x20 Regression Dispatch Fixture", () => {
+  it("decodes tests/steganalysis/fixtures/frozen_v0x20_dispatch.json under dual-version mode", async () => {
+    const decoded = await decodeDispatch(
+      frozenV0x20.dispatch_text,
+      frozenV0x20.passphrase,
+    );
+    expect(decoded.plaintext).toBe(frozenV0x20.expected_plaintext);
+    expect(decoded.preamble.version).toBe(PROTOCOL_VERSION_V1);
+    expect(decoded.preamble.carrierId).toBe(frozenV0x20.carrier_id);
+    expect(decoded.bucketSize).toBe(frozenV0x20.bucket_size);
+  });
+});
+
+describe("Python 0x21 Golden Interop Vectors (v2_interop.json, Real RFC 9106 Argon2id)", () => {
+  it("matches lexicon_v2_nouns integrity digest and Fisher-Yates permutation", async () => {
+    const words = await loadLexiconV2();
+    expect(words.length).toBe(2048);
+    expect(await computeLexiconSha256(words)).toBe(LEXICON_V2_SHA256);
+    expect(v2Vectors.meta.lexicon_v2_sha256).toBe(LEXICON_V2_SHA256);
+    expect(v2Vectors.meta.protocol_version).toBe(PROTOCOL_VERSION_V2);
+
+    const perm = v2Vectors.lexicon_v2_permutation;
+    const { permuted } = await permuteLexicon(
+      hexToBytes(perm.lex_perm_key_hex),
+      words,
+    );
+    expect(await computeLexiconSha256(permuted)).toBe(perm.permuted_sha256);
+    expect(permuted.slice(0, 32)).toEqual(perm.permuted_head);
+    expect(permuted.slice(1008, 1040)).toEqual(perm.permuted_mid);
+    expect(permuted.slice(2016, 2048)).toEqual(perm.permuted_tail);
+  });
+
+  it("decodes all 24 (4 buckets x 6 carriers) 0x21 vectors plus 0xFE (0x20) fallback", async () => {
+    expect(v2Vectors.roundtrip_vectors.length).toBe(25);
+    for (const vec of v2Vectors.roundtrip_vectors) {
+      const decoded = await decodeDispatch(vec.dispatch_text, vec.passphrase);
+      expect(decoded.plaintext, vec.name).toBe(vec.plaintext);
+      expect(decoded.preamble.version, vec.name).toBe(vec.version);
+      expect(decoded.preamble.carrierId, vec.name).toBe(vec.carrier_id);
+      expect(decoded.bucketSize, vec.name).toBe(vec.bucket_size);
+
+      if (vec.body_only_text !== null) {
+        const bodyDecoded = await decodeDispatch(
+          vec.body_only_text,
+          vec.passphrase,
+        );
+        expect(bodyDecoded.plaintext, `${vec.name} body-only`).toBe(
+          vec.plaintext,
+        );
+        expect(bodyDecoded.preamble.version, `${vec.name} body-only`).toBe(
+          vec.version,
+        );
+        expect(bodyDecoded.preamble.carrierId, `${vec.name} body-only`).toBe(
+          vec.carrier_id,
+        );
+      }
+
+      const highlights = computeHighlightSpans(
+        vec.dispatch_text,
+        vec.preamble_positions,
+        vec.payload_positions,
+      );
+      expect(highlights, `${vec.name} highlights`).toEqual(vec.highlight_spans);
+    }
+  }, 60000);
+
+  it("rejects all 0x21 negative preambles and dispatches with pre-KDF gate", async () => {
+    for (const neg of v2Vectors.negative_vectors.invalid_preambles) {
+      expect(
+        () => parseAndValidatePreamble(hexToBytes(neg.raw_hex)),
+        neg.name,
+      ).toThrow(SebaldVerificationError);
+    }
+
+    for (const neg of v2Vectors.negative_vectors.invalid_dispatches) {
+      const spy = vi.spyOn(kdfProvider, "deriveRootKey");
+      try {
+        await expect(
+          decodeDispatch(neg.dispatch_text, neg.passphrase),
+          neg.name,
+        ).rejects.toMatchObject({
+          name: "SebaldVerificationError",
+          message: VERIFICATION_FAILED_MESSAGE,
+        });
+        if (neg.expect_kdf_called) {
+          expect(spy, `${neg.name} expected KDF`).toHaveBeenCalledTimes(1);
+        } else {
+          expect(spy, `${neg.name} must not call KDF`).not.toHaveBeenCalled();
+        }
+      } finally {
+        spy.mockRestore();
+      }
+    }
+  }, 60000);
 });

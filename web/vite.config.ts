@@ -9,6 +9,10 @@ const lexiconPath = path.resolve(
   repoRoot,
   "src/sebald_core/data/lexicon_v1.txt",
 );
+const lexiconV2Path = path.resolve(
+  repoRoot,
+  "src/sebald_core/data/lexicon_v2_nouns.txt",
+);
 
 const stripLegalCommentsPlugin = () => ({
   name: "sebald-strip-legal-comments",
@@ -29,26 +33,32 @@ const stripLegalCommentsPlugin = () => ({
   },
 });
 
+const lexiconRawPlugin = () => ({
+  name: "sebald-lexicon-raw",
+  resolveId(id: string) {
+    if (id === "@sebald/lexicon_v1.txt?raw") {
+      return "\0sebald-lexicon-v1-raw";
+    }
+    if (id === "@sebald/lexicon_v2_nouns.txt?raw") {
+      return "\0sebald-lexicon-v2-raw";
+    }
+    return null;
+  },
+  load(id: string) {
+    if (id === "\0sebald-lexicon-v1-raw") {
+      const text = fs.readFileSync(lexiconPath, "utf-8");
+      return `export default ${JSON.stringify(text)};`;
+    }
+    if (id === "\0sebald-lexicon-v2-raw") {
+      const text = fs.readFileSync(lexiconV2Path, "utf-8");
+      return `export default ${JSON.stringify(text)};`;
+    }
+    return null;
+  },
+});
+
 export default defineConfig({
-  plugins: [
-    {
-      name: "sebald-lexicon-raw",
-      resolveId(id) {
-        if (id === "@sebald/lexicon_v1.txt?raw") {
-          return "\0sebald-lexicon-raw";
-        }
-        return null;
-      },
-      load(id) {
-        if (id === "\0sebald-lexicon-raw") {
-          const text = fs.readFileSync(lexiconPath, "utf-8");
-          return `export default ${JSON.stringify(text)};`;
-        }
-        return null;
-      },
-    },
-    stripLegalCommentsPlugin(),
-  ],
+  plugins: [lexiconRawPlugin(), stripLegalCommentsPlugin()],
   server: {
     host: "127.0.0.1",
     fs: {
@@ -65,7 +75,7 @@ export default defineConfig({
   },
   worker: {
     format: "es",
-    plugins: () => [stripLegalCommentsPlugin()],
+    plugins: () => [lexiconRawPlugin(), stripLegalCommentsPlugin()],
   },
   test: {
     environment: "node",

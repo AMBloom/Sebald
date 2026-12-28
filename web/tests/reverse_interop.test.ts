@@ -4,7 +4,12 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import { encodeWithCarrier } from "../src/carriers/index";
-import { extractDispatchBody, tokenize } from "../src/core/index";
+import {
+  PROTOCOL_VERSION_V1,
+  PROTOCOL_VERSION_V2,
+  extractDispatchBody,
+  tokenize,
+} from "../src/core/index";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pythonBin = path.resolve(__dirname, "../../.venv/bin/python");
@@ -30,12 +35,13 @@ interface PyDecodeInput {
   readonly dispatch_text: string;
   readonly passphrase: string;
   readonly expected_plaintext: string;
+  readonly expected_version: number;
   readonly expected_carrier_id: number;
   readonly expected_bucket_size: number;
 }
 
-describe("Reverse Interop: TS (Real RFC 9106 Argon2id) -> Python v1.0.0", () => {
-  it("decodes TS-encoded dispatches across all 4 buckets and all 7 carriers in Python", async () => {
+describe("Reverse Interop: TS (Real RFC 9106 Argon2id) -> Python 0x21 & 0x20", () => {
+  it("decodes TS-encoded 0x21 built-in carriers and 0x20 Custom Cover in Python", async () => {
     const customCover = buildCustomCover(600);
     const multibyte64 = "Archival note: naïve café — 記録 🔒";
     const exact128 =
@@ -73,11 +79,16 @@ describe("Reverse Interop: TS (Real RFC 9106 Argon2id) -> Python v1.0.0", () => 
         formatSelector: c.carrier,
         coverText: c.coverText ?? null,
       });
+      const expectedVersion =
+        c.carrier === "custom" ? PROTOCOL_VERSION_V1 : PROTOCOL_VERSION_V2;
+      expect(encoded.version, c.name).toBe(expectedVersion);
+
       payload.push({
         name: c.name,
         dispatch_text: encoded.dispatchText,
         passphrase: c.passphrase,
         expected_plaintext: c.plaintext,
+        expected_version: expectedVersion,
         expected_carrier_id: encoded.carrierId,
         expected_bucket_size: encoded.bucketSize,
       });
@@ -88,6 +99,7 @@ describe("Reverse Interop: TS (Real RFC 9106 Argon2id) -> Python v1.0.0", () => 
           dispatch_text: extractDispatchBody(encoded.dispatchText),
           passphrase: c.passphrase,
           expected_plaintext: c.plaintext,
+          expected_version: expectedVersion,
           expected_carrier_id: encoded.carrierId,
           expected_bucket_size: encoded.bucketSize,
         });
@@ -105,6 +117,7 @@ describe("Reverse Interop: TS (Real RFC 9106 Argon2id) -> Python v1.0.0", () => 
       "    results.append({",
       "        'name': item['name'],",
       "        'plaintext': dec.plaintext,",
+      "        'version': dec.preamble.version,",
       "        'carrier_id': dec.preamble.carrier_id,",
       "        'bucket_size': dec.bucket_size,",
       "    })",
@@ -119,6 +132,7 @@ describe("Reverse Interop: TS (Real RFC 9106 Argon2id) -> Python v1.0.0", () => 
     const results = JSON.parse(rawOut) as Array<{
       name: string;
       plaintext: string;
+      version: number;
       carrier_id: number;
       bucket_size: number;
     }>;
@@ -129,6 +143,7 @@ describe("Reverse Interop: TS (Real RFC 9106 Argon2id) -> Python v1.0.0", () => 
       const actual = results[i]!;
       expect(actual.name).toBe(expected.name);
       expect(actual.plaintext, expected.name).toBe(expected.expected_plaintext);
+      expect(actual.version, expected.name).toBe(expected.expected_version);
       expect(actual.carrier_id, expected.name).toBe(expected.expected_carrier_id);
       expect(actual.bucket_size, expected.name).toBe(expected.expected_bucket_size);
     }

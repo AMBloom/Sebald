@@ -39,6 +39,8 @@ export interface DecodePayload {
 export interface EncodeResultPayload {
   readonly dispatch_text: string;
   readonly telemetry: {
+    readonly protocol_version: number;
+    readonly protocol_hex: string;
     readonly bucket_size: number;
     readonly bucket_name: string;
     readonly carrier_id: number;
@@ -60,6 +62,8 @@ export interface EncodeResultPayload {
 export interface DecodeResultPayload {
   readonly plaintext: string;
   readonly metadata: {
+    readonly protocol_version: number;
+    readonly protocol_hex: string;
     readonly carrier_id: number;
     readonly carrier_hex: string;
     readonly carrier_slug: string;

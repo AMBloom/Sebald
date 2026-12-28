@@ -12,7 +12,9 @@ import { KDF_PROFILE_ARGON2ID_BASELINE, SALT_BYTES, kdfProvider } from "./kdf";
 
 export { KDF_PROFILE_ARGON2ID_BASELINE, SALT_BYTES };
 
-export const PROTOCOL_VERSION = 0x20;
+export const PROTOCOL_VERSION_V1 = 0x20;
+export const PROTOCOL_VERSION_V2 = 0x21;
+export const PROTOCOL_VERSION = PROTOCOL_VERSION_V2;
 export const MODE_SYMMETRIC = 0;
 export const MODE_HYBRID_PQC_RESERVED = 1;
 
@@ -60,6 +62,31 @@ export const ALLOWED_ENCODE_CARRIER_IDS: ReadonlySet<number> = new Set<number>([
 
 export const ALLOWED_DECODE_CARRIER_IDS: ReadonlySet<number> =
   ALLOWED_ENCODE_CARRIER_IDS;
+
+export const ALLOWED_V1_CARRIER_IDS: ReadonlySet<number> =
+  ALLOWED_ENCODE_CARRIER_IDS;
+
+export const ALLOWED_V2_CARRIER_IDS: ReadonlySet<number> = new Set<number>([
+  CARRIER_NEUTRAL_PROSE,
+  CARRIER_CORRESPONDENCE,
+  CARRIER_FIELD_LOG,
+  CARRIER_PLAYBILL,
+  CARRIER_CULINARY,
+  CARRIER_MANIFEST,
+]);
+
+/** Return the default wire protocol version for ``carrierId``. */
+export function defaultVersionForCarrier(carrierId: number): number {
+  if (!ALLOWED_ENCODE_CARRIER_IDS.has(carrierId)) {
+    throw new ConfigError(
+      `Unsupported carrier_id for encode: 0x${carrierId.toString(16).padStart(2, "0")}.`,
+    );
+  }
+  if (carrierId === CARRIER_CUSTOM_COVER) {
+    return PROTOCOL_VERSION_V1;
+  }
+  return PROTOCOL_VERSION_V2;
+}
 
 const _utf8Encoder = new TextEncoder();
 const _utf8DecoderFatal = new TextDecoder("utf-8", { fatal: true });
@@ -186,7 +213,7 @@ export function unpackHeaderFlags(
 export function buildPreamble(
   bucketId: number,
   carrierId: number = CARRIER_NEUTRAL_PROSE,
-  options?: { salt?: Uint8Array },
+  options?: { salt?: Uint8Array; version?: number },
 ): Preamble {
   const bucketSize = BUCKET_SIZES[bucketId];
   if (bucketSize === undefined) {
@@ -195,6 +222,25 @@ export function buildPreamble(
   if (!ALLOWED_ENCODE_CARRIER_IDS.has(carrierId)) {
     throw new ConfigError(
       `Unsupported carrier_id for encode: 0x${carrierId.toString(16).padStart(2, "0")}.`,
+    );
+  }
+
+  const resolvedVersion =
+    options?.version ?? defaultVersionForCarrier(carrierId);
+  if (
+    resolvedVersion !== PROTOCOL_VERSION_V1 &&
+    resolvedVersion !== PROTOCOL_VERSION_V2
+  ) {
+    throw new ConfigError(
+      `Unsupported protocol version for encode: 0x${resolvedVersion.toString(16).padStart(2, "0")}.`,
+    );
+  }
+  if (
+    resolvedVersion === PROTOCOL_VERSION_V2 &&
+    !ALLOWED_V2_CARRIER_IDS.has(carrierId)
+  ) {
+    throw new ConfigError(
+      `Carrier 0x${carrierId.toString(16).padStart(2, "0")} is not permitted with wire version 0x${resolvedVersion.toString(16).padStart(2, "0")}.`,
     );
   }
 
@@ -213,13 +259,13 @@ export function buildPreamble(
     0,
   );
   const raw = new Uint8Array(PREAMBLE_BYTES);
-  raw[0] = PROTOCOL_VERSION;
+  raw[0] = resolvedVersion;
   raw[1] = flags;
   raw[2] = carrierId;
   raw.set(resolvedSalt, 3);
 
   return {
-    version: PROTOCOL_VERSION,
+    version: resolvedVersion,
     mode: MODE_SYMMETRIC,
     kdfProfile: KDF_PROFILE_ARGON2ID_BASELINE,
     reserved: 0,
@@ -237,7 +283,13 @@ export function buildPreamble(
  * MUST execute strictly before calling Argon2id so crafted headers cannot
  * trigger CPU/memory DoS or bypass allowlisted parameters.
  */
-export function parseAndValidatePreamble(raw: Uint8Array): Preamble {
+export function parseAndValidatePreamble(
+  raw: Uint8Array,
+  options?: {
+    expectedVersion?: number;
+    allowedCarriers?: ReadonlySet<number>;
+  },
+): Preamble {
   if (raw.byteLength !== PREAMBLE_BYTES) {
     throw new SebaldVerificationError();
   }
@@ -250,14 +302,31 @@ export function parseAndValidatePreamble(raw: Uint8Array): Preamble {
   const bucketSize = BUCKET_SIZES[bucketId];
 
   if (
-    version !== PROTOCOL_VERSION ||
     mode !== MODE_SYMMETRIC ||
     kdfProfile !== KDF_PROFILE_ARGON2ID_BASELINE ||
     reserved !== 0 ||
-    bucketSize === undefined ||
-    !ALLOWED_DECODE_CARRIER_IDS.has(carrierId)
+    bucketSize === undefined
   ) {
     throw new SebaldVerificationError();
+  }
+
+  if (options?.expectedVersion !== undefined) {
+    const carriers =
+      options.allowedCarriers ??
+      (options.expectedVersion === PROTOCOL_VERSION_V2
+        ? ALLOWED_V2_CARRIER_IDS
+        : ALLOWED_V1_CARRIER_IDS);
+    if (version !== options.expectedVersion || !carriers.has(carrierId)) {
+      throw new SebaldVerificationError();
+    }
+  } else {
+    const validV2 =
+      version === PROTOCOL_VERSION_V2 && ALLOWED_V2_CARRIER_IDS.has(carrierId);
+    const validV1 =
+      version === PROTOCOL_VERSION_V1 && ALLOWED_V1_CARRIER_IDS.has(carrierId);
+    if (!validV2 && !validV1) {
+      throw new SebaldVerificationError();
+    }
   }
 
   return {
@@ -344,7 +413,7 @@ export function wireFrameSize(bucketSize: number): number {
 export async function encryptEnvelope(
   plaintext: string,
   passphrase: string,
-  options?: { carrierId?: number; bucketOverride?: number | null },
+  options?: { carrierId?: number; bucketOverride?: number | null; version?: number },
 ): Promise<EncryptedEnvelope> {
   validatePassphrase(passphrase);
 
@@ -354,7 +423,11 @@ export async function encryptEnvelope(
     options?.bucketOverride,
   );
   const carrierId = options?.carrierId ?? CARRIER_NEUTRAL_PROSE;
-  const preamble = buildPreamble(bucketId, carrierId);
+  const preamble = buildPreamble(
+    bucketId,
+    carrierId,
+    options?.version !== undefined ? { version: options.version } : undefined,
+  );
 
   const rootKey = await kdfProvider.deriveRootKey(
     passphrase,

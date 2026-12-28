@@ -12,7 +12,13 @@ import {
   ConfigError,
   VERIFICATION_FAILED_MESSAGE,
 } from "./core/errors";
-import { LEXICON_V1_SHA256, PROTOCOL_VERSION } from "./core/index";
+import {
+  LEXICON_V1_SHA256,
+  LEXICON_V2_SHA256,
+  PROTOCOL_VERSION,
+  PROTOCOL_VERSION_V1,
+  PROTOCOL_VERSION_V2,
+} from "./core/index";
 import type { CapacityTier } from "./core/stego";
 import {
   BUCKET_TIERS,
@@ -32,7 +38,14 @@ import type {
 } from "./worker/protocol";
 
 export const CLIENT_VERSION = "1.1.0";
-export { PROTOCOL_VERSION, LEXICON_V1_SHA256, SebaldWorkerClient };
+export {
+  PROTOCOL_VERSION,
+  PROTOCOL_VERSION_V1,
+  PROTOCOL_VERSION_V2,
+  LEXICON_V1_SHA256,
+  LEXICON_V2_SHA256,
+  SebaldWorkerClient,
+};
 
 interface DeskState {
   formats: readonly SerializedCarrierInfo[];
@@ -523,6 +536,7 @@ async function handleEncodeSubmit(
 
     state.encodeResult = data;
     const t = data.telemetry;
+    requireEl<HTMLElement>("tele-protocol").textContent = t.protocol_hex;
     requireEl<HTMLElement>("tele-carrier").textContent =
       `${t.carrier_name} (${t.carrier_hex})`;
     requireEl<HTMLElement>("tele-bucket").textContent =
@@ -583,6 +597,7 @@ async function handleDecodeSubmit(
 
     state.decodeResult = data;
     const m = data.metadata;
+    requireEl<HTMLElement>("dec-tele-protocol").textContent = m.protocol_hex;
     requireEl<HTMLElement>("dec-tele-carrier").textContent =
       `${m.carrier_name} (${m.carrier_hex})`;
     requireEl<HTMLElement>("dec-tele-bucket").textContent =

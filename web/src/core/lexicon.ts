@@ -6,6 +6,7 @@
  */
 
 import rawLexicon from "@sebald/lexicon_v1.txt?raw";
+import rawLexiconV2 from "@sebald/lexicon_v2_nouns.txt?raw";
 
 import { hmacSha256WithKey, importHmacKey } from "./crypto";
 import { ConfigError } from "./errors";
@@ -16,11 +17,18 @@ export const LEXICON_FILENAME = "lexicon_v1.txt";
 export const LEXICON_V1_SHA256 =
   "a629cb8fbafed3b0177c7c77b01d203f767d902c28c4b11c87c52cd3de20b74a";
 
+export const LEXICON_V2_VERSION = "v2";
+export const LEXICON_V2_FILENAME = "lexicon_v2_nouns.txt";
+export const LEXICON_V2_SHA256 =
+  "f0f19632da2bb06e0ae4ac2911c36af500f4b7f08b77cf2e679faac43e88d73f";
+
 const _WORD_RE = /^[a-z]+$/;
 const _asciiEncoder = new TextEncoder();
 
 let _cachedWords: readonly string[] | null = null;
 let _cachedIndexMap: ReadonlyMap<string, number> | null = null;
+let _cachedWordsV2: readonly string[] | null = null;
+let _cachedIndexMapV2: ReadonlyMap<string, number> | null = null;
 
 /** Constant-time string comparison via bitwise XOR loop (matches hmac.compare_digest). */
 export function constantTimeEqualHex(a: string, b: string): boolean {
@@ -108,6 +116,38 @@ export async function canonicalIndexMap(): Promise<ReadonlyMap<string, number>> 
   }
   _cachedIndexMap = map;
   return _cachedIndexMap;
+}
+
+/** Load and integrity-verify the bundled 2,048-word singular-noun lexicon v2 (memoized). */
+export async function loadLexiconV2(): Promise<readonly string[]> {
+  if (_cachedWordsV2 !== null) {
+    return _cachedWordsV2;
+  }
+
+  const words = rawLexiconV2
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== "");
+  await verifyLexiconWords(words, LEXICON_V2_SHA256);
+  _cachedWordsV2 = Object.freeze(words);
+  return _cachedWordsV2;
+}
+
+/** Return cached ``word -> index`` lookup map for the v2 singular-noun lexicon. */
+export async function canonicalIndexMapV2(): Promise<
+  ReadonlyMap<string, number>
+> {
+  if (_cachedIndexMapV2 !== null) {
+    return _cachedIndexMapV2;
+  }
+
+  const words = await loadLexiconV2();
+  const map = new Map<string, number>();
+  for (let i = 0; i < words.length; i++) {
+    map.set(words[i]!, i);
+  }
+  _cachedIndexMapV2 = map;
+  return _cachedIndexMapV2;
 }
 
 /** Deterministic byte stream backed by ``HMAC-SHA256(key, uint32_be(counter))``. */

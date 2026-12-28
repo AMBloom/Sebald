@@ -8,6 +8,8 @@ import {
 import {
   BudgetError,
   ConfigError,
+  PROTOCOL_VERSION_V1,
+  PROTOCOL_VERSION_V2,
   decodeDispatch,
   extractDispatchBody,
   tokenize,
@@ -59,7 +61,12 @@ describe("All 7 Media-Format Carriers", () => {
           coverText: carrier.info.requiresCoverText ? customCover : null,
         },
       );
+      const expectedVersion =
+        carrier.info.carrierId === 0xfe
+          ? PROTOCOL_VERSION_V1
+          : PROTOCOL_VERSION_V2;
       expect(encoded.carrierId).toBe(carrier.info.carrierId);
+      expect(encoded.version).toBe(expectedVersion);
 
       const decoded = await decodeDispatch(
         encoded.dispatchText,
@@ -67,6 +74,7 @@ describe("All 7 Media-Format Carriers", () => {
       );
       expect(decoded.plaintext).toBe(`Carrier check: ${carrier.info.slug}.`);
       expect(decoded.preamble.carrierId).toBe(carrier.info.carrierId);
+      expect(decoded.preamble.version).toBe(expectedVersion);
 
       if (carrier.info.carrierId >= 0x01 && carrier.info.carrierId <= 0x05) {
         const bodyOnly = extractDispatchBody(encoded.dispatchText);
@@ -114,6 +122,14 @@ describe("All 7 Media-Format Carriers", () => {
   it("enforces coverText presence rules", async () => {
     await expect(
       encodeWithCarrier("Missing cover.", "pw", { formatSelector: "custom" }),
+    ).rejects.toThrow(ConfigError);
+
+    await expect(
+      encodeWithCarrier("Forbidden v2 custom.", "pw", {
+        formatSelector: "custom",
+        coverText: buildCover(560),
+        version: PROTOCOL_VERSION_V2,
+      }),
     ).rejects.toThrow(ConfigError);
 
     await expect(

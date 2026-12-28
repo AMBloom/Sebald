@@ -15,6 +15,7 @@ export interface CarrierInfo {
   readonly description: string;
   readonly aestheticTags: readonly string[];
   readonly requiresCoverText: boolean;
+  readonly protocolVersion: number;
 }
 
 /** Interface implemented by every Sebald 2.0 media-format carrier. */
@@ -22,7 +23,12 @@ export interface Carrier {
   readonly info: CarrierInfo;
   render(
     slotMap: ReadonlyMap<number, string>,
-    options?: { coverText?: string | null; rng?: FillerRng },
+    options?: {
+      coverText?: string | null;
+      rng?: FillerRng;
+      version?: number;
+      decoyNouns?: readonly string[];
+    },
   ): string;
 }
 

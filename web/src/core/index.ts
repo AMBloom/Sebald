@@ -6,4 +6,5 @@ export * from "./crypto";
 export * from "./lexicon";
 export * from "./tokenize";
 export * from "./filler";
+export * from "./grammar";
 export * from "./stego";

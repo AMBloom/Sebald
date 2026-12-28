@@ -154,6 +154,8 @@ export async function handleWorkerRequest(
           result: {
             dispatch_text: result.dispatchText,
             telemetry: {
+              protocol_version: result.version,
+              protocol_hex: `0x${result.version.toString(16).padStart(2, "0")}`,
               bucket_size: result.bucketSize,
               bucket_name: _TIER_NAME_BY_SIZE[result.bucketSize] ?? "Unknown",
               carrier_id: result.carrierId,
@@ -188,6 +190,8 @@ export async function handleWorkerRequest(
           result: {
             plaintext: decoded.plaintext,
             metadata: {
+              protocol_version: decoded.preamble.version,
+              protocol_hex: `0x${decoded.preamble.version.toString(16).padStart(2, "0")}`,
               carrier_id: cid,
               carrier_hex: `0x${cid.toString(16).padStart(2, "0")}`,
               carrier_slug: carrier.info.slug,

@@ -41,6 +41,8 @@ const SAMPLE_RESULT: EncodeResultPayload = {
     "FILED.",
   ].join("\n"),
   telemetry: {
+    protocol_version: 0x21,
+    protocol_hex: "0x21",
     bucket_size: 32,
     bucket_name: "Micro",
     carrier_id: 0x01,
@@ -104,6 +106,7 @@ describe("UI Pure Helpers", () => {
 
     const md = buildMarkdownExport(SAMPLE_RESULT);
     expect(md).toContain("# V.F.D. Archival Dispatch");
+    expect(md).toContain("- **Protocol:** `0x21`");
     expect(md).toContain("Archival Correspondence (`0x01`)");
     expect(md).toContain("Micro (32 B)");
     expect(md).toContain("60 (14 preamble / 46 payload)");
@@ -111,6 +114,7 @@ describe("UI Pure Helpers", () => {
 
     const html = buildPrintableHtml(SAMPLE_RESULT);
     expect(html).toContain("<!DOCTYPE html>");
+    expect(html).toContain("<strong>Protocol</strong>0x21");
     expect(html).toContain("The archival ledger &lt;remained&gt; dry &amp; intact.");
     expect(html).not.toContain("<remained>");
     expect(html).toContain("Sebald 2.0 Static Archive");
@@ -143,6 +147,10 @@ describe("Source Asset Security Audit", () => {
         `fetch() call found in ${rel}`,
       ).toBe(false);
       expect(
+        /\bMath\.random\s*\(/.test(text),
+        `Math.random() call found in ${rel}`,
+      ).toBe(false);
+      expect(
         /\.(?:innerHTML|outerHTML|insertAdjacentHTML)\b/.test(text),
         `unsafe HTML injection API found in ${rel}`,
       ).toBe(false);
@@ -150,6 +158,11 @@ describe("Source Asset Security Audit", () => {
 
     const indexHtml = fs.readFileSync(indexPath, "utf-8");
     expect(indexHtml).toContain('id="btn-copy-body"');
+    expect(indexHtml).toContain('id="tele-protocol"');
+    expect(indexHtml).toContain('id="dec-tele-protocol"');
+    expect(indexHtml).toContain(
+      "Note: Custom Cover (0xFE) preserves user prose via wire version 0x20 positional weaving over lexicon_v1 rather than 0x21 grammatical blending.",
+    );
     expect(indexHtml).toContain(">v1.1.0<");
     expect(indexHtml).toContain("100% Client-Side");
     const passwordInputs =
@@ -269,6 +282,10 @@ describe("Compiled web/dist/ Bundle Audit", () => {
       expect(
         /\bfetch\s*\(/.test(text),
         `fetch() call found in ${rel}`,
+      ).toBe(false);
+      expect(
+        /\bMath\.random\s*\(/.test(text),
+        `Math.random() call found in ${rel}`,
       ).toBe(false);
 
       if (rel.includes("sebald.worker") && rel.endsWith(".js")) {

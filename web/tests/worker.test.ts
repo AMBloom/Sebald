@@ -87,6 +87,8 @@ describe("Web Worker Handler & Client Contract", () => {
     if (!encRes.ok || encRes.type !== "encode") {
       throw new Error("Expected encode success");
     }
+    expect(encRes.result.telemetry.protocol_version).toBe(0x21);
+    expect(encRes.result.telemetry.protocol_hex).toBe("0x21");
     expect(encRes.result.telemetry.carrier_hex).toBe("0x01");
     expect(encRes.result.slot_map.highlight_spans.length).toBe(
       encRes.result.telemetry.total_slots,
@@ -103,6 +105,8 @@ describe("Web Worker Handler & Client Contract", () => {
     expect(decRes.ok).toBe(true);
     if (decRes.ok && decRes.type === "decode") {
       expect(decRes.result.plaintext).toBe("Top secret dispatch.");
+      expect(decRes.result.metadata.protocol_version).toBe(0x21);
+      expect(decRes.result.metadata.protocol_hex).toBe("0x21");
       expect(decRes.result.metadata.carrier_hex).toBe("0x01");
     }
 

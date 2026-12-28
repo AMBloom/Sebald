@@ -99,6 +99,7 @@ export function buildMarkdownExport(result: EncodeResultPayload): string {
   return [
     "# V.F.D. Archival Dispatch",
     "",
+    `- **Protocol:** \`${t.protocol_hex}\``,
     `- **Carrier:** ${t.carrier_name} (\`${t.carrier_hex}\`)`,
     `- **Bucket:** ${t.bucket_name} (${t.bucket_size} B)`,
     `- **Slots:** ${t.total_slots} (${t.preamble_slot_count} preamble / ${t.payload_slot_count} payload)`,
@@ -115,6 +116,7 @@ export function buildMarkdownExport(result: EncodeResultPayload): string {
 export function buildPrintableHtml(result: EncodeResultPayload): string {
   const t = result.telemetry;
   const escapedBody = escapeHtml(result.dispatch_text);
+  const escapedProtocol = escapeHtml(t.protocol_hex);
   const escapedCarrier = escapeHtml(`${t.carrier_name} (${t.carrier_hex})`);
   const escapedBucket = escapeHtml(`${t.bucket_name} (${t.bucket_size} B)`);
   const escapedStats = escapeHtml(
@@ -141,7 +143,7 @@ export function buildPrintableHtml(result: EncodeResultPayload): string {
     "</head>",
     "<body>",
     '<header><h1>V.F.D. &mdash; Archival Folio Dispatch</h1><span class="stamp">DISPATCH SEALED</span></header>',
-    `<section class="meta"><div><strong>Carrier</strong>${escapedCarrier}</div><div><strong>Bucket</strong>${escapedBucket}</div><div><strong>Cadence Summary</strong>${escapedStats}</div></section>`,
+    `<section class="meta"><div><strong>Protocol</strong>${escapedProtocol}</div><div><strong>Carrier</strong>${escapedCarrier}</div><div><strong>Bucket</strong>${escapedBucket}</div><div><strong>Cadence Summary</strong>${escapedStats}</div></section>`,
     `<pre>${escapedBody}</pre>`,
     "<footer>V.F.D. &middot; Sebald 2.0 Static Archive &middot; Offline Folio Card</footer>",
     "</body>",

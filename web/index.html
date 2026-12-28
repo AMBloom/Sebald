@@ -145,6 +145,7 @@
               placeholder="Paste innocent cover prose containing enough words for the selected bucket tier..."
             ></textarea>
             <p id="cover-budget-hint" class="hint-text"></p>
+            <p class="hint-text">Note: Custom Cover (0xFE) preserves user prose via wire version 0x20 positional weaving over lexicon_v1 rather than 0x21 grammatical blending.</p>
           </div>
 
           <div class="form-actions">
@@ -164,6 +165,10 @@
           <p id="encode-error" class="error-banner" hidden></p>
 
           <div id="encode-telemetry" class="telemetry-strip" hidden>
+            <div class="tele-item">
+              <span class="tele-label">Protocol</span>
+              <span id="tele-protocol" class="tele-value">&mdash;</span>
+            </div>
             <div class="tele-item">
               <span class="tele-label">Carrier</span>
               <span id="tele-carrier" class="tele-value">&mdash;</span>
@@ -268,6 +273,10 @@
           <p id="decode-error" class="error-banner" hidden></p>
 
           <div id="decode-metadata" class="telemetry-strip" hidden>
+            <div class="tele-item">
+              <span class="tele-label">Protocol</span>
+              <span id="dec-tele-protocol" class="tele-value">&mdash;</span>
+            </div>
             <div class="tele-item">
               <span class="tele-label">Carrier</span>
               <span id="dec-tele-carrier" class="tele-value">&mdash;</span>

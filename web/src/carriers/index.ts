@@ -1,8 +1,18 @@
 /** Sebald 2.0 media-format carrier registry and dispatch helpers (V.F.D.). */
 
-import { CARRIER_NEUTRAL_PROSE } from "../core/crypto";
+import {
+  CARRIER_NEUTRAL_PROSE,
+  PROTOCOL_VERSION_V1,
+  PROTOCOL_VERSION_V2,
+  defaultVersionForCarrier,
+} from "../core/crypto";
 import { ConfigError } from "../core/errors";
-import { type FillerRng, renderNeutralProse } from "../core/filler";
+import {
+  type FillerRng,
+  renderNeutralProse,
+  renderNeutralProseV2,
+} from "../core/filler";
+import { loadLexiconV2 } from "../core/lexicon";
 import { type EncodeResult, encodeDispatch } from "../core/stego";
 import { type Carrier, type CarrierInfo } from "./base";
 import { CorrespondenceCarrier } from "./correspondence";
@@ -21,16 +31,31 @@ export class NeutralProseCarrier implements Carrier {
     slug: "neutral",
     name: "Neutral Archival Prose",
     description:
-      "Unframed Sprint 1 baseline archival paragraphs (no boundary markers).",
+      "Unframed baseline archival paragraphs (no boundary markers).",
     aestheticTags: Object.freeze(["neutral", "baseline", "unframed"]),
     requiresCoverText: false,
+    protocolVersion: PROTOCOL_VERSION_V2,
   });
 
   render(
     slotMap: ReadonlyMap<number, string>,
-    options?: { coverText?: string | null; rng?: FillerRng },
+    options?: {
+      coverText?: string | null;
+      rng?: FillerRng;
+      version?: number;
+      decoyNouns?: readonly string[];
+    },
   ): string {
-    return renderNeutralProse(slotMap, options?.rng);
+    const version = options?.version ?? PROTOCOL_VERSION_V2;
+    if (version === PROTOCOL_VERSION_V1) {
+      return renderNeutralProse(slotMap, options?.rng);
+    }
+    if (options?.decoyNouns === undefined) {
+      throw new ConfigError(
+        "Neutral prose v2 rendering requires preloaded decoyNouns from lexicon_v2_nouns.",
+      );
+    }
+    return renderNeutralProseV2(slotMap, options.decoyNouns, options.rng);
   }
 }
 
@@ -100,6 +125,7 @@ export async function encodeWithCarrier(
     carrierId?: number;
     coverText?: string | null;
     bucketOverride?: number | null;
+    version?: number;
     rng?: FillerRng;
   },
 ): Promise<EncodeResult> {
@@ -120,14 +146,30 @@ export async function encodeWithCarrier(
     );
   }
 
+  const resolvedVersion =
+    options?.version ?? defaultVersionForCarrier(carrier.info.carrierId);
+  if (
+    resolvedVersion === PROTOCOL_VERSION_V2 &&
+    carrier.info.requiresCoverText
+  ) {
+    throw new ConfigError(
+      `Carrier 0x${carrier.info.carrierId.toString(16).padStart(2, "0")} is not permitted with wire version 0x21.`,
+    );
+  }
+  const decoyNouns =
+    resolvedVersion === PROTOCOL_VERSION_V2 ? await loadLexiconV2() : undefined;
+
   return encodeDispatch(plaintext, passphrase, {
     carrierId: carrier.info.carrierId,
     bucketOverride: options?.bucketOverride ?? null,
+    version: resolvedVersion,
     renderer: (slotMap) =>
-      carrier.render(
-        slotMap,
-        options?.rng !== undefined ? { coverText, rng: options.rng } : { coverText },
-      ),
+      carrier.render(slotMap, {
+        coverText,
+        version: resolvedVersion,
+        ...(options?.rng !== undefined ? { rng: options.rng } : {}),
+        ...(decoyNouns !== undefined ? { decoyNouns } : {}),
+      }),
     ...(options?.rng !== undefined ? { rng: options.rng } : {}),
   });
 }

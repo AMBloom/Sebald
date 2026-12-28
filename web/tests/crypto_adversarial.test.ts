@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   CARRIER_CORRESPONDENCE,
+  CARRIER_CUSTOM_COVER,
   CARRIER_NEUTRAL_PROSE,
   ConfigError,
   PREAMBLE_BYTES,
+  PROTOCOL_VERSION_V1,
+  PROTOCOL_VERSION_V2,
   SebaldVerificationError,
   VERIFICATION_FAILED_MESSAGE,
   buildPreamble,
@@ -14,6 +17,7 @@ import {
   encryptEnvelope,
   kdfProvider,
   loadLexicon,
+  loadLexiconV2,
   packBytesToSlots,
   packHeaderFlags,
   parseAndValidatePreamble,
@@ -52,13 +56,13 @@ describe("Crypto & Pre-KDF Adversarial Suite", () => {
     const salt = new Uint8Array(16).fill(0x5a);
 
     const badHeaders = [
-      new Uint8Array([0x21, packHeaderFlags(0, 0, 0, 0), 0x00, ...salt]),
-      new Uint8Array([0x20, packHeaderFlags(1, 0, 0, 0), 0x00, ...salt]),
-      new Uint8Array([0x20, packHeaderFlags(0, 3, 0, 0), 0x00, ...salt]),
-      new Uint8Array([0x20, packHeaderFlags(0, 0, 0, 1), 0x00, ...salt]),
-      new Uint8Array([0x20, packHeaderFlags(0, 0, 0, 0), 0xfe + 0, ...salt]), // placeholder replaced below
+      new Uint8Array([0x22, packHeaderFlags(0, 0, 0, 0), 0x00, ...salt]),
+      new Uint8Array([PROTOCOL_VERSION_V2, packHeaderFlags(0, 0, 0, 0), CARRIER_CUSTOM_COVER, ...salt]),
+      new Uint8Array([PROTOCOL_VERSION_V1, packHeaderFlags(1, 0, 0, 0), 0x00, ...salt]),
+      new Uint8Array([PROTOCOL_VERSION_V1, packHeaderFlags(0, 3, 0, 0), 0x00, ...salt]),
+      new Uint8Array([PROTOCOL_VERSION_V1, packHeaderFlags(0, 0, 0, 1), 0x00, ...salt]),
+      new Uint8Array([PROTOCOL_VERSION_V1, packHeaderFlags(0, 0, 0, 0), 0x77, ...salt]),
     ];
-    badHeaders[4]![2] = 0x77; // unknown carrier
 
     for (const raw of badHeaders) {
       expect(() => parseAndValidatePreamble(raw)).toThrow(SebaldVerificationError);
@@ -76,6 +80,51 @@ describe("Crypto & Pre-KDF Adversarial Suite", () => {
       });
       expect(kdfSpy).not.toHaveBeenCalled();
     }
+
+    // Explicitly verify 0 KDF calls on v2-lexicon-encoded invalid dispatches:
+    // (0x21, 0xFE), 0x22, non-zero trailing pad bits, and truncated 0x21 dispatch.
+    const canonV2 = await loadLexiconV2();
+    const v2BadHeaders = [
+      new Uint8Array([PROTOCOL_VERSION_V2, packHeaderFlags(0, 0, 0, 0), CARRIER_CUSTOM_COVER, ...salt]),
+      new Uint8Array([0x22, packHeaderFlags(0, 0, 0, 0), 0x00, ...salt]),
+    ];
+    for (const raw of v2BadHeaders) {
+      const mutated = [...baseWords];
+      const slots = packBytesToSlots(raw);
+      for (let i = 0; i < prePos.length; i++) {
+        mutated[prePos[i]!] = canonV2[slots[i]!]!;
+      }
+      kdfSpy.mockClear();
+      await expect(
+        decodeDispatch(mutated.join(" "), "gate-key"),
+      ).rejects.toMatchObject({
+        name: "SebaldVerificationError",
+        message: VERIFICATION_FAILED_MESSAGE,
+      });
+      expect(kdfSpy).not.toHaveBeenCalled();
+    }
+
+    const badPadRaw = new Uint8Array([PROTOCOL_VERSION_V2, packHeaderFlags(0, 0, 0, 0), 0x00, ...salt]);
+    const badPadSlots = packBytesToSlots(badPadRaw);
+    badPadSlots[badPadSlots.length - 1] = badPadSlots[badPadSlots.length - 1]! | 0b01;
+    const badPadWords = [...baseWords];
+    for (let i = 0; i < prePos.length; i++) {
+      badPadWords[prePos[i]!] = canonV2[badPadSlots[i]!]!;
+    }
+    kdfSpy.mockClear();
+    await expect(
+      decodeDispatch(badPadWords.join(" "), "gate-key"),
+    ).rejects.toThrow(VERIFICATION_FAILED_MESSAGE);
+    expect(kdfSpy).not.toHaveBeenCalled();
+
+    kdfSpy.mockClear();
+    await expect(
+      decodeDispatch(baseWords.slice(0, 50).join(" "), "gate-key"),
+    ).rejects.toThrow(VERIFICATION_FAILED_MESSAGE);
+    expect(kdfSpy).not.toHaveBeenCalled();
+
+    // Reject (0x21, 0xFE) on encode with ConfigError
+    expect(() => buildPreamble(0, CARRIER_CUSTOM_COVER, { version: PROTOCOL_VERSION_V2 })).toThrow(ConfigError);
   });
 
   it("rejects tampered ciphertext/tag/nonce/AAD uniformly", async () => {
